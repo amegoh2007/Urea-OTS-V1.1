@@ -21,7 +21,7 @@ Source: `References/Combined_1750_MTPD_100% load_PFD TablesProcess_Data.md` (str
 table (`References/Master_PID_Tuning_Constants.md`); Uhde's functional diagrams for unit 335
 (UD-MR-335-FF-0002, read from the scans) draw no other structure for them. FFIC-335406's faceplate
 in the plant DCS is a ratio station, and the plant runs it as one (decided 2026-10-28, handoff B-116
-(a), `project.md` decision 160); FIC-335405 keeps V1's tuning (handoff Open data gaps).
+(a), `project.md` decision 160); FIC-335405 keeps V1's tuning (data gap 9 closed as built, decision 257).
 """
 
 from __future__ import annotations
@@ -164,7 +164,8 @@ LV_324501A_HEADER_OP_DES_PCT = design_stroke_pct(
 #: LV-324501A's positioner [s]: the valve follows PIC-335201's output as a first-order lag. No
 #: document gives it — PIC-335201's filter is 0.0 s (the tuning table), PT-335201's loop sheet prints
 #: no damping, AC4's cycle time is not in the archive and Flowserve gives only the trip closure, under
-#: 3 s — so it is the process engineer's stand-in (2026-11-15, decision 236; open data gap 12), the
+#: 3 s — so it is the process engineer's stand-in (2026-11-15, decision 236; data gap 12 closed as built
+#: on sensitivity, decision 257), the
 #: better of 1 and 2 s on the 5 November 2026 header steps at 13:30:06 and 13:30:48 (As-Built
 #: §CXXIII.9): the dip's ratio and PIC-335201's output kick.
 LV_324501A_TAU_S = 1.0
@@ -189,16 +190,17 @@ HIC_335602_DES_PCT = 0.0
 #: AC4 PC35.5.2's timer on 335P002A / B [s]: element .2, TD "10:0", ten minutes in the sheets'
 #: minutes:seconds (UD-MR-G00-FF-0004 PDF page 283; the trip schedule UAN 01-3042 sheet 335/2+ row 2,
 #: "with a delay of 10 min."). The scan does not resolve the element's mode; it is read as an on-delay
-#: of both pumps stopped, the process engineer's reading of 2026-11-15 (decision 228; data gap 5).
+#: of both pumps stopped (decision 228); the element is a TOFF of either pump running (decision 249).
 TRIP_35_4_P002_TD_S = 600.0
 
 #: LVSL-324501A, LV-324501A's closed limit switch [% stroke]: at the closed end, the process
-#: engineer's stand-in of 2026-11-15 (decision 228). No document gives its setting (data gap 14).
+#: engineer's stand-in of 2026-11-15 (decision 228). No document gives its setting; data gap 14 closed as
+#: built on sensitivity (decision 255).
 LVSL_324501A_PCT = 0.0
 
-#: The controllers' clamp references on PC35's trips [%] (UD-MR-324-FF-0002 page 2): LIC-324501's
-#: CLAMPREF 100, drawn; PIC-335201's is not drawn, and 0 %, the stroke its trip gives LV-324501A,
-#: is the stand-in (decision 228; data gap 5).
+#: The controllers' clamp references on PC35's trips [%]: LIC-324501's CLAMPREF 100 (UD-MR-324-FF-0002
+#: page 2; AC4 PC35.2.1 .7, PDF page 249) and PIC-335201's 0.000000, printed on AC4 PC35.2.2 .11 (PDF
+#: page 252, As-Built §CXX.4). Both read on the page images.
 LIC_324501_CLAMPREF_PCT = 100.0
 PIC_335201_CLAMPREF_PCT = 0.0
 

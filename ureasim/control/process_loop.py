@@ -137,6 +137,19 @@ class ProcessLoop:
     #: 2026-11-11, decision 186, handoff B-130); False is V1's step on recovery. A class switch,
     #: so a saved exercise keeps its shape.
     reseed_after_bad: ClassVar[bool] = True
+    #: The plant DCS's PIDCON behaviour (decision 325; `data.pidcon`): the PI part on the deviation
+    #: from the working set point, AUTOSP tracking the PV in MAN, the working set point ramped at
+    #: SPEED1 (AUTO) and SPEED2 (CAS, from the PV on entry), CLAMP to MAN CL at SPEED4 and MAN after
+    #: it, a bad PV to MAN. False, the default, is V1's ``_ctrl_ipd`` to the bit.
+    pidcon: bool = False
+    speed1: float = math.inf
+    speed2: float = math.inf
+    speed4: float = math.inf
+    #: PIDCON's working set point after the last step (None until the first, which starts it on
+    #: ``sp``); the mode of the last step, to see a transfer; whether the loop is clamped (MAN CL).
+    wsp: float | None = None
+    mode1: str | None = None
+    clamped: bool = False
 
     def __post_init__(self) -> None:
         if self.mode not in MODES:
@@ -167,7 +180,9 @@ class ProcessLoop:
             is V1's behaviour and ``reseed_after_bad = False``.
         """
         if hold is not None:
-            return self.hold(pv, hold)
+            return self.hold(pv, hold, dt)
+        if self.pidcon:
+            return self._step_pidcon(pv, dt, cas_sp)
         if not pv_ok(pv, self.sp):
             if self.reseed_after_bad:
                 self.pv1 = self.pv2 = math.nan                # the history through it is unknown
@@ -216,6 +231,74 @@ class ProcessLoop:
         self.pv = pv
         return self.op
 
+    def _step_pidcon(self, pv: float, dt: float, cas_sp: float | None) -> float:
+        """One tick as the plant's PIDCON computes it (decision 325; `data.pidcon`).
+
+        Process utility
+        ---------------
+        The installed controller answers a set-point move at once, by its gain times the move,
+        because its PI part acts on the deviation (ABB PIDCON Fig. 2-14, G(s) = GAIN (1 + 1 / (s TI)
+        + s TD / (1 + s TF)), the D part on the PV with DERIV 0). A cascade slave therefore follows
+        its master's output proportionally. Its set point follows the PV in MAN, so the faceplate
+        a trainee returns to AUTO holds the plant where it stands; a cleared clamp leaves the loop
+        in MAN at its clamp value until the operator acts; a bad measurement puts it in MAN.
+
+        Equations (velocity form, V1's operands where the set point does not move)
+        ---------
+            WSP_k = WSP_k-1 + clamp(SP_k - WSP_k-1, -SPEED dt, +SPEED dt)   SPEED1 in AUTO, SPEED2 in CAS
+            WSP_k-1 = PV_k on a transfer into AUTO or CAS (TRACKA 1 / TRACKB 2, TRACKC 1)
+            du = act Kc [ -(PV_k - PV_k-1) + (WSP_k - WSP_k-1) + (dt / Ti) (WSP_k - PV_k) + D(PV) ]
+        so with the set point held the step is V1's ``_ctrl_ipd`` to the bit.
+        """
+        if self.clamped:
+            # The clamp has dropped: the MAN control mode returns, the output at the clamp value
+            # until the operator moves it (PIDCON p. 29).
+            self.clamped = False
+            self.mode = "MAN"
+        if not pv_ok(pv, self.sp):
+            # AIERR is a static input selecting MAN (PIDCON Fig. 2-13); the output stays.
+            self.pv1 = self.pv2 = math.nan
+            self.mode = self.mode1 = "MAN"
+            return clamp(self.op, self.op_lo, self.op_hi)
+        if not (math.isfinite(self.pv1) and math.isfinite(self.pv2)):
+            self.pv1 = self.pv2 = pv
+        prev = self.sp if self.wsp is None else self.wsp
+        transfer = self.mode1 is not None and self.mode1 != self.mode
+        if self.mode == "MAN":
+            # AUTOSP tracks the measured value (TRACKA 1, TRACKB 2).
+            self.sp = clamp(pv, self.sp_lo, self.sp_hi)
+            new = self.sp
+        else:
+            if transfer:
+                prev = pv      # the working set point takes the measured value on the transfer
+            if self.mode == "CAS" and cas_sp is not None:
+                self.sp = clamp(cas_sp, self.sp_lo, self.sp_hi)
+            ramp = (self.speed2 if self.mode == "CAS" else self.speed1) * dt
+            gap = self.sp - prev
+            new = self.sp if abs(gap) <= ramp else prev + math.copysign(ramp, gap)
+            pv1, pv2 = self.pv1, self.pv2
+            # PI on the deviation: the PV's move and the working set point's move.
+            p = -(pv - pv1) + (new - prev)
+            err = new - pv
+            i = 0.0 if abs(err) < self.Dz else (dt / self.Ti) * err
+            td = max(self.Td, 0.0)
+            if dt <= 0.0:
+                d = 0.0
+            elif self.Tf <= 0.0:
+                d = -td * (pv - 2.0 * pv1 + pv2) / dt
+            else:
+                g_prev = self.dfilt
+                g_k = (self.Tf / (self.Tf + dt)) * g_prev - (td / (self.Tf + dt)) * (pv - pv1)
+                d = g_k - g_prev
+                self.dfilt = g_k
+            self.op = clamp(self.op + self.act * self.Kc * (p + i + d), self.op_lo, self.op_hi)
+        self.wsp = new
+        self.mode1 = self.mode
+        self.pv2 = self.pv1
+        self.pv1 = pv
+        self.pv = pv
+        return self.op
+
     def observe(self, pv: float) -> None:
         """Advance the PV history by one sample WITHOUT acting on it.
 
@@ -234,16 +317,30 @@ class ProcessLoop:
         self.pv1 = pv
         self.pv = pv
 
-    def hold(self, pv: float, op: float) -> float:
+    def hold(self, pv: float, op: float, dt: float | None = None) -> float:
         """AC4's CLAMP: the output forced to the clamp reference, the PV still watched; return it.
 
         Process utility
         ---------------
         A trip parks a controller where its trip sends the valve (PC35's LIC-324501 at 100 %,
-        UD-MR-324-FF-0002 page 2), in any mode, so that when the trip clears the loop resumes from
-        there on a current PV history (`observe`) instead of from an output wound up meanwhile.
+        UD-MR-324-FF-0002 page 2), in any mode, on a current PV history (`observe`) instead of an
+        output wound up meanwhile. As PIDCON (decision 325) the output ramps there at SPEED4, the
+        mode is MAN CL (MAN, ``clamped``), the operator cannot move it, and MAN remains when the
+        clamp drops (ABB PIDCON p. 29); otherwise the output steps there and the mode stands.
         """
-        self.set_op(op)
+        if not self.pidcon:
+            self.set_op(op)
+            self.observe(pv)
+            return self.op
+        self.clamped = True
+        self.mode = self.mode1 = "MAN"
+        ramp = math.inf if dt is None else self.speed4 * dt
+        gap = op - self.op
+        self.op = clamp(op if abs(gap) <= ramp else self.op + math.copysign(ramp, gap),
+                        self.op_lo, self.op_hi)
+        if pv_ok(pv):
+            self.sp = clamp(pv, self.sp_lo, self.sp_hi)
+            self.wsp = self.sp
         self.observe(pv)
         return self.op
 
@@ -253,8 +350,8 @@ class ProcessLoop:
         Deliberately NOT bumpless in the way :class:`~.controller.Controller` is. V1's
         engineering-unit loops keep their PV history current in every mode and do not adopt
         the PV as a set point on transfer, so a transfer here leaves the set point where the
-        operator left it. That is the installed behaviour, and changing it would change what
-        a trainee sees when they close a loop.
+        operator left it. That is V1's behaviour. The console's command handler sets SP = PV on a
+        transfer into AUTO, and a PIDCON loop (decision 325) tracks the PV in MAN, as the plant's DCS does.
         """
         if mode not in MODES:
             raise ValueError(f"unknown mode {mode!r} for {self.tag}")

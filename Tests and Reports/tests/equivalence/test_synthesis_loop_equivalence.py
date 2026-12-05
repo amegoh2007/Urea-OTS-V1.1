@@ -926,7 +926,8 @@ def test_v1s_trip_22_2_and_the_port_without_it_decided_divergence(v1):
     assert not hasattr(trips, "i_22_2") and trips.latched == dict.fromkeys(("21_2", "21_8", "21_10"), True)
     assert not sched.plant.units["320K002"].xv_322902_open
     assert hist[-1][1]["321"].flow_total_th == 0.0
-    assert hist[-1][1]["PT-329201"].p_syn_bara == pytest.approx(154.4542, abs=1e-4)
+    # 154.4542 before decision 325.
+    assert hist[-1][1]["PT-329201"].p_syn_bara == pytest.approx(154.4555, abs=1e-4)
 
 
 # --------------------------------------------------------------------------------------

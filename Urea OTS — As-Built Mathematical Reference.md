@@ -1657,6 +1657,7 @@ boils (nor boils below it); found by the Phase 7 cold start (`tests/units/evapor
 | 357 | LI-328505 between LT-328505's taps on 328C004 (decision 244) | LI = M / M_des x 50, LIC-328505's PV the same, held at 50 % | `data/unit_328c004` ``lt_328505_pct``, ``LT_328505_DES_PCT``, the taps and span; `units/desorption/second_desorber` ``taps``, ``level_pct``, ``lic_328505(taps)``; `engine/plant/recirc` ``adopt_tap_reading``; `data/retired_state` ``ADDED_ATTRIBUTES`` | **`[DECIDED DIVERGENCE]`** 2026-11-17: the reading between N11B and N11A, 1 000 mm on the shell above the bottom tangent line, V1's design holdup at 71.00 %, LIC-328505 seeded and set there; ``taps=False``, V1's, on the harnesses, ``==`` every tick; both sides in `test_li_328505_between_its_taps_decided_divergence`; the seed identical at tick 1 but for the reading, its flows within 2.36e-5 by 600 s, 324E001's boil-off 5.1e-7 (§CXXXVII.3) |
 | 358 | LI-328504 between LT-328504's taps on 328C003 (decision 246) | LI = M / M_des x 50, LIC-328504's PV the same, held at 50 % | `data/unit_328c003` ``lt_328504_pct``, ``LT_328504_DES_PCT``, the taps and span; `units/desorption/hydrolyser` ``taps``, ``level_pct``; `engine/plant/recirc` ``adopt_tap_reading``; `data/retired_state` ``ADDED_ATTRIBUTES`` | **`[DECIDED DIVERGENCE]`** 2026-11-17: the reading between N5B and N5A, 1 475 and 475 mm below the top tangent line, V1's design holdup read as the drawing's N.L.L. at mid-span, 50 %, V1's own reading, LIC-328504's seed unchanged; ``taps=False``, V1's, on the harnesses, ``==`` every tick; both sides in `test_li_328504_between_its_taps_decided_divergence`; the seed identical at tick 1 but for the reading, AI-328701 within decision 246's 2e-4 by 600 s, every other flow within 6e-5, 324E001's boil-off 2.4e-4 (§CXXXVIII.3) |
 | 359 | 322R001's boil ceiling 3.5 K over its bubble line (decision 301; A-63) | T_ceil(P) = T_b(P) + dT_margin, 1/T_b = 1/T_des - (R/dH) ln((P+0.6)/141.3), dT_margin 3.5 K [E] | `data/unit_322r001` ``BOIL_CAP_MARGIN_K``; `units/synthesis/reactor_boil` ``liquor_bubble_t_c`` | **`[DECIDED DIVERGENCE]`** 2026-11-21: V1 has no boil at design and no cap; the as-built-before ceiling stood on the design top with zero margin and boiled the seed's top 29.93 kg/h on its first tick; the rewrite's ceiling stands at 186.5 C at 140.7 bar a, the seed's top boils nothing; all three sides in `test_the_reactor_ceiling_stands_its_margin_above_the_design_top_decided_divergence`, the top within 1e-8 K of V1's over 600 ticks; the zero-margin class's (decision 297) first measured instance; the suite's consequences decisions 304 to 306 (§CLVII.2) |
+| 360 | The plant DCS's PIDCON on the eleven AC4-read loops (decision 325) | V1 ``_ctrl_ipd``: P on the PV only, the set point held in MAN, a clamp leaving the mode, no set-point ramps | `control/process_loop` ``ProcessLoop(pidcon=True)``, ``_step_pidcon``, ``hold(dt)``; `data/pidcon` ``PIDCON_LOOPS``; `engine/plant` ``configure_pidcon``; `units/finishing/uf85_dosing` (FIC-335405's clamp); `engine/command` (a clamped loop refused, HIC-335602 refused on 35.4); `engine/plant/evaporation` (HIC-335602 written to 100 %) | **`[DECIDED DIVERGENCE]`** 2026-12-05: PI on the deviation, AUTOSP on the PV in MAN, E1 from the PV at SPEED2, CLAMP to MAN at SPEED4 and MAN after; V1's side is every unit built alone (the unit harnesses) and, at plant level, the eleven loops set off PIDCON (`test_evaporation.py::test_off_pidcon_the_header_valve_step_is_the_i_pd_loops_decided_divergence`); bit-identical with the set point held (`test_process_loop.py`); §CLXIV.3-4 |
 
 **Rule for this table:** a row moves to `[PORTED]` only when (a) the code is in `ureasim/`, (b) an
 equivalence test in `tests/equivalence/` drives both implementations and passes, and (c) the
@@ -31898,3 +31899,70 @@ committed engine:
 
 No trip or relief on either. `test_snapshot.py`'s shipped-exercise pins hold, the re-saved file the one that carries
 322P002's field-set delivery (at the seed's 744). Handoff A-64 closed.
+
+---
+
+# Part CLXIV — Session 152: units 324 and 335's controls against AC4; the PIDCON loops (decision 325)
+
+Report: `Tests and Reports\reports\Controls_audit_324_335\Controls audit - units 324 and 335 against AC4.md` (the
+element-by-element tables, findings F1 to F9). Scratch: `Tests and Reports\scratch\controls-audit`.
+
+## CLXIV.1 Sources read
+
+AC4 (UD-MR-G00-FF-0004 rev 01) on the page images: PC35.2.1-.2 (PDF pp. 248-252), PC35.5.1, .5.2, .5.9 (pp. 282, 283,
+289), PC35.2.13 (pp. 264-266), PC24.2.1-.4 (pp. 97-100), PC29.2.2, .2.19 (pp. 147, 174), PC29.4.3-.4 (pp. 178-181);
+UD-MR-324-FF-0002 p. 2; UD-MR-335-FF-0002 p. 2. ABB's PIDCON chapter (UD-MR-G00-DZ-0045-007, 3BSE 003 852R0001 Rev A)
+on the images, pp. 29, 31, 37, 38, 54, 58; ABB's SW-C (UD-MR-G00-DZ-0045-016 p. 429). §CXX.4's "what SPEED means is not
+read" is closed by these pages.
+
+## CLXIV.2 What matches
+
+LY-324501's formula, both FUNG-1V characterisers (XTAB 0, 50, 100, 100; YTAB 0, 100, 100, 100 and 0, 0, 100, 100),
+E1 = Y / 100 + 2.8 bar g, LV-324501B on LIC-324501's POUT, LIC-324501 REVACT 0 and PIC-335201 REVACT 1, their modes,
+output limits, tunings on span and clamp conditions; CLAMPREF 100 (LIC) and 0.000000 (PIC, printed on p. 252); trips
+35.1, 35.3, 35.4 and their solenoids. PIC-324202, PIC-324203, FIC-324401, TIC-324001, TIC-324002, PIC-329203, PIC-329212
+REVACT 1 and LIC-323507 REVACT 0, as built. The console's command handler already sets SP = PV on a transfer into AUTO.
+
+## CLXIV.3 The PIDCON behaviour built (decision 325)
+
+With PV_k, the working set point WSP and ``act`` the direction:
+
+    WSP_k = WSP_k-1 + clamp(SP_k - WSP_k-1, -SPEED dt, +SPEED dt)       SPEED1 in AUTO, SPEED2 in CAS
+    WSP_k-1 = PV_k on a transfer into AUTO or CAS                        TRACKA 1 / TRACKB 2, TRACKC 1
+    du = act Kc [ -(PV_k - PV_k-1) + (WSP_k - WSP_k-1) + (dt / Ti)(WSP_k - PV_k) - Td (PV_k - 2 PV_k-1 + PV_k-2) / dt ]
+    MAN: SP = WSP = PV;  CLAMP: mode MAN, OP -> CLAMPREF at SPEED4, MAN after;  PV not finite: MAN
+
+With the set point held the term (WSP_k - WSP_k-1) is 0.0 and the step is V1's ``_ctrl_ipd`` sample for sample
+(`test_process_loop.py::test_with_the_set_point_held_pidcon_is_v1_to_the_bit`, 400 samples, exact). The SPEEDs per loop:
+`data.pidcon.PIDCON_LOOPS`. FIC-335405 is clamped at 0 while 335P002A / B stand; HIC-335602 is written to 100 % while
+HVY-335602 is de-energised and the operator is refused, a reading of PC35.5.9's AOC write-back.
+
+## CLXIV.4 Measured
+
+The restart after both 335P001 stop 30 s (`run_35_restart.py`): before, LIC-324501 (shown AUTO) integrated down from 100 %
+on its own and PIC-335201 (shown CAS) opened LV-324501A by itself 2 s after HS-335201A, 35.4 healing unattended; after,
+both stand in MAN at 100 % and 0 % and nothing moves until the operator raises PIC-335201's output (40 % heals 35.4
+within 20 s), closes HIC-335602, returns PIC-335201 to CAS and LIC-324501 to AUTO, re-entering its set point, which
+tracked the level down to the LRV floor in MAN (about 23 %). The dosing then stays at 0: trip 35.3 stopped 335P002, so
+FIC-335405 stands in MAN at 0 % and FFIC-335406's ratio tracked the achieved 0; FIC-335405 to CAS and the ratio entered
+at RAT H, 0.0080, give 620 kg/h of UF85 within 120 s (`checks.py`). With the eleven loops set off PIDCON the header
+step gives back 3.4065 bar g and 1.3109 %, so the pin moves below are PIDCON's alone. PIC-335201 now answers E1's move by its gain: the eleventh
+header valve's recovery reaches 3.4040 bar g in 10 s (3.4065 before); LV-324501A trails its output by 1.3097 % 0.5 s
+after it (1.3109); the shipped exercises' first tick stands within 3.9e-8 bar of the header adopted (9.7e-11 before).
+The seed-drift parting tests (323C003, 328C002, 328C004, 328C003, ten minutes) stay inside decisions 230's, 241's and
+246's bounds; their pins moved by the masters' changed answer to the drift: flows 5.134e-5 to 5.127e-5, 2.154e-5 to
+2.151e-5, 2.309e-5 to 2.300e-5; boil-offs 2.422e-2 to 2.205e-2, 2.05e-5 to 2.67e-5, 6.75e-6 to 2.76e-7, 1.14e-4 to
+2.73e-4.
+
+The synthesis equivalence pins (whole plant, transients) moved in their last digits, the eleven loops answering the
+transient: PT-329201 on the 80 % CO2 cut 141.5905 / 141.6034 bar a (141.5904 / 141.6033); on the trip 22.2 case 154.4555
+(154.4542); 322E002's condensate at the saturation step 225 030.6 and 135 313.2 / 135 321.7 kg/h (225 034.8, 135 314.7 /
+135 323.1); the loop's bubble pressure 121.810 (121.812); 322R001's boil-off 32.1550 kg/h (32.1555); 322E001's held
+sump 2 229.53 kg (2 229.54) with 142.0013 / 141.0459 bar a (142.0010 / 141.0457); its standing tubes 26 618.7 / 32 004.1
+kg/h (26 615.6 / 32 000.2) with 146.6703 / 140.0130 bar a (146.6694 / 140.0131); the melt's bubble peak 154.936 bar a
+(154.967). Every other assertion of those eight tests holds. The seed held 1 800 s beside the I-PD loops: 427 to 441
+published leaves differ, the largest relative difference 4.1e-3 on a PFD-rounding diagnostic, every tag above 1 within
+4e-4 (`seed_check.py`; the 14 400 s hold of decision 259 not run to its end).
+
+Held for the process engineer: B-159 (FFIC-335406 on formaldehyde per urea, AC4 pp. 264-266) and B-160 (the masters'
+BALIN / BALREF on pp. 98, 179, 181).

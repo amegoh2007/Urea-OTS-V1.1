@@ -66,8 +66,11 @@ ADDED_UNITS = ("335-TRIPS",)
 #: each controller on the tap reading), and decision 252 (LY-324501 on AC4's formula, 2026-11-18;
 #: above its floor it is the level a save holds, so nothing is restated; a save of a drained
 #: separator reads the floor on load, and a 335P001 stop it holds is released if the floor stands
-#: above L2 and its hysteresis).
+#: above L2 and its hysteresis), and decision 325 (the eleven PIDCON loops, 2026-12-05: a save
+#: takes the present model's PIDCON settings at the same path).
 ADDED_ATTRIBUTES = MappingProxyType({
+    "ureasim.control.process_loop:ProcessLoop": ("pidcon", "speed1", "speed2", "speed4", "wsp",
+                                                 "mode1", "clamped"),
     "ureasim.units.evaporation.second_evaporator:SecondEvaporatorLoops": ("header",),
     "ureasim.units.evaporation.second_evaporator:SecondEvaporator": ("ac4_header", "header",
                                                                      "l2_stop", "p001_stopped",

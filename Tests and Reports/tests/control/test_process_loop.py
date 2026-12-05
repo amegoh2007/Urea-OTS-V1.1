@@ -76,3 +76,78 @@ def test_a_clamp_holds_the_output_in_any_mode_and_the_loop_resumes_from_it():
     assert (loop.pv, loop.pv1, loop.pv2) == (12.0, 12.0, 12.0)
     loop.set_mode("AUTO")
     assert loop.step(12.0, DT) == pytest.approx(100.0 + 2.0 * DT / 60.0 * (10.0 - 12.0), abs=1e-12)
+
+
+# ======================================================================================
+# The plant DCS's PIDCON (decision 325; `data.pidcon`)
+# ======================================================================================
+
+def _pidcon(**kw) -> ProcessLoop:
+    loop = _loop()
+    loop.pidcon = True
+    for k, v in kw.items():
+        setattr(loop, k, v)
+    return loop
+
+
+def test_with_the_set_point_held_pidcon_is_v1_to_the_bit():
+    """The PI part on the deviation adds the working set point's move, zero while it stands, so a
+    held set point gives V1's ``_ctrl_ipd`` sample for sample (the design pin's condition)."""
+    trace = [10.0 + 0.3 * math.sin(0.05 * k) for k in range(400)]
+    v1, ours = _loop(), _pidcon()
+    assert [ours.step(pv, DT) for pv in trace] == [v1.step(pv, DT) for pv in trace]
+
+
+def test_a_set_point_step_kicks_the_output_by_the_gain_times_the_step():
+    """ABB PIDCON Fig. 2-14: P acts on the deviation, so a 1 bar step moves a 2 %/bar loop 2 % at
+    once (plus its integral step), where V1's I-PD moves it by the integral step alone."""
+    v1, ours = _loop(), _pidcon()
+    for loop in (v1, ours):
+        loop.step(10.0, DT)
+        loop.set_sp(11.0)
+    i_step = 2.0 * DT / 60.0 * 1.0
+    assert v1.step(10.0, DT) == pytest.approx(50.0 + i_step, abs=1e-12)
+    assert ours.step(10.0, DT) == pytest.approx(50.0 + 2.0 * 1.0 + i_step, abs=1e-12)
+
+
+def test_speed1_ramps_the_working_set_point():
+    ours = _pidcon(speed1=0.5)
+    ours.step(10.0, DT)
+    ours.set_sp(11.0)
+    ours.step(10.0, DT)
+    assert ours.wsp == pytest.approx(10.05, abs=1e-12)
+
+
+def test_in_man_the_set_point_tracks_the_pv_and_auto_takes_it_bumplessly():
+    ours = _pidcon()
+    ours.set_mode("MAN")
+    ours.step(12.5, DT)
+    assert ours.sp == 12.5 == ours.wsp
+    ours.set_mode("AUTO")
+    assert ours.step(12.5, DT) == 50.0
+
+
+def test_entering_cas_the_working_set_point_starts_at_the_pv_and_ramps_at_speed2():
+    ours = _pidcon(speed2=1.0)
+    ours.step(10.0, DT)
+    ours.set_mode("CAS")
+    ours.step(10.0, DT, cas_sp=14.0)
+    assert ours.sp == 14.0 and ours.wsp == pytest.approx(10.1, abs=1e-12)
+
+
+def test_a_clamp_ramps_at_speed4_and_leaves_the_loop_in_man():
+    """ABB PIDCON p. 29: the output is forced to the clamp value on a ramp, the mode is MAN CL, and
+    MAN returns when the clamp drops; the output stays at the clamp value."""
+    ours = _pidcon(speed4=10.0)
+    assert ours.step(10.0, DT, hold=100.0) == pytest.approx(51.0, abs=1e-12)
+    assert (ours.mode, ours.clamped) == ("MAN", True)
+    for _ in range(60):
+        ours.step(10.0, DT, hold=100.0)
+    assert ours.op == 100.0
+    assert ours.step(9.0, DT) == 100.0 and (ours.mode, ours.clamped) == ("MAN", False)
+
+
+def test_a_bad_pv_puts_pidcon_in_man():
+    ours = _pidcon()
+    ours.step(math.nan, DT)
+    assert ours.mode == "MAN" and ours.op == 50.0

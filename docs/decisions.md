@@ -1811,3 +1811,21 @@ decision on an item.
      bar a (0.324-0.340), 324F003 0.133-0.139 (0.134-0.139), the synthesis tags the same, no trip on either. The
      exercise is no steady state past its own 15-minute check on either engine (LT-329501 drains from 50 to under 1 % in
      the hour); a first re-save settled 1 800 s first and tripped 22.1 within the next hour. As-Built §CLXII.8.
+325. **The eleven loops whose AC4 blocks were read run as the plant DCS's PIDCON** (2026-12-05, session 152; the
+     process engineer's "repair all gaps found" on the controls audit of units 324 and 335,
+     `Tests and Reports\reports\Controls_audit_324_335`). ABB's PIDCON chapter (UD-MR-G00-DZ-0045-007), read for the
+     first time: the PI part acts on the deviation and D on the PV (Fig. 2-14), AUTOSP tracks the PV in MAN (TRACKA 1 /
+     TRACKB 2), E1 starts from the PV and ramps at SPEED2 (TRACKC 1), CLAMP is MAN CL ramped at SPEED4 and MAN remains
+     after it (p. 29, Fig. 2-13), AIERR selects MAN. `ProcessLoop(pidcon=True)` builds them; the engine sets it, with
+     each block's SPEEDs (`data.pidcon`), on LIC-324501, PIC-335201, PIC-324202, PIC-324203, LIC-323507, FIC-324401,
+     TIC-324001, TIC-324002, PIC-329203, PIC-329212 and FIC-335405, every one read on its AC4 page. Every unit's own
+     constructor stays V1's, so the unit-level harnesses keep ``_ctrl_ipd``; the whole-plant harnesses run PIDCON (eight
+     synthesis equivalence pins moved in their last digits, §CLXIV.4); with the set point held the step is V1's to the bit.
+     FIC-335405 is clamped at 0 while 335P002A / B stand (PC35.2.13 .13). HIC-335602 is written to 100 % on 35.4 and
+     refused while the flag is lost, AC4 PC35.5.9's SW-C read as writing its AOC (a reading; readback checklist row
+     31). A clamped loop refuses the operator. After a 335P001 stop the operator restores the melt
+     and the dosing by hand: PIC-335201's output under HS-335201A, HIC-335602, PIC-335201 to CAS, LIC-324501 to AUTO with
+     its set point, FIC-335405 to CAS and FFIC-335406's ratio, at most RAT H. A stop on LY-324501's L2 no longer recovers
+     unattended either (decision 252's case, not re-run). Not built: the MAN CL indication (the faceplate shows MAN), SPEED4 on an
+     operator's MAN move. Held for the process engineer: the masters' balance tracking (B-160, decision 160's class)
+     and FFIC-335406's formaldehyde-per-urea basis (B-159). Loops elsewhere stay I-PD. As-Built Part CLXIV.

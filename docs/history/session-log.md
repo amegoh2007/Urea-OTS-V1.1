@@ -5465,3 +5465,12 @@ prototype: stage 1 0.624 / 0.568 / 0.457 bar a at 48 / 55 / 60 % (plant 0.64, 0.
 at 64 / 68 / 73 % (the plant's at the same shares of its stroke); the seed within its own wander. Decisions 230's and
 306's bounds restated, for the engineer. Decision 321: pacing x1 to x10, FREEZE / RUN lit. Decision 323: load105_conversion
 re-saved, HIC-329605 85 %, HIC-329606 95 %. Part CLXII; `Tests and Reports\reports\Session_150_ejectors_pacing`.
+
+### Session 152 — 2026-12-05: decision 325; units 324 and 335's controls against AC4, the PIDCON loops
+
+Audited LIC-324501 / LV-324501A / B and the 324 / 335 loops against AC4 and ABB's PIDCON chapter, read for the first
+time: the structure matches; the controller differs (PI on the deviation, SP tracking in MAN, CLAMP to MAN with SPEED4,
+E1 from the PV, HIC-335602 written to 100 % on 35.4). Built at the process engineer's "repair all gaps found": eleven
+AC4-read loops run as PIDCON from the engine (`data.pidcon`), the units' constructors V1's; FIC-335405 clamped on its
+pumps; a clamped loop refuses the operator. Held: B-159 (UF85 ratio basis), B-160 (balance tracking). Part CLXIV;
+`Tests and Reports\reports\Controls_audit_324_335`.

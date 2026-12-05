@@ -5,7 +5,7 @@ problem, its acceptance tests, what is established, the open options, the next s
 an item's state in place and appends no session paragraph (`CLAUDE.md` §3a). Close an item by deleting it;
 its closure is recorded in the session's As-Built Part. Ceiling: 300 lines.
 
-**Last updated:** 2026-11-23, session 150.
+**Last updated:** 2026-12-05, session 152.
 
 **Section A** — issues created by the V1.1 rewrite.
 **Section B** — physics gaps inherited from V1 that the rewrite carries forward. Port V1's behaviour
@@ -99,6 +99,9 @@ Stopped at Step 3; no Gate A reduced arm, Gate B, C or SD149 run. w = 1 on a shu
 the two meet the slope together is [I], unmeasured) and a trim at 322R001's own boundary; Gate A at a disclosed pair
 outside the rule; or wait on gap 1 (Körting) and gap 17 (row 30). Law B stays in its departure form (307).
 
+**Since decision 325** a rig that crosses trip 35.1 or 35.4, or LY-324501's L2 stop, leaves LIC-324501, PIC-335201 and
+FIC-335405 in MAN; the rig restores them as an operator would (§CLXIV.4).
+
 **Next step.** N100B is no longer the 100 % reference (decision 322 moves the seed within its wander, §CLXII.5). The engineer's choice on §CLXI.4-5; any Gate A pair then 92.3 % to 14 400 s and 69.3 % to 24 000 s,
 decision 277's feed rule and 253's header rule on every arm, and Gate C's SD149 before any build (318).
 
@@ -182,6 +185,28 @@ rise returns at 74.4 % and below, tried only on a ringing law (§CXLVI.14). Whic
 engineer's. Decided (decision 266): (b), the rise off, measured only together with decision 263's refit of 322R001.
 Gated on w(L_fresh) on decision 315's base (decision 319, §CLXI.4, scratch): TT-322004 167-169 C at 92.3 % (the
 plant's sign), 137 C at 69.3 % as the loop falls cold. Next step: B-118's.
+
+### B-159 — FFIC-335406's ratio is formaldehyde per tonne of urea on the plant, UF85 per tonne of melt here
+
+*Raised 2026-12-05, session 152 (As-Built §CLXIV.4; the controls audit's F9).* AC4 PC35.2.13 (UD-MR-G00-FF-0004 pp.
+264-266, read on the images) takes the station's base FY-335401 = FT-335401 x 1.22 x AY-324701 / 100 (urea, t/h) and
+its dosed flow FY-335405 = FT-335405 x 1.305 x 0.6 (formaldehyde, t/h); FIC-335405A controls FY-335405. The model's
+station multiplies UF85 per melt (decision 160). On AC4's basis the design dose stands near 0.0050, inside the
+faceplate's RAT 0-0.0080, where the seed's 0.008126 stands 1.6 % above RAT H (calculated). Acceptance: the design dose
+to the bit, the station's RAT inside its limits at the seed, saves migrating. Open: AY-324701's source in the model,
+p. 267 (FIC-335405B). Options: (a) keep as built; (b) build AC4's basis. Next step: the process engineer's ruling; it
+reverses decision 160's seed sign-off.
+
+### B-160 — The cascade masters' balance tracking is drawn on AC4
+
+*Raised 2026-12-05, session 152 (§CLXIV.4; F8).* LIC-323507, TIC-324001 and TIC-324002 take BALIN from their slave's
+BALOUT and BALREF from its working set point (AC4 pp. 98, 179, 181): on the plant a master balances to its slave while
+the slave is out of cascade. The model's masters integrate meanwhile, signed off as built (decision 160, B-117); this
+evidence was not before that decision. Related: LIC-323507's output runs 0-150 t/h and FIC-324401's set point to 150 t/h
+where AC4 scales onto FT-324401's 0-110 m3/h (126.6 t/h). Options: (a) keep; (b) build the balance on decision 325's
+loops. Next step: the process engineer's ruling.
+
+---
 
 # Section C — Calibration Deferrals
 

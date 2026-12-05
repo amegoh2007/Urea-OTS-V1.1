@@ -174,11 +174,16 @@ def _trips_35(plant, a, dt):
     # The run feedback: a pair runs on its command unless AC4 holds it (LY-324501's L2 stop on
     # 335P001, decision 217; 35.3 on 335P002, this unit's own interlock of the tick before).
     trips = plant.units[TRIPS_35]
-    return trips.step(Unit35TripInputs(
+    actions = trips.step(Unit35TripInputs(
         p001_running=bool(a["p001_on"]) and not a["p001_stopped"],
         p002_running=bool(a["p002_on"]) and trips.actions.p002_permit,
         lvsl_324501a=a["lv_a_pct"] <= LVSL_324501A_PCT,
         **{f"hs_{t.lower()}": bool(a[f"hs_{t}"]) for t in TRIP_35_HAND_SWITCHES}), dt)
+    if actions.hv_335602_open:
+        # AC4 PC35.5.9: the SW-C's output, 100 % while HVY-335602 is de-energised, is written back
+        # to HIC-335602, so the hand station stands at 100 % when the flag heals (decision 325).
+        plant.operator["HIC-335602"] = 100.0
+    return actions
 
 
 def _train(plant, a, dt):

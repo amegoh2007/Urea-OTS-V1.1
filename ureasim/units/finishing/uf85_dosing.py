@@ -163,8 +163,14 @@ def _station_dose(station: RatioStation, slave: FlowLoop, m_base: float, stop: b
         station.pv = 0.0
         if station.mode == "AUTO":
             station.op = station.op_lo
-        slave.loop.op = 0.0
-        slave.loop.observe(slave.force_measurement(0.0, dt))
+        reading = slave.force_measurement(0.0, dt)
+        if stop and slave.loop.pidcon:
+            # FIC-335405A's CLAMP on its pump's run signal, CLAMPREF 0 (AC4 PC35.2.13 .13, p. 266):
+            # MAN CL while the pumps are stopped, MAN when they run again (decision 325).
+            slave.loop.hold(reading, 0.0, dt)
+        else:
+            slave.loop.op = 0.0
+            slave.loop.observe(reading)
         return 0.0, station.sp, 0.0, 0.0, True, None
     measured = max(slave.loop.pv * KG_PER_T, 0.0) / m_base
     flow_setpoint_th = station.step(measured, m_base, slave_in_cascade=slave.loop.mode == "CAS")

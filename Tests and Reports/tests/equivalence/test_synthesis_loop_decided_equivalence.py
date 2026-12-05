@@ -101,8 +101,9 @@ def test_the_residual_credit_scales_with_the_load_decided_divergence(v1):
     assert ratio == pytest.approx(0.7900, abs=1e-4)
     assert pt.resid_credit_kgh == pt.loop_mass_frac * ratio * SYN_LOOP_RESID_DES_KGH
     assert pt.resid_credit_kgh == pytest.approx(1518.9, abs=0.1)
-    assert (p_v1, pt.p_syn_bara) == (pytest.approx(141.5904, abs=1e-4),
-                                     pytest.approx(141.6033, abs=1e-4))
+    # 141.5904 before decision 325 (the PIDCON loops' answer to the cut).
+    assert (p_v1, pt.p_syn_bara) == (pytest.approx(141.5905, abs=1e-4),
+                                     pytest.approx(141.6034, abs=1e-4))
 
 
 def test_the_recondensed_backlog_returns_to_the_sump_decided_divergence(v1):
@@ -321,7 +322,8 @@ def test_the_loop_condenses_no_more_than_its_bubble_point_decided_divergence(v1)
     _, res, p_v1 = hist[-1]
     first, last = hist[0][1]["322E002"].holdup, res["322E002"].holdup
     assert first.sat_frac == pytest.approx(0.8464, abs=1e-4) and last.sat_frac == 1.0
-    assert last.condenser.p_bub_bara == pytest.approx(121.812, abs=1e-3)
+    # 121.812 before decision 325 (the PIDCON loops' answer to the transient).
+    assert last.condenser.p_bub_bara == pytest.approx(121.810, abs=1e-3)
     assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(130.4299, abs=1e-4),
                                                    pytest.approx(130.5033, abs=1e-4))
 
@@ -368,7 +370,8 @@ def test_the_reactor_ceiling_stands_its_margin_above_the_design_top_decided_dive
     assert first.boil_kgh == pytest.approx(29.9302, abs=1e-4)
     assert first.t_nodes_c[3] == pytest.approx(183.0, abs=1e-9)
     assert min(step[1]["322R001"].boil_kgh for step in before) > 29.9
-    assert last.boil_kgh == pytest.approx(32.1555, abs=1e-4)
+    # 32.1555 before decision 325.
+    assert last.boil_kgh == pytest.approx(32.1550, abs=1e-4)
     assert max(last.t_nodes_c) <= last.t_bub_c + 1e-9
 
 
@@ -396,16 +399,17 @@ def test_the_saturation_fraction_solved_on_the_tick_decided_divergence(v1):
     out, res, p_v1 = hist[4]
     assert res["322E002"].holdup.condenser.liq_kgh == pytest.approx(out.hpcc["liq_kgh"], rel=1e-4)
     (a, ra, _), (b, rb, p_v1) = hist[299], hist[300]
+    # 225034.8, 135314.7 and 135323.1 below before decision 325.
     assert (a.hpcc["liq_kgh"], b.hpcc["liq_kgh"]) == (pytest.approx(3751.3, abs=0.1),
-                                                     pytest.approx(225034.8, abs=0.1))
+                                                     pytest.approx(225030.6, abs=0.1))
     assert (a.hpcc["P_bub"], b.hpcc["P_bub"]) == (pytest.approx(171.79, abs=0.01),
                                                  pytest.approx(220.28, abs=0.01))
     assert p_v1 == pytest.approx(152.5049, abs=1e-4)
     hp = rb["322E002"].holdup
     assert (hp.condenser.liq_kgh, hp.condenser.p_bub_bara, hp.sat_frac) == (
-        pytest.approx(135314.7, abs=0.1), pytest.approx(175.54, abs=0.01),
+        pytest.approx(135313.2, abs=0.1), pytest.approx(175.54, abs=0.01),
         pytest.approx(0.5281, abs=1e-4))
-    assert ra["322E002"].holdup.condenser.liq_kgh == pytest.approx(135323.1, abs=0.1)
+    assert ra["322E002"].holdup.condenser.liq_kgh == pytest.approx(135321.7, abs=0.1)
     assert rb["PT-329201"].p_syn_bara == pytest.approx(141.3361, abs=1e-4)
 
 
@@ -509,9 +513,11 @@ def test_322e001s_full_sump_holds_its_excess_back_decided_divergence(v1):
     out, res, p_v1 = hist[2200]
     sp = res["322E001"].sump
     assert (out.sump.level_pct, out.sump.held_kg) == (100.0, 0.0)
-    assert (sp.level_pct, sp.held_kg) == (100.0, pytest.approx(2229.54, abs=0.01))
-    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(142.0010, abs=1e-4),
-                                                   pytest.approx(141.0457, abs=1e-4))
+    # 2229.54 before decision 325.
+    assert (sp.level_pct, sp.held_kg) == (100.0, pytest.approx(2229.53, abs=0.01))
+    # 142.0010 and 141.0457 before decision 325.
+    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(142.0013, abs=1e-4),
+                                                   pytest.approx(141.0459, abs=1e-4))
 
 
 def test_322e001s_tubes_standing_full_hold_the_liquor_back_in_the_reactor_decided_divergence(v1):
@@ -566,13 +572,14 @@ def test_322e001s_tubes_standing_full_hold_the_liquor_back_in_the_reactor_decide
         lambda r: r["322R001"].m_out_kgh))
     assert (out.sump.held_kg, held) == (0.0, pytest.approx(8401.1, abs=0.1))
     assert st.submerged_frac == pytest.approx(0.9669, abs=1e-4)
-    assert (take, m_out) == (pytest.approx(26615.6, abs=1.0), pytest.approx(32000.2, abs=1.0))
+    # 26615.6, 32000.2, 146.6694 and 140.0131 before decision 325.
+    assert (take, m_out) == (pytest.approx(26618.7, abs=1.0), pytest.approx(32004.1, abs=1.0))
     assert (s.react_level_pct, rr.level_pct) == (pytest.approx(80.337, abs=1e-3),
                                                  pytest.approx(85.956, abs=1e-3))
     assert (out.sump.tt_322004_c, sp.tt_322004_c) == (pytest.approx(165.63, abs=0.01),
                                                       pytest.approx(141.57, abs=0.01))
-    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(146.6694, abs=1e-4),
-                                                   pytest.approx(140.0131, abs=1e-4))
+    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(146.6703, abs=1e-4),
+                                                   pytest.approx(140.0130, abs=1e-4))
 
 
 def _mean(hist, value, first: int, last: int) -> float:
@@ -637,7 +644,8 @@ def test_the_melts_bubble_pressure_rises_below_its_azeotrope_decided_divergence(
         pytest.approx(147.410, abs=0.005), pytest.approx(140.9736, abs=5e-4))
     over = next(k for k, row in enumerate(hist) if p(row) >= 154.0)
     assert 1800 < over <= 2000
-    assert max(p(row) for row in hist) == pytest.approx(154.967, abs=0.01)
+    # 154.967 before decision 325.
+    assert max(p(row) for row in hist) == pytest.approx(154.936, abs=0.01)
     assert _mean(hist, p, 1801, 2000) == pytest.approx(154.21, abs=0.03)
     assert max(p_v1(row) for row in hist) < 141.7
 

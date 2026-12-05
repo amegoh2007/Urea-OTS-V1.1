@@ -76,11 +76,32 @@ def test_the_melt_header_above_e1s_ceiling_recycles_beside_the_forward_melt():
     assert abs(e3["selector_feed_th"] - e3["melt_fwd_th"] - e3["recyc_th"]) <= 0.0105
 
 
+def test_off_pidcon_the_header_valve_step_is_the_i_pd_loops_decided_divergence():
+    """Decision 325's two sides at plant level: with the eleven loops taken off PIDCON the eleventh
+    header valve's step gives the I-PD loops' numbers, 3.4065 bar g at 10 s and LV-324501A 1.3109 %
+    behind PIC-335201 at 0.5 s; on PIDCON (the next test, and `test_snapshot`) 3.4040 and 1.3097."""
+    from ureasim.data.pidcon import PIDCON_LOOPS
+    from ureasim.engine.command import faceplates
+    sch, plant = build_plant()
+    for tag in PIDCON_LOOPS:
+        faceplates(plant)[tag].pidcon = False
+    s = Scheduler(sch, plant)
+    s.tick()
+    plant.operator["GRANULATION-HEADERS"] = 11
+    for k in range(100):
+        s.tick()
+        if k == 4:
+            lag = plant.loops["324E003"][0].header.op - plant.units["324E003"].header.lv_a_position_pct
+    assert lag == pytest.approx(1.3109, abs=1e-4)
+    assert s.results["324E003"].header.p_barg == pytest.approx(3.4065, abs=1e-4)
+
+
 def test_a_header_valve_brought_online_dips_the_header_before_lv_324501a_answers():
     """Decisions 236 and 237 on the whole plant, LIC-324501 live: the eleventh valve brought online at
     the seed drops the header to 3.2475 bar g on the tick (0.928 of 3.5; 3.388 before decision 236)
     and PIC-335201's output kicks 4.11 %; over the next ten seconds the header recovers one way only,
-    to 3.406 bar g, LV-324501A following the output on its positioner and LIC-324501 easing E1 as the
+    to 3.404 bar g (3.4065 before decision 325: PIC-335201 now answers E1's move by its gain, PI on the
+    deviation), LV-324501A following the output on its positioner and LIC-324501 easing E1 as the
     level falls."""
     sch, plant = build_plant()
     s = Scheduler(sch, plant)
@@ -94,7 +115,7 @@ def test_a_header_valve_brought_online_dips_the_header_before_lv_324501a_answers
     assert before.p_barg == 3.5 and after[0].p_barg == pytest.approx(3.2475, abs=1e-4)
     assert after[0].lv_a_pct - before.lv_a_pct == pytest.approx(4.113, abs=1e-3)
     ps = [h.p_barg for h in after]
-    assert all(b >= a for a, b in zip(ps, ps[1:])) and ps[-1] == pytest.approx(3.4065, abs=1e-4)
+    assert all(b >= a for a, b in zip(ps, ps[1:])) and ps[-1] == pytest.approx(3.4040, abs=1e-4)
     assert after[-1].lv_a_position_pct < after[-1].lv_a_pct and after[-1].x_pct < 35.0
 
 

@@ -45,6 +45,8 @@ from ureasim.engine.plant import (
     synthesis,
     synthesis_loop,
 )
+from ureasim.control.process_loop import ProcessLoop
+from ureasim.data.pidcon import PIDCON_LOOPS
 from ureasim.engine.plant.boundary import boundary_values, operator_seeds
 from ureasim.engine.plant.evaporation import DOSING, MOTIVE, TRAIN, TRIPS_35
 from ureasim.engine.plant.steam import USERS
@@ -118,4 +120,19 @@ def build_plant() -> tuple[Schedule, PlantState]:
         units, loops = module.units()
         plant.units.update(units)
         plant.loops.update(loops)
+    configure_pidcon(plant)
     return schedule(), plant
+
+
+def configure_pidcon(plant: PlantState) -> None:
+    """Run each loop `data.pidcon` lists as the plant DCS's PIDCON, with its block's ramps
+    (decision 325). The units' own constructors stay V1's, so every harness that builds a unit
+    alone keeps V1's ``_ctrl_ipd``; only the engine's plant runs the DCS's controller."""
+    from ureasim.engine.command import faceplates
+    found = faceplates(plant)
+    for tag, cfg in PIDCON_LOOPS.items():
+        loop = found.get(tag)
+        if not isinstance(loop, ProcessLoop):
+            raise ValueError(f"{tag}: no ProcessLoop of that tag on the plant to run as PIDCON")
+        loop.pidcon = True
+        loop.speed1, loop.speed2, loop.speed4 = cfg.speed1, cfg.speed2, cfg.speed4

@@ -120,8 +120,9 @@ def test_a_snapshot_from_a_different_model_is_refused_with_the_difference():
 #: The shipped exercises, the intro's LOAD list's fixed half (decision 171).
 SCENARIOS = Path(__file__).resolve().parents[3] / "scenarios"
 #: A shipped exercise's first tick against the header it adopts [bar]: the header solve's own
-#: convergence; measured within 9.7e-11 on all six (As-Built §CXXVI.7).
-PASSING_TICK1_BAR = 1e-9
+#: convergence; measured within 9.7e-11 on all six (As-Built §CXXVI.7). Since decision 325 PIC-335201
+#: answers the first tick's move of E1 by its gain (PI on the deviation): 3.9e-8 at most on the six.
+PASSING_TICK1_BAR = 1e-7
 
 #: The class path a snapshot names for the synthesis trips.
 SYNTHESIS_TRIPS = "ureasim.engine.plant.synthesis_loop:SynthesisTrips"
@@ -272,7 +273,7 @@ def test_a_save_made_before_the_positioner_with_both_pumps_stopped_keeps_its_out
 
 def test_a_save_made_while_lv_324501a_travels_keeps_its_position_and_replays():
     """Decision 236: saved 0.5 s after an eleventh header valve came online, LV-324501A stands
-    1.31 % behind PIC-335201's output; restored, the position and the output come back as saved,
+    1.31 % behind PIC-335201's output (1.3097 since decision 325's PI on the deviation); restored, the position and the output come back as saved,
     and the header then replays the saved plant's to the bit."""
     sch, plant = build_plant()
     s = Scheduler(sch, plant)
@@ -281,7 +282,7 @@ def test_a_save_made_while_lv_324501a_travels_keeps_its_position_and_replays():
     for _ in range(5):
         s.tick()
     saved = (plant.units["324E003"].header.lv_a_position_pct, plant.loops["324E003"][0].header.op)
-    assert saved[1] - saved[0] == pytest.approx(1.3109, abs=1e-4)
+    assert saved[1] - saved[0] == pytest.approx(1.3097, abs=1e-4)
     back = snapshot.loads(snapshot.dumps(plant), build_plant()[1])
     assert (back.units["324E003"].header.lv_a_position_pct,
             back.loops["324E003"][0].header.op) == saved
