@@ -31946,7 +31946,13 @@ within 20 s), closes HIC-335602, returns PIC-335201 to CAS and LIC-324501 to AUT
 tracked the level down to the LRV floor in MAN (about 23 %). The dosing then stays at 0: trip 35.3 stopped 335P002, so
 FIC-335405 stands in MAN at 0 % and FFIC-335406's ratio tracked the achieved 0; FIC-335405 to CAS and the ratio entered
 at RAT H, 0.0080, give 620 kg/h of UF85 within 120 s (`checks.py`). With the eleven loops set off PIDCON the header
-step gives back 3.4065 bar g and 1.3109 %, so the pin moves below are PIDCON's alone. PIC-335201 now answers E1's move by its gain: the eleventh
+step gives back 3.4065 bar g and 1.3109 %, so the pin moves below are PIDCON's alone.
+
+Decision 252's case on the whole plant (`l2_case.py`, 323P003A / B stopped at 1 s, restarted at 601 s, 1 500 s run):
+335P001A / B stop on LY-324501's L2 at 376.0 s (371.5 s off PIDCON) on 4.9 % at 0.270 bar a, and run again 3 s later.
+On both sides 35.4 stays lost on LVSL-324501A to the end and no melt goes forward without the operator. Off PIDCON
+LIC-324501 returns to AUTO and holds the level at 56.9 % by 1 500 s on LV-324501B's 96 t/h; on PIDCON it stands in MAN
+at 100 %, LV-324501B passing 98 t/h with the level on its floor, 20.4 % at 0.133 bar a. PIC-335201 now answers E1's move by its gain: the eleventh
 header valve's recovery reaches 3.4040 bar g in 10 s (3.4065 before); LV-324501A trails its output by 1.3097 % 0.5 s
 after it (1.3109); the shipped exercises' first tick stands within 3.9e-8 bar of the header adopted (9.7e-11 before).
 The seed-drift parting tests (323C003, 328C002, 328C004, 328C003, ten minutes) stay inside decisions 230's, 241's and
@@ -31960,9 +31966,11 @@ transient: PT-329201 on the 80 % CO2 cut 141.5905 / 141.6034 bar a (141.5904 / 1
 135 323.1); the loop's bubble pressure 121.810 (121.812); 322R001's boil-off 32.1550 kg/h (32.1555); 322E001's held
 sump 2 229.53 kg (2 229.54) with 142.0013 / 141.0459 bar a (142.0010 / 141.0457); its standing tubes 26 618.7 / 32 004.1
 kg/h (26 615.6 / 32 000.2) with 146.6703 / 140.0130 bar a (146.6694 / 140.0131); the melt's bubble peak 154.936 bar a
-(154.967). Every other assertion of those eight tests holds. The seed held 1 800 s beside the I-PD loops: 427 to 441
-published leaves differ, the largest relative difference 4.1e-3 on a PFD-rounding diagnostic, every tag above 1 within
-4e-4 (`seed_check.py`; the 14 400 s hold of decision 259 not run to its end).
+(154.967). Every other assertion of those eight tests holds. The seed held 14 400 s (decision 259's hold) beside the I-PD loops,
+compared every 600 s (`seed_check.py`): 394 to 441 published leaves differ; the largest relative difference is 4.1e-3, on
+a PFD-rounding diagnostic; on the console LIC-324501's output and PIC-335201's PV and SP differ by at most 2.9e-3
+relative, 0.010 bar on 3.5 bar g, one display step; every other tag above 1 is within 4e-4. The design pin's printed
+numbers are the seed's first tick, where every deviation is zero, and are unchanged.
 
 Held for the process engineer: B-159 (FFIC-335406 on formaldehyde per urea, AC4 pp. 264-266) and B-160 (the masters'
 BALIN / BALREF on pp. 98, 179, 181).

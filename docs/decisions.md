@@ -1825,7 +1825,8 @@ decision on an item.
      refused while the flag is lost, AC4 PC35.5.9's SW-C read as writing its AOC (a reading; readback checklist row
      31). A clamped loop refuses the operator. After a 335P001 stop the operator restores the melt
      and the dosing by hand: PIC-335201's output under HS-335201A, HIC-335602, PIC-335201 to CAS, LIC-324501 to AUTO with
-     its set point, FIC-335405 to CAS and FFIC-335406's ratio, at most RAT H. A stop on LY-324501's L2 no longer recovers
-     unattended either (decision 252's case, not re-run). Not built: the MAN CL indication (the faceplate shows MAN), SPEED4 on an
+     its set point, FIC-335405 to CAS and FFIC-335406's ratio, at most RAT H. Decision 252's case on the whole plant
+     (323P003 stopped 600 s): the forward melt returns unattended on neither side, 35.4 holding on LVSL-324501A; the
+     I-PD LIC-324501 regulates the level back to 57 %, the PIDCON one stands in MAN at 100 % on LV-324501B (§CLXIV.4). Not built: the MAN CL indication (the faceplate shows MAN), SPEED4 on an
      operator's MAN move. Held for the process engineer: the masters' balance tracking (B-160, decision 160's class)
      and FFIC-335406's formaldehyde-per-urea basis (B-159). Loops elsewhere stay I-PD. As-Built Part CLXIV.
