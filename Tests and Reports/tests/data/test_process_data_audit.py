@@ -1,0 +1,226 @@
+"""The process-data audit of session 154, pinned (As-Built Part CLXVI).
+
+What this pins
+--------------
+The audit compared the data the simulator runs on with the plant's documents. This module holds
+the comparisons that came out equal, with the document values written here as literals, so that a
+later edit to ``ureasim/data`` that departs from a document fails here instead of passing unseen.
+No test reads the document archive (decisions 210 and 218): every value below was read from the
+document named beside it.
+
+1. **Tuning (audit item 5).** Every row of the plant DCS tuning table
+   (`References/Master_PID_Tuning_Constants.md`, consolidated summary table) whose loop the
+   simulator models: the table's gain and integral time are the code's, and where decision 10 reads
+   the gain per cent of span, the code's gain is the table's times 100 over the transmitter span.
+2. **Spans (audit item 3).** The transmitter ranges that the decision-10 gains are divided by,
+   against Uhde's instrument loop summaries UD-MR-3xx-EC-0001 rev 01, line D07, read on the page
+   image (the PDF page is given).
+3. **Residence times (audit item 4).** 322R001's liquid residence from its datasheet span over
+   PFD 207's volume flow, and 328C003's hour, the licensor's "nearly one hour".
+"""
+
+from __future__ import annotations
+
+import math
+
+import pytest
+
+from ureasim.data import (
+    unit_321,
+    unit_322c001,
+    unit_322e001,
+    unit_322r001,
+    unit_323,
+    unit_323e003,
+    unit_323e011,
+    unit_324,
+    unit_328c002,
+    unit_328c003,
+    unit_328c004,
+    unit_328d001,
+    unit_328d003,
+    unit_329_ccw,
+    unit_329_network,
+    unit_335,
+)
+
+# --------------------------------------------------------------------------------------------
+# 1. The DCS tuning table's rows, as printed: (gain, integral time [s]).
+# Source: `References/Master_PID_Tuning_Constants.md`, consolidated summary table.
+# --------------------------------------------------------------------------------------------
+
+TABLE = {
+    "FFIC-321404A": (1.00, 100.0), "FFIC-321404B": (1.00, 90.0),
+    "FIC-323401": (0.10, 7.0), "FIC-323402": (0.10, 7.0), "FIC-323418": (1.00, 100.0),
+    "FIC-324401": (0.40, 30.0), "FIC-328402": (0.75, 60.0), "FIC-328405": (0.20, 15.0),
+    "FIC-328406": (0.75, 80.0), "FIC-329401": (0.30, 100.0), "FIC-329402": (0.40, 200.0),
+    "FIC-329409": (0.60, 250.0),
+    "LIC-322501": (0.20, 280.0), "LIC-322502": (1.00, 100.0), "LIC-323501": (1.20, 100.0),
+    "LIC-323503": (1.80, 120.0), "LIC-323505": (1.00, 100.0), "LIC-324501": (0.85, 200.0),
+    "LIC-328501": (1.00, 300.0), "LIC-328503": (1.50, 180.0), "LIC-328504": (0.20, 300.0),
+    "LIC-328505": (1.45, 180.0), "LIC-329503": (2.00, 200.0), "LIC-329504": (2.50, 500.0),
+    "LIC-329505": (2.50, 60.0),
+    "PIC-322201": (6.00, 30.0), "PIC-323202B": (1.00, 100.0), "PIC-323203": (0.60, 100.0),
+    "PIC-324202": (2.00, 200.0), "PIC-324203": (2.00, 200.0), "PIC-328202": (2.50, 200.0),
+    "PIC-328203": (1.50, 50.0), "PIC-329202": (0.65, 30.0), "PIC-329203": (0.30, 75.0),
+    "PIC-329204": (1.80, 100.0), "PIC-329207A": (6.00, 150.0), "PIC-329207B": (4.00, 150.0),
+    "PIC-329207C": (4.00, 200.0), "PIC-329208": (0.20, 60.0), "PIC-329212": (0.65, 130.0),
+    "PIC-335201": (0.65, 40.0),
+    "SIC-321950": (4.00, 35.0), "SIC-321951": (1.20, 50.0), "SIC-323901": (1.10, 30.0),
+    "SIC-323902": (1.10, 30.0),
+    "TIC-323007": (2.00, 500.0), "TIC-323013": (1.00, 100.0), "TIC-324001": (1.50, 320.0),
+    "TIC-324002": (2.00, 300.0), "TIC-328002": (3.00, 500.0), "TIC-329005": (1.50, 300.0),
+}
+
+#: The table's rows the simulator does not model, and why: unit 335's granulation loops beyond
+#: the melt header and the dosing (outside the plant scope, `project.md` §1), and AIC-335701 /
+#: FIC-335407, the granulation scrubbers' urea solution return.
+OUT_OF_SCOPE = {
+    "AIC-335701", "FIC-335407", "LIC-335501", "LIC-335505", "LIC-335508", "LIC-335509",
+    "PIC-335203", "PIC-335225", "TIC-335001", "TIC-335003", "TIC-335013", "TIC-335015",
+    "TIC-335017", "TIC-335020", "TIC-335103",
+}
+
+#: Each modelled row's code constants: (module, gain constant, integral constant, the gain
+#: constant's relation to the table's gain). "table" = the row's number itself; a float = the
+#: factor decision 10 multiplies the table's gain by (100 over the span, or the output's span
+#: over the PV's where V1 carries the output in engineering units). A dict key selects one leg.
+_K = 100.0
+ROWS = {
+    "FFIC-321404A": (unit_321, "FFIC_321404A_KC", "FFIC_321404A_TI_S", "table"),
+    "FFIC-321404B": (unit_321, "FFIC_321404B_KC", "FFIC_321404B_TI_S", "table"),
+    "FIC-323401": (unit_328d003, "FIC_323401_KC", "FIC_323401_TI_S", _K / 4.0),
+    "FIC-323402": (unit_328d003, "FIC_323402_KC", "FIC_323402_TI_S", _K / 3.3),
+    "FIC-323418": (unit_323e011, "FIC_323418_KC", "FIC_323418_TI_S", _K / 10.0),
+    "FIC-324401": (unit_323, "FIC_324401_KC", "FIC_324401_TI_S", _K / unit_323.FT_324401_SPAN_TH),
+    "FIC-328402": (unit_328d003, "FIC_328402_KC", "FIC_328402_TI_S", _K / 70.0),
+    "FIC-328405": (unit_328d003, "FIC_328405_KC", "FIC_328405_TI_S", _K / 2.3),
+    "FIC-328406": (unit_328d003, "FIC_328406_KC", "FIC_328406_TI_S", _K / 60.0),
+    "FIC-329401": (unit_328c004, "FIC_329401_KC", "FIC_329401_TI_S", _K / 12000.0),
+    "FIC-329402": (unit_328c003, "FIC_329402_KC", "FIC_329402_TI_S", _K / 1800.0),
+    "FIC-329409": (unit_329_ccw, "FIC_329409_KC", "FIC_329409_TI_S", _K / 486.0),
+    "LIC-322501": (unit_322e001, "LIC_322501_KC", "LIC_322501_TI", "table"),
+    "LIC-322502": (unit_322c001, "LIC_322502_KC", "LIC_322502_TI_S", "table"),
+    "LIC-323501": (unit_323, "LIC_323501_KC", "LIC_323501_TI_S", "table"),
+    "LIC-323503": (unit_323e011, "LIC_323503_KC", "LIC_323503_TI_S", "table"),
+    "LIC-323505": (unit_323, "LIC_323505_KC", "LIC_323505_TI_S", "table"),
+    "LIC-324501": (unit_324, "LIC_324501_KC", "LIC_324501_TI_S", "table"),
+    "LIC-328501": (unit_328d001, "LIC_328501_KC", "LIC_328501_TI_S", "table"),
+    "LIC-328503": (unit_328c002, "LIC_328503_KC", "LIC_328503_TI_S", "table"),
+    "LIC-328504": (unit_328c003, "LIC_328504_KC", "LIC_328504_TI_S", "table"),
+    "LIC-328505": (unit_328c004, "LIC_328505_KC", "LIC_328505_TI_S", "table"),
+    "LIC-329505": (unit_324, "LIC_329505_KC", "LIC_329505_TI_S", "table"),
+    "PIC-322201": (unit_322c001, "PIC_322201_KC", "PIC_322201_TI_S", _K / 28.0),
+    "PIC-323202B": (unit_323e003, "PIC_323202_KC", "PIC_323202_TI_S", _K / 5.0),
+    "PIC-323203": (unit_323e011, "PIC_323203_KC", "PIC_323203_TI_S", _K / 1.0),
+    "PIC-324202": (unit_324, "PIC_324202_KC", "PIC_324202_TI_S", _K / 1.0),
+    "PIC-324203": (unit_324, "PIC_324203_KC", "PIC_324203_TI_S", _K / 2.0),
+    "PIC-328202": (unit_328d001, "PIC_328202_KC", "PIC_328202_TI_S", _K / 10.0),
+    "PIC-328203": (unit_328c003, "PIC_328203_KC", "PIC_328203_TI_S", _K / 40.0),
+    "PIC-329202": (unit_323, "PIC_329202_KC", "PIC_329202_TI_S", _K / 6.0),
+    "PIC-329203": (unit_324, "PIC_329203_KC", "PIC_329203_TI_S", _K / 6.0),
+    "PIC-329204": (unit_329_network, "PIC_329204_KC", "PIC_329204_TI_S", _K / 40.0),
+    "PIC-329207A": (unit_329_network, ("PIC_329207_KC", "A"), ("PIC_329207_TI_S", "A"), _K / 6.0),
+    "PIC-329207B": (unit_329_network, ("PIC_329207_KC", "B"), ("PIC_329207_TI_S", "B"), _K / 6.0),
+    "PIC-329207C": (unit_329_network, ("PIC_329207_KC", "C"), ("PIC_329207_TI_S", "C"), _K / 6.0),
+    "PIC-329208": (unit_323, "PIC_329208_KC", "PIC_329208_TI_S", _K / 6.0),
+    "PIC-329212": (unit_324, "PIC_329212_KC", "PIC_329212_TI_S", _K / 16.0),
+    "PIC-335201": (unit_335, "PIC_335201_KC", "PIC_335201_TI_S", _K / 4.0),
+    "SIC-321950": (unit_321, "SIC_321950_KC", "SIC_321950_TI_S",
+                   unit_321.PUMP_RATED_RPM / 180.0),
+    "SIC-321951": (unit_321, "SIC_321951_KC", "SIC_321951_TI_S",
+                   unit_321.PUMP_RATED_RPM / 180.0),
+    "SIC-323901": (unit_323e003, "SIC_323901_KC", "SIC_323901_TI_S", "table"),
+    "SIC-323902": (unit_323e003, "SIC_323901_KC", "SIC_323901_TI_S", "table"),
+    "TIC-323007": (unit_323, "TIC_323007_KC", "TIC_323007_TI_S", 6.0 / 160.0),
+    "TIC-323013": (unit_323e003, "TIC_323013_KC", "TIC_323013_TI_S", _K / 100.0),
+    "TIC-324001": (unit_324, "TIC_324001_KC", "TIC_324001_TI_S", 6.0 / 160.0),
+    "TIC-324002": (unit_324, "TIC_324002_KC", "TIC_324002_TI_S", 16.0 / 160.0),
+    "TIC-328002": (unit_328d001, "TIC_328002_KC", "TIC_328002_TI_S", _K / 160.0),
+    "TIC-329005": (unit_329_ccw, "TIC_329005_KC", "TIC_329005_TI_S", _K / 200.0),
+}
+
+
+def _get(module, ref):
+    """A data constant, or one leg of a dict-valued constant."""
+    if isinstance(ref, tuple):
+        return getattr(module, ref[0])[ref[1]]
+    return getattr(module, ref)
+
+
+def test_every_table_row_is_modelled_or_out_of_scope() -> None:
+    """Every row of the tuning table is accounted for: a modelled loop or a declared exclusion."""
+    assert set(ROWS) | {"LIC-329503", "LIC-329504"} == set(TABLE)
+    assert not (set(TABLE) & OUT_OF_SCOPE)
+
+
+@pytest.mark.parametrize("tag", sorted(ROWS))
+def test_loop_runs_its_table_row(tag: str) -> None:
+    """Each modelled loop runs its table row: the integral time as printed, and the gain as
+    printed or per cent of span (decision 10, decision 77)."""
+    gain, ti_s = TABLE[tag]
+    module, kc_ref, ti_ref, relation = ROWS[tag]
+    assert _get(module, ti_ref) == pytest.approx(ti_s, rel=1e-12)
+    expected = gain if relation == "table" else gain * relation
+    assert _get(module, kc_ref) == pytest.approx(expected, rel=1e-9)
+
+
+def test_steam_drum_level_loops_run_their_rows() -> None:
+    """LIC-329503 and LIC-329504 run their rows through ``LIC_TUNING`` (no ``_KC`` constant)."""
+    for tag in ("LIC-329503", "LIC-329504"):
+        assert unit_329_network.LIC_TUNING[tag] == pytest.approx(TABLE[tag])
+
+
+# --------------------------------------------------------------------------------------------
+# 2. Spans, against Uhde's loop summaries, line D07, read on the page image (session 154).
+# (constant, module, document, PDF page, lower, upper)
+# --------------------------------------------------------------------------------------------
+
+SPANS = [
+    ("PT_324203_SPAN_BAR", unit_324, "UD-MR-324-EC-0001", 29, -1.0, 1.0),
+    ("PT_324202_SPAN_BAR", unit_324, "UD-MR-324-EC-0001", 27, -1.0, 0.0),
+    ("TT_324001_SPAN_C", unit_324, "UD-MR-324-EC-0001", 38, 0.0, 160.0),
+    ("PT_328203_SPAN_BAR", unit_328c003, "UD-MR-328-EC-0001", 51, 0.0, 40.0),
+    ("FT_329402_SPAN_KGH", unit_328c003, "UD-MR-329-EC-0001", 13, 0.0, 1800.0),
+    ("FT_329401_SPAN_KGH", unit_328c004, "UD-MR-329-EC-0001", 10, 0.0, 12000.0),
+    ("PT_329205_SPAN_BAR", unit_329_network, "UD-MR-329-EC-0001", 106, 0.0, 16.0),
+    ("PT_323203_SPAN_BAR", unit_323e011, "UD-MR-323-EC-0001", 88, 0.0, 1.0),
+    ("FT_328405_SPAN_M3H", unit_328d003, "UD-MR-328-EC-0001", 25, 0.0, 2.3),
+    ("FT_329409_SPAN_M3H", unit_329_ccw, "UD-MR-329-EC-0001", 18, 0.0, 500.0),
+]
+
+
+@pytest.mark.parametrize("name, module, doc, page, lo, hi", SPANS,
+                         ids=[s[0] for s in SPANS])
+def test_span_is_the_loop_summary_range(name, module, doc, page, lo, hi) -> None:
+    """The span the loop's gain is divided by is the transmitter's calibrated range."""
+    assert getattr(module, name) == pytest.approx(hi - lo, rel=1e-12), (doc, page)
+
+
+def test_fic_328404_keeps_its_faceplate_range() -> None:
+    """FT-328404's loop summary prints 0-5 m3/h (UD-MR-328-EC-0001, PDF p. 23); the DCS
+    faceplate's 0-8.0 m3/h is decided (decisions 76 and 77's class). The audit leaves it."""
+    assert unit_328d001.FT_328404_SPAN_M3H == 8.0
+
+
+# --------------------------------------------------------------------------------------------
+# 3. Residence times.
+# --------------------------------------------------------------------------------------------
+
+def test_reactor_residence_is_span_volume_over_pfd_207() -> None:
+    """322R001's design residence: its measured span volume over PFD 207's flow on its density (the PFD
+    prints 228.5 m3/h), about
+    44.9 minutes (datasheet geometry, `unit_322r001`)."""
+    assert unit_322r001.VDOT_DES_M3H == pytest.approx(228.5, rel=1e-3)
+    assert unit_322r001.TAU_TOT_MIN == pytest.approx(
+        unit_322r001.V_SPAN_M3 / unit_322r001.VDOT_DES_M3H * 60.0, rel=1e-12)
+    assert 44.0 < unit_322r001.TAU_TOT_MIN < 46.0
+
+
+def test_hydrolyser_residence_is_the_licensors_hour() -> None:
+    """328C003 holds its design feed an hour (V1's R328_AI701_TAU_S), inside the vessel's
+    1 950 mm x 20 850 mm shell: the licensor's "nearly one hour", the column nearly flooded."""
+    assert unit_328c003.C003_TAU_DES_S == 3600.0
+    shell_m3 = math.pi / 4.0 * 1.950 ** 2 * 20.850
+    assert unit_328c003.C003_VOL_M3 == pytest.approx(shell_m3, rel=1e-6)
+    assert 0.6 < unit_328c003.C003_M_DES_KG / unit_328c003.C003_FULL_KG < 1.0
