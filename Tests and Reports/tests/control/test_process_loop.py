@@ -151,3 +151,37 @@ def test_a_bad_pv_puts_pidcon_in_man():
     ours = _pidcon()
     ours.step(math.nan, DT)
     assert ours.mode == "MAN" and ours.op == 50.0
+
+
+# PIDCON's BAL mode: a cascade master balanced to its slave (decision 326)
+
+def test_off_pidcon_balance_is_ignored_and_balout_is_none():
+    """V1's loop, as every unit harness builds it, integrates whatever its slave does."""
+    a, b = _loop(), _loop()
+    for k in range(50):
+        assert a.step(10.0 + 0.01 * k, DT) == b.step(10.0 + 0.01 * k, DT, balance=99.0)
+    assert _loop().balance_out() is None
+
+
+def test_balout_is_the_working_set_point_out_of_cascade_and_none_in_it():
+    slave = _pidcon(mode="CAS")
+    slave.step(10.0, DT, cas_sp=10.0)
+    assert slave.balance_out() is None
+    slave.mode = "MAN"
+    slave.step(11.0, DT)
+    assert slave.balance_out() == slave.wsp == 11.0
+
+
+def test_in_bal_the_output_follows_balref_and_the_set_point_tracks_the_pv():
+    master = _pidcon(mode="AUTO")
+    for _ in range(100):
+        op = master.step(12.0, DT, balance=37.5)
+    assert op == 37.5 and master.sp == master.wsp == 12.0 and master.mode == "AUTO"
+
+
+def test_the_return_from_bal_is_bumpless():
+    """The PV standing, the first tick after BAL leaves the output where BAL put it."""
+    master = _pidcon(mode="AUTO")
+    for _ in range(20):
+        master.step(12.0, DT, balance=37.5)
+    assert master.step(12.0, DT) == 37.5

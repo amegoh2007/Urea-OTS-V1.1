@@ -390,7 +390,7 @@ class SecondEvaporator:
                                  sum(feed_w.get(k, 0.0) for k in NONVOLATILE if k != "Urea"))
 
         # ----- 324E003: TIC-324002 -> PIC-329212 -> the steam chest ---------------------
-        tic_op = loops.tic.step(self.t_c, dt)
+        tic_op = loops.tic.step(self.t_c, dt, balance=loops.pic.balance_out())
         pic_op = loops.pic.step(self.chest_p_bara, dt, cas_sp=tic_op)
         # The header moves in a second; the melt on its own 180 s residence (V1 THERMO-3).
         p_mp_lagged = first_order_lag(self.lag_state, P_MP_LAG_KEY, p_mp_bara, F003_M_TAU_S, dt)

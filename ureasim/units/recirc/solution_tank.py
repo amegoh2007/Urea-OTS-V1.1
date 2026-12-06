@@ -328,7 +328,7 @@ class SolutionTank:
                        else m_i_pre / v_i_full) * 100.0, 0.0, 100.0)
 
         # ----- LIC-323507 -> FIC-324401 -> FV-324401 ------------------------------------
-        lic_op = lic.step(level, dt)
+        lic_op = lic.step(level, dt, balance=fic.balance_out())
         # FT-324401 reads the flow the pump delivered last tick, lagged: on a pure-gain valve an
         # unlagged PV gives the velocity-form loop a pole at -Kc . G, which rings tick to tick.
         # That is the valve's flow unless the tank's liquid limited it (B-26).

@@ -156,9 +156,10 @@ class ProcessLoop:
             raise ValueError(f"unknown mode {self.mode!r} for {self.tag}")
 
     def step(self, pv: float, dt: float, cas_sp: float | None = None,
-             hold: float | None = None) -> float:
+             hold: float | None = None, balance: float | None = None) -> float:
         """Advance one simulation tick and return the output [%]; with ``hold`` the output is
-        clamped there instead (AC4's CLAMP and its CLAMPREF, `hold`).
+        clamped there instead (AC4's CLAMP and its CLAMPREF, `hold`); with ``balance`` a PIDCON
+        loop is in BAL, its output following that reference (BALIN / BALREF, `balance_out`).
 
         Process utility
         ---------------
@@ -181,6 +182,8 @@ class ProcessLoop:
         """
         if hold is not None:
             return self.hold(pv, hold, dt)
+        if self.pidcon and balance is not None:
+            return self._balance(pv, balance)
         if self.pidcon:
             return self._step_pidcon(pv, dt, cas_sp)
         if not pv_ok(pv, self.sp):
@@ -297,6 +300,46 @@ class ProcessLoop:
         self.pv2 = self.pv1
         self.pv1 = pv
         self.pv = pv
+        return self.op
+
+    def balance_out(self) -> float | None:
+        """PIDCON's BALOUT with its working set point: the reference a cascade master balances
+        to while this slave is out of cascade (decision 326); None in CAS, or off PIDCON.
+
+        Process utility
+        ---------------
+        On the plant a slave taken out of cascade (MAN, AUTO, or clamped by a trip) raises
+        BALOUT, and its master's BALIN puts the master in BAL with BALREF the slave's working
+        set point (AC4 PC24.2.2 p. 98, PC29.4.3 p. 179, PC29.4.4 p. 181; ABB PIDCON pp. 20, 35).
+        The master then stands where the slave stands, so the return to cascade is bumpless
+        instead of a step by whatever the master integrated meanwhile.
+        """
+        if not self.pidcon or self.mode == "CAS":
+            return None
+        return self.sp if self.wsp is None else self.wsp
+
+    def _balance(self, pv: float, ref: float) -> float:
+        """PIDCON's BAL control mode: the output follows the balance reference (decision 326).
+
+        Process utility
+        ---------------
+        A cascade master whose slave is out of cascade does not act: its output is its slave's
+        working set point, its set point tracks the PV (tracking takes place in BAL, PIDCON
+        p. 58), its D part is reset and its integral tracks (p. 38). The operator cannot order
+        BAL and the faceplate keeps the operator's mode; the first tick after it is a transfer,
+        so the working set point starts from the PV and the return is bumpless.
+
+        Equations
+        ---------
+            OUTP = clamp(BALREF, OUT L, OUT H);  AUTOSP = WSP = clamp(PV, SP L, SP H)
+        """
+        self.op = clamp(ref, self.op_lo, self.op_hi)
+        if pv_ok(pv):
+            self.sp = clamp(pv, self.sp_lo, self.sp_hi)
+            self.wsp = self.sp
+        self.dfilt = 0.0
+        self.mode1 = "BAL"
+        self.observe(pv)
         return self.op
 
     def observe(self, pv: float) -> None:

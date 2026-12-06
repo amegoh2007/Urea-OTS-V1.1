@@ -36,3 +36,26 @@ def test_the_ac4_ramps_as_printed():
 
 def test_a_unit_built_alone_keeps_v1s_loop():
     assert lic_324501().pidcon is False
+
+
+def test_the_three_masters_balance_to_their_slaves_out_of_cascade():
+    """Decision 326 (B-160): with PIC-329212, PIC-329203 and FIC-324401 in MAN, TIC-324002,
+    TIC-324001 and LIC-323507 stand in BAL at their slave's working set point; back in CAS, the
+    slaves' set points take up where they stood."""
+    from ureasim.engine.scheduler import Scheduler
+    sched = Scheduler(*build_plant())
+    loops = faceplates(sched.plant)
+    pairs = [("TIC-324002", "PIC-329212"), ("TIC-324001", "PIC-329203"), ("LIC-323507", "FIC-324401")]
+    for _, slave in pairs:
+        loops[slave].set_mode("MAN")
+    for _ in range(50):
+        sched.tick()
+    for master, slave in pairs:
+        assert loops[master].mode == "AUTO" and loops[master].mode1 == "BAL"
+        assert abs(loops[master].op - loops[slave].wsp) < 1e-6 * max(1.0, abs(loops[slave].wsp))
+    before = {s: loops[s].wsp for _, s in pairs}
+    for _, slave in pairs:
+        loops[slave].set_mode("CAS")
+    sched.tick()
+    for _, slave in pairs:
+        assert abs(loops[slave].sp - before[slave]) < 1e-3 * max(1.0, abs(before[slave]))
