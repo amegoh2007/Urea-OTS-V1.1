@@ -31898,3 +31898,142 @@ committed engine:
 
 No trip or relief on either. `test_snapshot.py`'s shipped-exercise pins hold, the re-saved file the one that carries
 322P002's field-set delivery (at the seed's 744). Handoff A-64 closed.
+
+# Part CLXIII — Session 151: the decided ejector maps answer their motive valves above the duty's motive (2026-11-26)
+
+The process engineer's instruction of 2026-11-26: opening HIC-329605 and HIC-329606 at high openings showed very weak
+impact on the evaporators' separators and condensers; use other curves for 324F002, 324F004 and 324F005 so that it shows
+more. Decision 324. Scripts and output: `Tests and Reports/scratch/session-151` (`unit151.py`, `loadline151.py`,
+`floors151.py`, `proto151.py`, `probe151.py`, `table151.py`, the runs `q_`, `r1_` to `r3_`, `v_build_`, `seedrun.py`,
+`scen_check.py`, `suite/`); archived to `Tests and Reports/reports/Session_151_ejector_motive`.
+
+## CLXIII.1 Why the valves were inert above their design strokes
+
+On the design header (4.0 bar g) HIC-329605 at 100 % gives 324F002 4.840 bar a at its nozzle (460 kg/h), HIC-329606 at
+100 % gives 324F004 and 324F005 4.693 bar a (1 396 and 206 kg/h), against the duty's 4.1 bar a (`unit151.py`). Four
+limiters stood above the design stroke:
+
+1. the critical capacity was read at the duty's motive (decision 322), so with the bleed held the load line did not move:
+   PT-324201 0.330 at 69.06 to 100 % in MAN (§CLXII.3);
+2. above the top node the compression ratio rose as P_m^0.40-0.50 (the 1-D model's slope), against 2.4-5.2 per bar on the
+   nodes' last segments: with the bleed shut stage 1 moved only 0.317 to 0.293 bar a;
+3. 324E005's vent law: V1's anchored fraction, y = y_des (p_des / p) psat(T_v) / psat_v,des with y_des = 0.9729 at 0.131
+   bar a, reaches 1 at 0.1275 bar a at the design cold end, 40.0 C (`floors151.py`; 324E002 0.1686, 324E006 0.1502,
+   324E007 0.3114). Below it the condenser vents its whole inlet, so stage 2 stands 3.5 mbar above its floor at the design;
+4. the valve law: 100 % stroke is 1.18 and 1.14 times the design motive (decided, B-73), left as built.
+
+The load line of 324E002 (`loadline151.py`, the design inlet and cold end held): vent 72.0 / 75.4 / 79.7 kg/h at 0.330 /
+0.3135 / 0.297 bar a against the duty-motive capacity 72.0 / 66.8 / 61.6, so 1.13 times the capacity holds 0.3135. The
+reading of §CLXII.2's "engine's bleed-shut 0.102" is session 93's arm with both bleeds shut (§CV.5): stage 1 at 0.267 boils
+more water, 324E005 unloads, its cold end cools and its floor falls; with PIC-324203 alone shut stage 2 reads 0.128.
+
+## CLXIII.2 The law (decision 324)
+
+Above the duty's motive, one-sided, each term exactly 1 at and below it:
+
+    pull    = C(P_s, P_m,duty) . max(P_m / P_m,duty, 1)^k . F(P_d / P_c; w)
+    CR(P_m) = CR_322(P_m)                                            P_m <= P_m,duty
+            = CR_322(P_m,duty) . (P_m / P_m,duty)^n                  P_m >  P_m,duty
+
+k = `EJECTOR_MOTIVE_CAPACITY_EXP`, n = `EJECTOR_MOTIVE_RATIO_EXP`, both 2.0 [E] (option B, §CLXIII.6; 1.0, the gas
+entrained per kilogram of motive held at a suction and the critical back pressure in proportion to the motive, was
+option A, built first). CR at 4.1 bar a is decision 322's (3.0570,
+3.0000, 3.4827), so the seed's P_c / P_d margins are unchanged (1.0087, 1.305, 1.044 over 14 400 s).
+
+The plant's one reading above its design motive, 5 November 13:15-13:17, HIC-329605 at 70 % (4.319 bar a on the logged
+header), PT-324201 0.25-0.31 bar a against 0.31-0.33 at 64-67 % (§CV.5), would need n = 1.03 / 2.99 / 5.17 for 0.31 /
+0.28 / 0.25 from the duty's ratio. It is two minutes after the step, at 75 % load, the evaporators on reduced feed, and is
+not used as a fit; option C (k 1, n 3) is recorded below only as a measurement.
+
+## CLXIII.3 The options measured (scratch, `proto151.py`)
+
+From the design seed 60 s, the step, 1 200 s after it; MAN holds the bleed at its design stroke (PV-324202 61.1 %,
+PV-324203 92.0 %), SHUT at 0 %, BOTH both bleeds shut. Bar a.
+
+| Step | committed | A (k 1, n 1) | B (k 2, n 2) | C (k 1, n 3) |
+|---|---|---|---|---|
+| HIC-329605 80 % MAN, PT-324201 | 0.330 | 0.320 | 0.310 | 0.320 |
+| HIC-329605 90 % MAN | 0.330 | 0.315 | 0.301 | 0.315 |
+| HIC-329605 100 % MAN | 0.330 | 0.312 | 0.295 | 0.312 |
+| HIC-329605 80 % SHUT | | 0.290 | 0.267 | 0.262 |
+| HIC-329605 90 % SHUT | 0.297 | 0.278 | 0.252 | 0.259 |
+| HIC-329605 100 % SHUT | 0.293 | 0.271 | 0.249 | 0.258 |
+| HIC-329605 100 % AUTO (PIC-324202 output) | 0.330 (61.1 %) | 0.327 (70.2 %) | 0.324 (78.5 %) | 0.327 (70.2 %) |
+| HIC-329605 73 % BOTH (plant 7 Nov, 0.32) | 0.311 | 0.305 | 0.294 | |
+| HIC-329605 100 % BOTH | 0.293 | 0.271 | 0.249 | |
+| HIC-329605 100 %, PIC-324202 AUTO at 0.27 | 0.296 (21.2 %) | 0.285 (35.0 %) | 0.279 (45.6 %) | |
+| HIC-329606 90 % MAN, PT-324204 | | 0.129 | 0.128 | 0.129 |
+| HIC-329606 100 % MAN | 0.131 | 0.128 | 0.126 | 0.128 |
+| HIC-329606 100 % SHUT | 0.128 | 0.127 | 0.127 | 0.127 |
+| HIC-329606 100 % SHUT, 324E006 | | 0.241 | 0.211 | 0.194 |
+| HIC-329606 100 % MAN, 324E006 | | 0.318 | 0.314 | 0.318 |
+
+With the bleed held only k moves the vacuum (A and C alike); n moves the bleed-shut floor until the load line binds (C
+flat at 0.258-0.262 from 80 to 100 %, the knee moved, not removed). A falls across the whole range. In AUTO the PIC holds
+its set point and its output carries the valve. Stage 1's deeper vacuum unloads 324E005: PT-324204 0.122 (A, 100 % MAN)
+to 0.095 (B, 100 % SHUT). HIC-329606 moves 324E006 (unpublished) and not PT-324204; with 324F004's capacity tripled
+(`q_k3n1_`) PT-324204 stays 0.127: limiter 3. Opened, the valve's extra motive loads 324E006, which rises with its bleed
+held (0.30 to 0.318 bar a). No trip, no unconverged tick, no root exhausted on any arm; the melts 94.6-95.7 / 97.8-98.1 %,
+PT-323204 0.457-0.458. The process engineer chose A, and B-158 for stage 2, then B the same day (§CLXIII.6).
+
+## CLXIII.4 Measured on the build (option A, superseded by §CLXIII.6)
+
+The build reproduces prototype A to the displayed digit (`v_build_`): 100 % MAN 0.312 / 0.122, 100 % SHUT 0.271 / 0.103,
+HIC-329606 100 % SHUT 0.330 / 0.127 with 324E006 0.2412. Below the design stroke: HIC-329605 60 % MAN 0.457 (committed
+0.457), PT-324204 0.256 with PV-324203 34.4 % (0.257, 34.2 %): with 324F002 throttled the LP header rises and HIC-329606's
+nozzle stands a little above 4.1 bar a, where the new term acts; HIC-329605 69.06 % SHUT 0.317 / 0.124 (0.317 / 0.124).
+The engine's motive step at 75 % in AUTO: PT-324201 0.330 to 0.326 bar a in 300 s, PIC-324202 61.1 to 62.6 %, PT-323204
+0.460 to 0.459.
+
+The seed (`seedrun.py`, 14 400 s, a packet a minute, against session 150's build run): 39 of 783 leaves part, each by at
+most half its own range over the committed run (TT-323005 0.1 against 0.2 K; 324E007's vent 0.1 against 0.3 kg/h);
+PT-324201 and PT-324204 identical at every sample; smallest P_c / P_d 1.00872, 1.30495, 1.04427, decision 322's.
+The first tick is the committed engine's to the bit (`seedtick.py`); from the second the LP header drifts up by 4e-9
+bar, the motive passes 390 kg/h by 3e-7 and the nozzles stand above 4.1 bar a, where the new terms act (PT-324204
+parts by 1e-12 bar). The seed's live motive straddles the duty's, so the one-sided law moves the seed pins below by
+the seed's own wander, not by a change of state.
+
+## CLXIII.5 The moved pins and the checks (option A, superseded by §CLXIII.6)
+
+Re-pinned at their measured values, each inside its decided bound (no bound loosened; decision 322's provisional 4.5e-3
+and 0.4 mbar unchanged and still the engineer's to confirm): the synthesis loop's whole-plant transients, 322E002's bubble
+pressure 121.812 to 121.811 bar a, the take and the outflow 26 615.6 / 32 000.2 to 26 616.5 / 32 001.3 kg/h, the peak
+154.967 to 154.948 bar a; the seed parting values (`test_recirc.py`): 323C003's flow 5.134e-5 to 5.136e-5 and boil 2.422e-2 to
+2.426e-2 (bound 2.5e-2), 328C002's boil 2.05e-5 to 3.01e-5, 328C004's flow 2.309e-5 to 2.310e-5 and boil 6.75e-6 to
+6.50e-7, 328C003's boil 1.14e-4 to 0.918e-4. Decision 322's motive-step test: the 75 % case restated as decision 324's (0.002
+to 0.010 bar a deeper, the bleed 0.5 to 5 % wider, 323F010 0 to 3 mbar deeper). New unit test: the two terms above the duty's
+motive and their absence below it. Full suite, first pass: 8 437 passed, 8 failed (seven pins and the 75 % case; two more pins stood
+behind the first in the same tests); the three files rerun, all pass (the motive-step test whole: 4 passed). The other five shipped exercises over
+900 s (`scen_check.py`, against the committed engine in a worktree of e2d27c4): load090_steam PT-324201 0.327-0.332 /
+PT-324204 0.113-0.116 (committed 0.330-0.332 / 0.115-0.116), load095_steam 0.330-0.331 / 0.121-0.122 (0.330-0.331 /
+0.122), load100_conversion, load100_steam and load105_steam identical at the displayed digit. load105_conversion over 3 600 s untouched: 324F001 0.319-0.343 bar a (committed 0.321-0.343),
+324F003 0.132-0.139 (0.133-0.139), no trip on either. The header sag and the fast shutdown lower the motive below the duty's,
+where both terms are 1 (decision 306's ring test passes). No module over 600 lines (unit_324 598, ejector_map 541); the
+layering grep prints nothing.
+
+## CLXIII.6 Option B adopted (the process engineer's instruction, 2026-11-26)
+
+The process engineer asked for k = n = 2 for its larger impact on the vacuums. Built (`EJECTOR_MOTIVE_CAPACITY_EXP`,
+`EJECTOR_MOTIVE_RATIO_EXP` 2.0), the build reproduces prototype B to the displayed digit (`w_build_`, 1 200 s): HIC-329605
+100 % MAN PT-324201 0.295 / PT-324204 0.114 (PV-324203 saturated at 100 %), 100 % SHUT 0.249 / 0.095, 73 % with both bleeds
+shut 0.294 (plant 0.32, committed 0.311), 75 % AUTO 0.328 with PIC-324202 at 67.2 %; HIC-329606 100 % SHUT 0.330 / 0.127,
+324E006 0.2108; HIC-329605 60 % MAN 0.457 / 0.256 (below the duty's motive, as A). No trip, no unconverged tick; the melts
+94.9-95.7 / 97.9-98.1 %, PT-323204 0.457. The motive-step test's 75 % case passes on its decision 324 bounds unchanged.
+
+The seed (14 400 s against session 150's build run): 51 of 783 leaves part, each by at most its own range over the
+committed run (PIC-329205's output and 329's 9-bar drum admission one display step, 0.1 %), PT-324201 and PT-324204
+identical at every sample, smallest P_c / P_d 1.00872, 1.30494, 1.04428. The shipped exercises (`scen_check.py`):
+load090_steam PT-324201 0.324-0.332 / PT-324204 0.111-0.116 over 900 s (committed 0.330-0.332 / 0.115-0.116; its header
+puts the nozzles above the duty's motive), load095_steam 0.328-0.331 / 0.120-0.122 (0.330-0.331 / 0.122),
+load100_conversion, load100_steam and load105_steam at the committed engine's digits, load105_conversion over 3 600 s
+0.318-0.344 / 0.132-0.139 (0.321-0.343 / 0.133-0.139); no trip on any.
+
+Re-pinned on B, each inside its bound (no bound loosened): 323C003's flow 5.133e-5 (A 5.136e-5, committed 5.134e-5),
+328C002's boil 1.71e-5 (3.01e-5, 2.05e-5), 328C004's boil 2.68e-7 (6.50e-7, 6.75e-6), 328C003's boil 0.830e-4 (0.918e-4,
+1.14e-4); the synthesis loop's 322E001 sump hold 2229.56 kg (2229.54), the take and the outflow 26 618.1 / 32 004.9 kg/h,
+the peak 154.990 bar a. The seed pins scatter from arm to arm by the seed's own wander (§CLXIII.4). Full suite on B, first
+pass: 8 435 passed, 10 failed (the seven pins above and the unit test, run before its edit to k = n = 2); three more stood behind the first in the same
+tests and were re-pinned the same way, 323C003's boil 2.427e-2 (A 2.426e-2; bound 2.5e-2), PT-329201 in the full-sump
+case 142.0007 / 141.0455 bar a (142.0010 / 141.0457) and in the tubes-full case 140.0130 (140.0131). The rerun files
+pass whole: `test_recirc.py` 12, the synthesis loop's 23, the ejector map's 21; the engine group's motive-step test passed
+on B in the first pass.

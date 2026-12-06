@@ -1811,3 +1811,17 @@ decision on an item.
      bar a (0.324-0.340), 324F003 0.133-0.139 (0.134-0.139), the synthesis tags the same, no trip on either. The
      exercise is no steady state past its own 15-minute check on either engine (LT-329501 drains from 50 to under 1 % in
      the hour); a first re-save settled 1 800 s first and tripped 22.1 within the next hour. As-Built §CLXII.8.
+324. **The decided ejector maps answer their motive valves above the duty's motive** (2026-11-26, session 151; the
+     process engineer's instruction that HIC-329605 and HIC-329606 act on the evaporators' separators and condensers at
+     high openings; option A built first, then option B at the engineer's instruction the same day). On decision 322's curves a valve opened past its
+     design stroke left 324F001 at 0.330 bar a with its bleed held and moved it 0.317 to 0.293 with the bleed shut: the
+     capacity was read at the duty's motive and the ratio rose as P_m^0.4-0.5. Above the duty's 4.1 bar a the critical
+     capacity now rises as (P_m / P_m,duty)^2 and the compression ratio from its value at the duty's motive as its
+     square (`data.unit_324.EJECTOR_MOTIVE_CAPACITY_EXP`, `EJECTOR_MOTIVE_RATIO_EXP`, both 2.0 [E]); at and below
+     the duty's motive both terms are 1, decision 322's curves to the bit. HIC-329605 at 80 / 90 / 100 %: 324F001 0.310 /
+     0.301 / 0.295 bar a with the bleed held, 0.267 / 0.252 / 0.249 shut, PIC-324202's output 61 to 78.5 % in AUTO; on
+     the plant's 7 November case (73 %, both bleeds shut) 0.294 against the plant's 0.32 (committed 0.311). Option A
+     (both exponents 1) gave 0.312 / 0.271 at 100 % and 0.305 on 7 November. HIC-329606 moves 324E006 (0.30 to 0.24 bar a, bleed shut) but not
+     PT-324204: 324E005's vent law (V1's, the PFD's 0.973 condensable vent at its 40 C cold end) floors stage 2 at about
+     0.1275 bar a, and no curve pulls below it (capacity x3 left 0.127); handoff B-158. The seed and whole-plant pins re-pinned
+     inside their bounds; decision 322's motive-step test's 75 % case restated. As-Built Part CLXIII.

@@ -5465,3 +5465,13 @@ prototype: stage 1 0.624 / 0.568 / 0.457 bar a at 48 / 55 / 60 % (plant 0.64, 0.
 at 64 / 68 / 73 % (the plant's at the same shares of its stroke); the seed within its own wander. Decisions 230's and
 306's bounds restated, for the engineer. Decision 321: pacing x1 to x10, FREEZE / RUN lit. Decision 323: load105_conversion
 re-saved, HIC-329605 85 %, HIC-329606 95 %. Part CLXII; `Tests and Reports\reports\Session_150_ejectors_pacing`.
+
+### Session 151 — 2026-11-26: decision 324; the ejectors answer their motive valves above the duty's motive
+
+Tree clean at e2d27c4 (= origin/v1.2); decision 322's two restated bounds still await the engineer. On decision 322's curves
+HIC-329605 / HIC-329606 opened past their design strokes left the vacuums flat: capacity read at the duty's motive, ratio as
+P_m^0.4-0.5. Options measured in scratch (k, n exponents above 4.1 bar a, one-sided); A (k = n = 1) built, then B (k = n = 2) at
+the engineer's instruction: HIC-329605 100 % takes PT-324201 0.330 to 0.295 bar a bleed held, 0.293 to 0.249 shut; PIC-324202
+61 to 78.5 % in AUTO; the plant's 7 November case 0.294 against 0.32. Stage 2 is floored by 324E005's vent law at 0.1275 bar a, which no curve moves
+(B-158 raised). Seed within its wander (39 of 783 leaves); the seed pins re-pinned inside their bounds. Part CLXIII;
+`Tests and Reports\reports\Session_151_ejector_motive`.
