@@ -313,13 +313,14 @@ def test_tic_328008_leaves_its_limit_at_once_and_bumps_its_slave_on_cas_re_entry
 
 def test_ffic_335406_tracks_while_its_slave_is_out_of_cascade_and_returns_bumplessly():
     """FFIC-335406's ratio station (decision 160): FIC-335405 in MAN at 40 % delivers 555.2 kg/h,
-    and the station's ratio set point follows what the plant makes, 0.0073112, inside RAT H; back
+    and the station's ratio set point follows what the plant makes, 0.0044895 formaldehyde per urea
+    (decision 327; 0.0073112 UF85 per melt before), inside RAT H; back
     in CAS the slave is handed exactly the flow it has, so nothing moves."""
     station, slave = uf.ffic_335406(), uf.fic_335405()
     slave.loop.mode, slave.loop.op = "MAN", 40.0
     for _ in range(600):
         r = uf.uf85_step(station, slave, d324.P2_DES_KGH, d324.W_S402, 140.0, False, DT)
-    assert station.sp == r.measured_ratio == pytest.approx(0.0073112, abs=1e-7)
+    assert station.sp == r.measured_ratio == pytest.approx(0.0044895, abs=1e-7)
     pv = slave.loop.pv
     slave.loop.mode = "CAS"
     r = uf.uf85_step(station, slave, d324.P2_DES_KGH, d324.W_S402, 140.0, False, DT)
@@ -330,7 +331,8 @@ def test_ffic_335406_tracks_while_its_slave_is_out_of_cascade_and_returns_bumple
 def test_the_updated_faceplates_enter_auto_bumpless():
     """MAN to AUTO from the console on TIC-328008 and FFIC-335406 adopts the PV as the set point,
     so the loop resumes on what it measures (the faceplate handler's transfer) — FFIC-335406's
-    within its RAT H: the design's 0.008126 enters AUTO as 0.0080."""
+    within its RAT H: the design's 0.004990, formaldehyde per urea, enters AUTO as it stands
+    (decision 327; 0.008126 UF85 per melt entered as RAT H, 0.0080, before)."""
     sched = _plant(1)
     for tag, op in (("TIC_328008", 1500.0), ("FFIC_335406", 0.5)):
         _ok(sched, type="r323_ctrl_set", id=tag, mode="MAN", op=op)
@@ -339,7 +341,7 @@ def test_the_updated_faceplates_enter_auto_bumpless():
     tic, station = loops["328D001"][0].tic_328008, loops["335"][0]
     assert (tic.mode, tic.sp) == ("AUTO", tic.pv)
     assert (station.mode, station.sp) == ("AUTO", min(station.pv, station.sp_hi))
-    assert station.sp == 0.0080
+    assert station.sp == station.pv < station.sp_hi
 
 
 # ======================================================================================

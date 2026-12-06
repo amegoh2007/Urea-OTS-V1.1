@@ -501,3 +501,20 @@ def test_a_save_made_on_v1s_lt_328504_reading_restates_lic_328504_between_the_ta
     op = loop.op
     Scheduler(build_plant()[0], back).tick()
     assert loop.op == op
+
+
+@pytest.mark.parametrize("path", sorted(SCENARIOS.glob("*.json")), ids=lambda p: p.stem)
+def test_every_shipped_exercise_carries_ffic_335406_onto_formaldehyde_per_urea(path):
+    """Decision 327: saved on UF85 per melt, each exercise's FFIC-335406 is carried onto AC4's basis
+    on restore, its ratio about 0.0050 inside RAT H, and the pumps deliver on the first tick what the
+    save delivered, within 1e-6."""
+    from ureasim.units.finishing.uf85_dosing import STATION_FACTOR
+    saved = snapshot.decode_state(json.loads(path.read_text(encoding="utf-8"))["state"])
+    pv_saved = saved.loops["335"][1].loop.pv
+    assert saved.loops["335"][0].factor == 1.0 / 1000.0
+    schedule, ref = build_plant()
+    back = snapshot.load(str(path), ref)
+    station = back.loops["335"][0]
+    assert station.factor == STATION_FACTOR and 0.0049 < station.sp < u335.FFIC_335406_RAT_HI
+    Scheduler(schedule, back).tick()
+    assert back.loops["335"][1].loop.pv == pytest.approx(pv_saved, rel=1e-6)

@@ -304,7 +304,8 @@ def adopt_added_state(plant: PlantState, reference: PlantState) -> None:
     handed to the engine's adopter, a header saved before LV-324501A had a positioner opens the
     valve at the stroke that passes the save's drain (decisions 236 and 238), and LIC-323503,
     LIC-323501, LIC-328503, LIC-328504 and LIC-328505 saved on V1's reading are restated between
-    their taps (decisions 233, 241, 243, 244 and 246). A save
+    their taps (decisions 233, 241, 243, 244 and 246); FFIC-335406's ratio saved on UF85 per melt is
+    carried onto formaldehyde per urea (decision 327). A save
     holding all of it is left as it is.
     """
     retired = {k: plant.boundary.pop(k) for k in RETIRED_BOUNDARY if k in plant.boundary}
@@ -319,7 +320,14 @@ def adopt_added_state(plant: PlantState, reference: PlantState) -> None:
     lacks_position = header is not None and "lv_a_position_pct" not in _attributes(header)
     lacks_taps = tuple(u for u in ("323E011", "323C003", "328C002", "328C003", "328C004")
                        if u in plant.units and "taps" not in _attributes(plant.units[u]))
+    from ureasim.units.finishing.uf85_dosing import KG_PER_T
+    dosing = plant.loops.get("335")
+    old_ratio = (dosing is not None and getattr(dosing[0], "tag", None) == "FFIC-335406"
+                 and getattr(dosing[0], "factor", None) == 1.0 / KG_PER_T)
     _fill_added(plant, reference, set())
+    if old_ratio:
+        from ureasim.engine.plant.evaporation import adopt_ratio_basis
+        adopt_ratio_basis(plant)
     if lacks_taps:
         from ureasim.engine.plant.recirc import adopt_tap_reading
         adopt_tap_reading(plant, lacks_taps)

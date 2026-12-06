@@ -20,9 +20,7 @@ from __future__ import annotations
 
 from ureasim.data.unit_324 import (
     E001_T_DES_C,
-    E003_T_DES_C,
     F001_P_DES_BARA,
-    F003_P_DES_BARA,
     MELT_A_UREA_WATER_K,
     LV_324501_RHO_KGM3,
     PIC_335201_RELIEF_BARG,
@@ -168,8 +166,8 @@ def evap(t: Tick) -> dict:
             "LVB_relief_barg": PIC_335201_RELIEF_BARG,
             "recycle_selected": bool(e3.recycle_selected),
             "urea_pct": round(e3.w_melt * 100.0, 1),
-            "AY_324701": round(_soft_sensor(e3.w_melt, E003_T_DES_C, F003_P_DES_BARA, e3.t_c,
-                                            e3.p_bara), 1),
+            # The AY-324701 FFIC-335406's base was taken on this tick (decision 327).
+            "AY_324701": round(uf85.ay_324701_pct, 1),
             "product_th": th(route.forward_kgh),
             "uf85_kgh": round(route.uf85_kgh, 1),
             "uf85_m3h": round(route.uf85_kgh / PFD_697_RHO_KGM3, 2),

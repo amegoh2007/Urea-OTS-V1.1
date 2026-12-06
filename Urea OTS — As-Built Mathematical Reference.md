@@ -1658,6 +1658,8 @@ boils (nor boils below it); found by the Phase 7 cold start (`tests/units/evapor
 | 358 | LI-328504 between LT-328504's taps on 328C003 (decision 246) | LI = M / M_des x 50, LIC-328504's PV the same, held at 50 % | `data/unit_328c003` ``lt_328504_pct``, ``LT_328504_DES_PCT``, the taps and span; `units/desorption/hydrolyser` ``taps``, ``level_pct``; `engine/plant/recirc` ``adopt_tap_reading``; `data/retired_state` ``ADDED_ATTRIBUTES`` | **`[DECIDED DIVERGENCE]`** 2026-11-17: the reading between N5B and N5A, 1 475 and 475 mm below the top tangent line, V1's design holdup read as the drawing's N.L.L. at mid-span, 50 %, V1's own reading, LIC-328504's seed unchanged; ``taps=False``, V1's, on the harnesses, ``==`` every tick; both sides in `test_li_328504_between_its_taps_decided_divergence`; the seed identical at tick 1 but for the reading, AI-328701 within decision 246's 2e-4 by 600 s, every other flow within 6e-5, 324E001's boil-off 2.4e-4 (§CXXXVIII.3) |
 | 359 | 322R001's boil ceiling 3.5 K over its bubble line (decision 301; A-63) | T_ceil(P) = T_b(P) + dT_margin, 1/T_b = 1/T_des - (R/dH) ln((P+0.6)/141.3), dT_margin 3.5 K [E] | `data/unit_322r001` ``BOIL_CAP_MARGIN_K``; `units/synthesis/reactor_boil` ``liquor_bubble_t_c`` | **`[DECIDED DIVERGENCE]`** 2026-11-21: V1 has no boil at design and no cap; the as-built-before ceiling stood on the design top with zero margin and boiled the seed's top 29.93 kg/h on its first tick; the rewrite's ceiling stands at 186.5 C at 140.7 bar a, the seed's top boils nothing; all three sides in `test_the_reactor_ceiling_stands_its_margin_above_the_design_top_decided_divergence`, the top within 1e-8 K of V1's over 600 ticks; the zero-margin class's (decision 297) first measured instance; the suite's consequences decisions 304 to 306 (§CLVII.2) |
 | 360 | The plant DCS's PIDCON on the eleven AC4-read loops (decision 325) | V1 ``_ctrl_ipd``: P on the PV only, the set point held in MAN, a clamp leaving the mode, no set-point ramps | `control/process_loop` ``ProcessLoop(pidcon=True)``, ``_step_pidcon``, ``hold(dt)``; `data/pidcon` ``PIDCON_LOOPS``; `engine/plant` ``configure_pidcon``; `units/finishing/uf85_dosing` (FIC-335405's clamp); `engine/command` (a clamped loop refused, HIC-335602 refused on 35.4); `engine/plant/evaporation` (HIC-335602 written to 100 %) | **`[DECIDED DIVERGENCE]`** 2026-12-05: PI on the deviation, AUTOSP on the PV in MAN, E1 from the PV at SPEED2, CLAMP to MAN at SPEED4 and MAN after; V1's side is every unit built alone (the unit harnesses) and, at plant level, the eleven loops set off PIDCON (`test_evaporation.py::test_off_pidcon_the_header_valve_step_is_the_i_pd_loops_decided_divergence`); bit-identical with the set point held (`test_process_loop.py`); §CLXIV.3-4 |
+| 361 | A PIDCON cascade master in BAL while its slave is out of cascade (decision 326; B-160) | V1 ``_ctrl_ipd``: the master integrates whatever its slave does | `control/process_loop` ``balance_out``, ``_balance``; `units/evaporation/first_evaporator`, `second_evaporator`, `units/recirc/solution_tank` (LIC-323507, TIC-324001, TIC-324002) | **`[DECIDED DIVERGENCE]`** 2026-12-06: OUTP = BALREF, the slave's working set point; AUTOSP = WSP = PV; the return bumpless; off PIDCON V1's master; §CLXV |
+| 362 | FFIC-335406's ratio on AC4's basis, formaldehyde per urea (decision 327; B-159) | V1 a PI master on UF85 per melt; decision 160's station on the same basis, its seed 1.6 % above RAT H | `units/finishing/uf85_dosing` ``_station_dose``, ``STATION_FACTOR``; `data/unit_335` ``UF85_HCHO_FRACTION``, ``FFIC_335406_RAT_DES``; `engine/plant/evaporation` ``ay_324701_pct``, ``adopt_ratio_basis`` | **`[DECIDED DIVERGENCE]`** 2026-12-06: SP_405 = RAT . m_402 . AY / 100 / (1000 . 0.6); design RAT 0.004990; old saves carried over on restore; §CLXV |
 
 **Rule for this table:** a row moves to `[PORTED]` only when (a) the code is in `ureasim/`, (b) an
 equivalence test in `tests/equivalence/` drives both implementations and passes, and (c) the
@@ -32113,3 +32115,63 @@ numbers are the seed's first tick, where every deviation is zero, and are unchan
 
 Held for the process engineer: B-159 (FFIC-335406 on formaldehyde per urea, AC4 pp. 264-266) and B-160 (the masters'
 BALIN / BALREF on pp. 98, 179, 181).
+
+# Part CLXV — Session 153: the cascade masters' BAL (decision 326); FFIC-335406 on formaldehyde per urea (decision 327)
+
+## CLXV.1 The merge of v1.2 into the controls audit
+
+Session 151 (decision 324, the ejectors above their design motive) and session 152 (decision 325, the PIDCON loops)
+were built apart; Part CLXIV's numbers were measured before decision 324 was in the tree. On the merged tree (commit
+fa542fa) no test fails and ten pins moved in their last digits, re-recorded: in `test_recirc.py` 5.138e-5, 2.204e-2,
+1.83e-5 and 1.17e-4; in the synthesis decided-equivalence tests 322E001's held sump 2 229.55 kg with 142.0008 / 141.0455
+bar a, its standing tubes 26 617.6 kg/h at 80.338, and the melt's bubble peak 154.966 bar a.
+
+## CLXV.2 A cascade master balances to its PIDCON slave out of cascade (decision 326)
+
+ABB AC400 PIDCON (UD-MR-G00-DZ-0045-007): in BAL the output follows BALREF and the operator cannot order it (p. 20);
+BALOUT is set in BAL, MAN or AUTO (p. 35); set point tracking takes place in BAL (p. 58); D is reset and the integral
+tracks (p. 38). AC4 wires BALIN from the slave's BALOUT and BALREF from its working set point for LIC-323507 over
+FIC-324401 (PC24.2.2 p. 98), TIC-324001 over PIC-329203 (PC29.4.3 p. 179) and TIC-324002 over PIC-329212 (PC29.4.4
+p. 181). As built (`control/process_loop.py`):
+
+    balance_out(slave) = None                      if slave is off PIDCON or in CAS
+                       = slave.wsp (else slave.sp) otherwise
+    master in BAL:  op = clamp(BALREF, OUT L, OUT H);  sp = wsp = clamp(pv, SP L, SP H) when the PV is good;
+                    D filter = 0;  the faceplate keeps the operator's mode
+
+The next tick with BALIN false is an ordinary step from that output, so the return to cascade is bumpless. Off PIDCON
+the argument is ignored and every unit harness keeps V1's integrating master. At the seed every slave is in CAS, so the
+seed is bit-identical; `test_pidcon.py` pins the three masters holding their slaves' set points with the slaves in AUTO.
+
+## CLXV.3 FFIC-335406's ratio on AC4's basis (decision 327)
+
+AC4 PC35.2.13 (UD-MR-G00-FF-0004 pp. 264-266):
+
+    FY-335401 = FT-335401 x 1.22 x AY-324701 / 100        urea in the melt, t/h
+    FY-335405 = FT-335405 x 1.305 x 0.6                   formaldehyde in the UF85, t/h
+    RATIO     = FY-335405 / FY-335401
+
+As built (`units/finishing/uf85_dosing.py`): the urea base is m_402 x AY / 100, AY being the engine's soft sensor
+AY-324701 on PT-324204 and TIC-324002 (`engine/plant/evaporation.ay_324701_pct`), computed once a tick in the dosing
+step and published as `AY_324701`; the station factor is 1 / (1000 x 0.6), so its output stays FIC-335405's UF85 t/h,
+and its measured ratio is FIC-335405's PV x 1000 x 0.6 / urea. A melt with no urea doses nothing. Design:
+
+    RAT_DES = UF_RATIO_DES x 0.6 / w_urea,DES = 0.00498986      (calculated; RAT limits 0 to 0.0080)
+    AY at the seed = 97.71 %;  seed dose 617.0722 kg/h against 617.0722 design, 3.9e-10 relative
+
+Decision 160's seed, 0.0081260 on the UF85-per-melt basis, stood 1.6 % above RAT H. A save made before (factor
+1 / 1000) is carried over on restore (`adopt_ratio_basis`): set point and reading times 0.6 x 100 / AY on the saved
+stage 2. The six shipped exercises, old to new set point, and the UF85 flow's first tick against the save:
+
+    load090_steam      0.0081260 -> 0.0049725    3.7e-7
+    load095_steam      0.0081260 -> 0.0049792    5.1e-7
+    load100_conversion 0.0081260 -> 0.0049933    1.0e-8
+    load100_steam      0.0081260 -> 0.0049907    2.2e-8
+    load105_conversion 0.0081260 -> 0.0049975    1.2e-7
+    load105_steam      0.0081260 -> 0.0049961    1.3e-8
+
+## CLXV.4 Open: AY-324701 on AC4's own formula (B-161)
+
+AC4's AY-324701 (PC29.4 p. 180; UD-MR-324-FF-0002 p. 4) is a function of PT-324204 and TIC-324002 that counts urea and
+biuret together; at 140 C and 0.131 bar a it reads about 98.6 %, which would put the design ratio at 0.004944. The model
+keeps V1's anchored soft sensor, 97.71 % at the design, until the process engineer rules.

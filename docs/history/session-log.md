@@ -5484,3 +5484,12 @@ E1 from the PV, HIC-335602 written to 100 % on 35.4). Built at the process engin
 AC4-read loops run as PIDCON from the engine (`data.pidcon`), the units' constructors V1's; FIC-335405 clamped on its
 pumps; a clamped loop refuses the operator. Held: B-159 (UF85 ratio basis), B-160 (balance tracking). Part CLXIV;
 `Tests and Reports\reports\Controls_audit_324_335`.
+
+### Session 153 — 2026-12-06: decisions 326-327; B-160 and B-159 built, session 151 merged
+
+The process engineer's instruction: build B-159 and B-160 the way that keeps the plant running and agrees with the real
+plant. Session 151 committed and pushed on v1.2 (8882eb5), merged into the audit branch and the shared pins re-recorded
+(fa542fa). B-160: a PIDCON master is in BAL at its slave's working set point while the slave is out of cascade (LIC-323507,
+TIC-324001, TIC-324002; decision 326). B-159: FFIC-335406 ratios formaldehyde on the urea AY-324701 gives, the design
+0.004990 inside RAT H, saves carried over on restore (decision 327). B-161 (AY-324701 on AC4's formula) and B-162
+(AIC-324701 over PIC-324203; LIC-323507's output span) raised. Part CLXV.

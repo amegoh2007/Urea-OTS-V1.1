@@ -1844,3 +1844,29 @@ decision on an item.
      I-PD LIC-324501 regulates the level back to 57 %, the PIDCON one stands in MAN at 100 % on LV-324501B (§CLXIV.4). Not built: the MAN CL indication (the faceplate shows MAN), SPEED4 on an
      operator's MAN move. Held for the process engineer: the masters' balance tracking (B-160, decision 160's class)
      and FFIC-335406's formaldehyde-per-urea basis (B-159). Loops elsewhere stay I-PD. As-Built Part CLXIV.
+326. **A cascade master balances to its PIDCON slave while the slave is out of cascade** (2026-12-06, session 153;
+     B-160, the process engineer's instruction "For B-159 and B-160. Perform the most recommended to keep the system
+     running and do not conflict with real plant process"). AC4 draws BALIN from the slave's BALOUT and BALREF from its
+     working set point for LIC-323507 over FIC-324401 (PC24.2.2 p. 98), TIC-324001 over PIC-329203 (PC29.4.3 p. 179) and
+     TIC-324002 over PIC-329212 (PC29.4.4 p. 181; UD-MR-324-FF-0002 p. 4). ABB's PIDCON chapter (UD-MR-G00-DZ-0045-007):
+     in BAL the output follows BALREF and the operator cannot order it (p. 20); BALOUT is set in BAL, MAN or AUTO (p. 35);
+     tracking takes place in BAL (p. 58); D is reset and the integral tracks (p. 38). Built on decision 325's loops only:
+     `ProcessLoop.balance_out()` is the slave's working set point out of CAS (None in CAS or off PIDCON), and a PIDCON
+     master stepped with it holds its output there, its set point on the PV, the faceplate keeping the operator's mode;
+     the next tick is a transfer, so the return is bumpless. Off PIDCON the argument is ignored, so every unit harness
+     keeps V1's integrating master. The seed moves nothing (every slave in CAS). Not built: the BAL indication on the
+     faceplate; LIC-323507's output on 0-150 t/h where AC4 scales onto FT-324401's 0-110 m3/h (B-162). As-Built Part
+     CLXV.
+327. **FFIC-335406's ratio is formaldehyde per urea, AC4's basis** (2026-12-06, session 153; B-159, the same
+     instruction). AC4 PC35.2.13 (UD-MR-G00-FF-0004 pp. 264-266): FY-335401 = FT-335401 x 1.22 x AY-324701 / 100,
+     FY-335405 = FT-335405 x 1.305 x 0.6. AY-324701 is a software function of PT-324204 and TIC-324002
+     (UD-MR-324-FS-0001; `References/Mapping of Evaporation Section.md`; AC4 PC29.4 p. 180), so its source is the
+     engine's soft sensor, computed once a tick in the dosing step and published from there. The station multiplies the
+     ratio by the urea the melt carries, m_402 x AY / 100, with factor 1 / (1000 x 0.6), and reads the formaldehyde
+     FT-335405 doses over it; FIC-335405 stays in UF85 t/h. The design ratio is 0.004990 (calculated), inside RAT 0 to
+     0.0080, where decision 160's seed stood 1.6 % above RAT H; the seed delivers 617.07 kg/h within 4e-10 relative.
+     A save made before (its factor 1 / 1000) is carried over on restore (`adopt_ratio_basis`): the ratio set point and
+     reading times 0.6 / (AY / 100) on the saved stage 2; the six shipped exercises deliver within 5.1e-7 of their
+     saves on the first tick. This reverses decision 160's seed sign-off for the ratio's value, not its station. Open:
+     AY-324701 on AC4's own formula reads about 98.6 % at the design, urea and biuret together, where V1's soft sensor
+     reads 97.71 % (B-161). As-Built Part CLXV.

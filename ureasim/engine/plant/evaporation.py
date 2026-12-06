@@ -25,7 +25,7 @@ from __future__ import annotations
 from ureasim.control.granulation_trips import Unit35TripInputs, Unit35Trips
 from ureasim.core.numeric import clamp
 from ureasim.data.faceplates import GRANULATION_HEADERS_TAG
-from ureasim.data.unit_324 import P2_DES_KGH
+from ureasim.data.unit_324 import E003_T_DES_C, F003_P_DES_BARA, MELT_A_UREA_WATER_K, P2_DES_KGH
 from ureasim.data.operator_commands import TRIP_35_HAND_SWITCHES
 from ureasim.data.unit_335 import (
     HEADER_P_DES_BARG,
@@ -44,6 +44,7 @@ from ureasim.units.evaporation import vacuum_train as vt
 from ureasim.units.evaporation.melt_route import selector_drain
 from ureasim.units.finishing import melt_header as mh
 from ureasim.units.finishing import uf85_dosing as uf
+from ureasim.thermo.urea_melt import melt_concentration_pct
 
 __all__ = ["MOTIVE", "TRAIN", "DOSING", "TRIPS_35", "PUMP_PAIR", "units", "steps", "tears"]
 
@@ -164,10 +165,39 @@ def _324e003(plant, a, dt):
         trips=a["trips_35"])
 
 
+def ay_324701_pct(w_melt: float, t_c: float, p_bara: float) -> float:
+    """AY-324701, the software function of PT-324204 and TIC-324002 [wt %]: V1's soft sensor, the
+    one the console shows and FFIC-335406's base is taken on (decision 327)."""
+    return melt_concentration_pct(w_melt, E003_T_DES_C, F003_P_DES_BARA, t_c, p_bara,
+                                  a_urea_water_k=MELT_A_UREA_WATER_K)
+
+
+def adopt_ratio_basis(plant) -> None:
+    """Carry FFIC-335406's ratio from a save made on UF85 per melt onto formaldehyde per urea
+    (decision 327).
+
+    Process utility
+    ---------------
+    The station's ratio set point and reading were saved on the old basis; read on AC4's they would
+    ask for about 1.6 times the UF85 and clamp at RAT H. Each is multiplied by the formaldehyde share
+    over the melt's urea strength, AY-324701 on the saved stage 2, so the pumps deliver on the first
+    tick what the save delivered.
+
+    Equation: RAT_new = RAT_old . 0.6 / (AY-324701 / 100), the factor 1 / (1000 . 0.6).
+    """
+    station = plant.loops[DOSING][0]
+    unit = plant.units["324E003"]
+    scale = uf.UF85_HCHO_FRACTION * 100.0 / ay_324701_pct(unit.w["Urea"], unit.t_c, unit.p_bara)
+    station.sp *= scale
+    station.pv *= scale
+    station.factor = uf.STATION_FACTOR
+
+
 def _uf85(plant, a, dt):
     # 335P002A and B both stopped stop the dosing (decision 227), or held by trip 35.3 (decision 228).
     return uf.uf85_split_step(*plant.loops[DOSING], a["route"],
-                              not (a["p002_running"] and a["p002_permit"]), dt)
+                              not (a["p002_running"] and a["p002_permit"]), dt,
+                              ay_pct=ay_324701_pct(a["w_melt"], a["t_c"], a["p_bara"]))
 
 
 def _trips_35(plant, a, dt):
@@ -220,6 +250,8 @@ def steps() -> dict:
             "trips_35": State(TRIPS_35, "actions")}, _324e003),
         DOSING: Step(DOSING, "UF85 dosing, FFIC-335406 and FIC-335405", "335", 30, {
             "route": Result(e003, "route"), "p002_running": Operator("335P002"),
+            "w_melt": Result(e003, "w_melt"), "t_c": Result(e003, "t_c"),
+            "p_bara": Result(e003, "p_bara"),
             "p002_permit": State(TRIPS_35, "actions.p002_permit")}, _uf85),
         TRIPS_35: Step(TRIPS_35, "granulator feed trips 35.1, 35.3 and 35.4", "335", 34, {
             "p001_on": Operator(PUMP_PAIR), "p001_stopped": State(e003, "p001_stopped"),

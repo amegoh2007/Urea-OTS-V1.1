@@ -5,7 +5,7 @@ problem, its acceptance tests, what is established, the open options, the next s
 an item's state in place and appends no session paragraph (`CLAUDE.md` §3a). Close an item by deleting it;
 its closure is recorded in the session's As-Built Part. Ceiling: 300 lines.
 
-**Last updated:** 2026-12-05, session 152.
+**Last updated:** 2026-12-06, session 153.
 
 **Section A** — issues created by the V1.1 rewrite.
 **Section B** — physics gaps inherited from V1 that the rewrite carries forward. Port V1's behaviour
@@ -199,26 +199,26 @@ Acceptance: HIC-329606 above its design stroke moves PT-324204 as the plant's do
 (the engineer's): (a) keep V1's law (as built); (b) anchor the vent on 324E005's measured cold end and cooling water (checklist
 row 13, data gap 3), which moves the floor with the season. Next step: the readback's row 13.
 
-### B-159 — FFIC-335406's ratio is formaldehyde per tonne of urea on the plant, UF85 per tonne of melt here
+### B-161 — AY-324701 on AC4's own formula reads urea and biuret together
 
-*Raised 2026-12-05, session 152 (As-Built §CLXIV.4; the controls audit's F9).* AC4 PC35.2.13 (UD-MR-G00-FF-0004 pp.
-264-266, read on the images) takes the station's base FY-335401 = FT-335401 x 1.22 x AY-324701 / 100 (urea, t/h) and
-its dosed flow FY-335405 = FT-335405 x 1.305 x 0.6 (formaldehyde, t/h); FIC-335405A controls FY-335405. The model's
-station multiplies UF85 per melt (decision 160). On AC4's basis the design dose stands near 0.0050, inside the
-faceplate's RAT 0-0.0080, where the seed's 0.008126 stands 1.6 % above RAT H (calculated). Acceptance: the design dose
-to the bit, the station's RAT inside its limits at the seed, saves migrating. Open: AY-324701's source in the model,
-p. 267 (FIC-335405B). Options: (a) keep as built; (b) build AC4's basis. Next step: the process engineer's ruling; it
-reverses decision 160's seed sign-off.
+*Raised 2026-12-06, session 153 (As-Built Part CLXV; decision 327).* FFIC-335406's base takes AY-324701 from the engine's
+soft sensor, V1's anchored equilibrium (97.71 % at the design). AC4 PC29.4 (UD-MR-G00-FF-0004 p. 180; UD-MR-324-FF-0002
+p. 4) computes it from TT-324002 and PT-324204: P_water = exp(16.2886 - 3816.44 / (T + 227.02)) kPa, x_water = 1.06425
+(0.9 . 100 (PT + 1.01325) / P_water)^0.92498, C_water by the water and urea molar masses, AY = 100 - C_water: 98.6 % at
+140 C and 0.131 bar a (calculated), the PFD's urea and biuret together. On it the design ratio would be 0.004944, not
+0.004990. Related residual: on the plant FIC-335405A controls FY-335405, formaldehyde t/h (p. 266); the model's
+FIC-335405 runs in UF85 t/h, and the station's OUT 0-0.80 t/h is read on that basis. Acceptance: the console's
+PY-324701 and the station's base on one formula; the design dose to the bit. Options: (a) keep V1's soft sensor (as
+built); (b) build AC4's formula for PY-324701 and the base. Next step: the process engineer's ruling.
 
-### B-160 — The cascade masters' balance tracking is drawn on AC4
+### B-162 — AIC-324701 over PIC-324203, and LIC-323507's output span, are not built
 
-*Raised 2026-12-05, session 152 (§CLXIV.4; F8).* LIC-323507, TIC-324001 and TIC-324002 take BALIN from their slave's
-BALOUT and BALREF from its working set point (AC4 pp. 98, 179, 181): on the plant a master balances to its slave while
-the slave is out of cascade. The model's masters integrate meanwhile, signed off as built (decision 160, B-117); this
-evidence was not before that decision. Related: LIC-323507's output runs 0-150 t/h and FIC-324401's set point to 150 t/h
-where AC4 scales onto FT-324401's 0-110 m3/h (126.6 t/h). Options: (a) keep; (b) build the balance on decision 325's
-loops. Next step: the process engineer's ruling.
-
+*Raised 2026-12-06, session 153 (Part CLXV).* The operating manual (UD-VT-G00-DC-0003, the 2nd stage evaporation) has
+PIC-324203 take its set point from AIC-324701, the concentration controller, and AC4's loop list carries AIC-324701 with
+AH / AL (UD-MR-G00-EC-0194); the model runs PIC-324203 in AUTO on its own set point. LIC-323507's output runs 0-150 t/h
+and FIC-324401's set point to 150 t/h where AC4 scales onto FT-324401's 0-110 m3/h (126.6 t/h); left out of decision
+326 because it changes the loop's gain. Acceptance: the AIC block read on its AC4 page before it is built; the design
+pin to the bit. Next step: read AIC-324701's PIDCON page in UD-MR-G00-FF-0004.
 ---
 
 # Section C — Calibration Deferrals

@@ -33,12 +33,13 @@ def _run(ticks, drain=lambda k: (d.P2_DES_KGH, False), setup=None):
 
 def test_the_design_holds():
     """An hour on the design drain: 617.07 kg/h, the PFD's ratio, FIC-335405 at 44.46 %, within
-    2e-13 kg/h; 609 forward, 76 555.19 kg/h at 138.62 C. The station's ratio is the PFD's, its
+    2e-13 kg/h; 609 forward, 76 555.19 kg/h at 138.62 C. The station's ratio is the PFD's on AC4's
+    basis, formaldehyde per urea, 0.004990 (decision 327; 0.008126, UF85 per melt, before), its
     output FIC-335405's seed in t/h."""
     station, slave, out = _run(36000)
     assert out[-1].delivered_kgh == pytest.approx(u.UF85_DES_KGH, abs=1e-12)
     assert slave.loop.op == pytest.approx(44.457653, abs=1e-6)
-    assert station.sp == u.UF_RATIO_DES
+    assert station.sp == u.FFIC_335406_RAT_DES == pytest.approx(0.0049899, abs=1e-7)
     assert station.op == out[-1].flow_setpoint_th == pytest.approx(u.UF85_DES_KGH / 1000.0,
                                                                     rel=1e-15)
     r = out[-1].route
@@ -68,7 +69,7 @@ def test_lv_324501b_stops_the_pumps_and_they_restart():
         out.append(uf.uf85_step(station, slave, d.P2_DES_KGH, W, T, 100 <= k < 400, 0.1))
         if k == 399:
             assert slave.loop.pv == pytest.approx(0.001623, abs=1e-6)
-            assert (station.op, station.pv, station.sp) == (0.0, 0.0, u.UF_RATIO_DES)
+            assert (station.op, station.pv, station.sp) == (0.0, 0.0, u.FFIC_335406_RAT_DES)
     assert all(r.interlocked and r.delivered_kgh == 0.0 and r.route.uf85_kgh == 0.0
                for r in out[100:400])
     assert out[399].route.route == "B" and out[399].ratio_command == out[99].ratio_command
@@ -78,15 +79,16 @@ def test_lv_324501b_stops_the_pumps_and_they_restart():
 
 def test_a_slave_out_of_cascade_leaves_the_station_tracking():
     """FIC-335405 in MAN at 60 %: the pumps deliver 832.8 kg/h on their stroke, and the station,
-    with no authority, tracks the achieved ratio, 0.010967 — held at its faceplate's RAT H, 0.0080,
-    so its output stands at 0.6075 t/h for the return to cascade."""
+    with no authority, tracks the achieved ratio, 0.006734 formaldehyde per urea (decision 327;
+    0.010967 UF85 per melt before, held at RAT H), its output at OUT H, 0.80 t/h, for the return to
+    cascade."""
     def man(station, slave):
         slave.loop.mode, slave.loop.op = "MAN", 60.0
     station, _, out = _run(600, setup=man)
     assert out[-1].delivered_kgh == pytest.approx(832.8, abs=1e-9)
-    assert out[-1].measured_ratio == pytest.approx(0.0109668, abs=1e-7)
-    assert station.sp == u.FFIC_335406_RAT_HI
-    assert station.op == pytest.approx(0.607505, abs=1e-6)
+    assert out[-1].measured_ratio == pytest.approx(0.0067343, abs=1e-7)
+    assert station.sp == out[-1].measured_ratio
+    assert station.op == u.FFIC_335406_OUT_HI_TH
 
 
 def test_the_faceplates_limits_bind():
@@ -98,3 +100,18 @@ def test_the_faceplates_limits_bind():
     out = [uf.uf85_step(station, slave, 120000.0, W, T, False, 0.1) for _ in range(600)]
     assert out[-1].flow_setpoint_th == u.FFIC_335406_OUT_HI_TH == 0.80
     assert out[-1].delivered_kgh == pytest.approx(787.589, abs=1e-3)
+
+
+def test_a_weak_melt_scales_the_dose_and_no_urea_stops_it():
+    """Decision 327: AY-324701 is the station's base, so stage 2's vacuum lost and the melt read at
+    90 % asks for the ratio on 90 % of the urea; a reading of 0 leaves no base, the station at OUT L
+    with no division by it."""
+    station, slave = uf.ffic_335406(), uf.fic_335405()
+    r = uf.uf85_split_step(station, slave, uf.melt_route(d.P2_DES_KGH, W, T, False), False, 0.1,
+                           ay_pct=90.0)
+    assert r.flow_setpoint_th == pytest.approx(
+        u.FFIC_335406_RAT_DES * d.P2_DES_KGH * 0.9 / (1000.0 * u.UF85_HCHO_FRACTION), rel=1e-12)
+    assert u.FFIC_335406_OUT_LO_TH <= r.flow_setpoint_th <= u.FFIC_335406_OUT_HI_TH
+    r = uf.uf85_split_step(station, slave, uf.melt_route(d.P2_DES_KGH, W, T, False), False, 0.1,
+                           ay_pct=0.0)
+    assert r.interlocked and r.flow_setpoint_th == 0.0 and station.op == u.FFIC_335406_OUT_LO_TH

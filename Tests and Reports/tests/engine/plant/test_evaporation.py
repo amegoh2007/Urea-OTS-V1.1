@@ -16,7 +16,7 @@ import json
 import pytest
 
 from ureasim.control.granulation_trips import HEALTHY_35
-from ureasim.data.unit_335 import UF85_DES_KGH, UF_RATIO_DES
+from ureasim.data.unit_335 import FFIC_335406_RAT_DES, UF85_DES_KGH
 from ureasim.data.operator_commands import TRIP_35_HAND_SWITCHES
 from ureasim.engine import snapshot
 from ureasim.engine.command import apply_command
@@ -120,9 +120,9 @@ def test_the_restart_through_hs_335201a_runs_to_a_forward_melt_flow():
     assert (s.results["335"].delivered_kgh, fic.mode, fic.op) == (0.0, "MAN", 0.0)
     assert station.sp == pytest.approx(0.0, abs=1e-12)    # FT-335405's lag decaying toward 0
     _cmd(s, type="r323_ctrl_set", id="FIC-335405", mode="CAS")
-    _cmd(s, type="r323_ctrl_set", id="FFIC-335406", mode="AUTO", sp=0.0080)
+    _cmd(s, type="r323_ctrl_set", id="FFIC-335406", mode="AUTO", sp=0.0050)   # decision 327's basis
     _run(s, 120.0)
-    assert s.results["335"].delivered_kgh > 0.95 * 0.0080 / UF_RATIO_DES * UF85_DES_KGH
+    assert s.results["335"].delivered_kgh > 0.95 * 0.0050 / FFIC_335406_RAT_DES * UF85_DES_KGH
 
 
 def test_a_save_made_before_the_trips_loads_with_them_healthy():

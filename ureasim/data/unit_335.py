@@ -32,6 +32,7 @@ from ureasim.core.packet import normalise_solution_mass_fraction as _w_norm
 from ureasim.core.units_of_measure import ATM_BARA
 from ureasim.data.control_valves import HV_335602, LV_324501A
 from ureasim.data.unit_324 import (
+    E003_W_UREA_DES,
     LV_324501_DP_DES_BAR,
     LV_324501_P_UP_BARA,
     LV_324501_RHO_KGM3,
@@ -73,14 +74,27 @@ FFIC_335406_RATIO_HI = 0.05
 #: Closure/Gaps/20261024_034014.jpg`, "UF/US RATIO CTRL."): a ratio station with no PI of its own,
 #: OUT = RAT . MV + BIAS — the UF85 FIC-335405 is asked for [t/h] on the urea solution's flow [t/h]
 #: — RAT 0.0000 to 0.0080, OUT 0.00 to 0.80 t/h, BIAS 0.0 (decided 2026-10-28, handoff B-116 (a),
-#: decision 26's class). The photograph's RAT, 0.0032 on 89.9 t/h, is that night's setting; the
-#: model seeds RAT on its design ratio, 0.008126, which stands 1.6 % above RAT H — the PFD's
-#: granulation case doses more than the faceplate lets an operator set — until an operator moves
-#: the ratio or the station tracks.
+#: decision 26's class). The photograph's RAT, 0.0032 on 89.9 t/h, is that night's setting. The ratio
+#: is formaldehyde per urea (decided 2026-12-06, decision 327, B-159): see FFIC_335406_RAT_DES.
 FFIC_335406_RAT_LO = 0.0
 FFIC_335406_RAT_HI = 0.0080
 FFIC_335406_OUT_LO_TH = 0.0
 FFIC_335406_OUT_HI_TH = 0.80
+
+#: FY-335405's formaldehyde share of the UF85 FT-335405 measures [-]: AC4 PC35.2.13 (UD-MR-G00-FF-0004
+#: pp. 264-266, read on the images), FY-335405 = FT-335405 x 1.305 x 0.6, the density times this
+#: share; the PFD's 697 is 60 % HCHO (W_697). FFIC-335406's base FY-335401 = FT-335401 x 1.22 x
+#: AY-324701 / 100 is the urea the melt carries, AY-324701 the software function of PT-324204 and
+#: TIC-324002 (UD-MR-324-FS-0001; `References/Mapping of Evaporation Section.md`), the engine's soft
+#: sensor (decision 327).
+UF85_HCHO_FRACTION = 0.6
+
+#: AY-324701 at the design [wt %]: the PFD's 402G urea strength, where the soft sensor is anchored.
+AY_324701_DES_PCT = 100.0 * E003_W_UREA_DES
+
+#: FFIC-335406's ratio at the design, formaldehyde per urea [-], 0.004990 (calculated): the PFD's
+#: UF85 per melt carried onto AC4's basis (decision 327), inside the faceplate's RAT 0 to 0.0080.
+FFIC_335406_RAT_DES = UF_RATIO_DES * UF85_HCHO_FRACTION / E003_W_UREA_DES
 
 #: FIC-335405, the slave: V1's tuning on its PV in t/h, set point 0 to 1 t/h, output 0 to 100 %
 #: (V1 ``State.FIC_335405``).
@@ -217,5 +231,5 @@ __all__ = [
     "UF85_DES_KGH", "FIC_335405_OP_DES_PCT", "FT_335405_TAU_S", "FFIC_335406_KC",
     "FFIC_335406_TI_S", "FFIC_335406_RATIO_HI", "FFIC_335406_RAT_LO", "FFIC_335406_RAT_HI",
     "FFIC_335406_OUT_LO_TH", "FFIC_335406_OUT_HI_TH", "FIC_335405_KC", "FIC_335405_TI_S",
-    "FIC_335405_SP_HI_TH",
+    "FIC_335405_SP_HI_TH", "UF85_HCHO_FRACTION", "AY_324701_DES_PCT", "FFIC_335406_RAT_DES",
 ]
