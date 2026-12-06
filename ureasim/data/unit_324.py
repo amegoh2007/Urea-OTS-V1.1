@@ -473,8 +473,8 @@ class EjectorBreakCurve:
     valve at its design stroke; or, where ``design_stroke_pct`` is given (the stroke at which the
     plant's valve passes its design motive), as the duty's motive times stroke / design_stroke_pct,
     the plant's own valve read as linear about its design [E]. The top node is the stroke from
-    which the ejector holds its design vacuum: above it the ratio follows the 1-D model's motive
-    slope (`units.evaporation.ejector_map`)."""
+    which the ejector holds its design vacuum: above it, to the duty's motive, the 1-D slope; past
+    that decision 324's law (`units.evaporation.ejector_map`)."""
 
     tag: str
     valve: str
@@ -551,6 +551,17 @@ EJECTOR_BREAKS = {
 #: nodes they rest on, as the plant's ran (As-Built Part CLXII) [E].
 EJECTOR_BREAK_WIDTH = 1.04
 
+#: Above the duty's motive, 4.1 bar a, a decided map answers its motive valve (decision 324,
+#: 2026-11-26, the process engineer's instruction that HIC-329605 and HIC-329606 act on the vacuums
+#: at high openings, option B chosen from the measured options): the critical capacity rises as
+#: (P_m / P_m,duty)^EXP and the compression ratio from its value at the duty's motive as
+#: (P_m / P_m,duty)^EXP, twice the response of the entrainment ratio held at a suction (EXP 1).
+#: Both are 1 at and below the duty's motive, so the curves of decision 322 stand there to the
+#: bit. [E]: no curve above the design motive exists (data gap 3); on the plant's 7 November case
+#: the engine gives 0.294 bar a against the plant's 0.32 (As-Built Part CLXIII).
+EJECTOR_MOTIVE_CAPACITY_EXP = 2.0
+EJECTOR_MOTIVE_RATIO_EXP = 2.0
+
 __all__ = [
     "F001_P_DES_BARA", "F003_P_DES_BARA", "E001_W_UREA_DES", "E001_T_DES_C", "E003_W_UREA_DES",
     "E003_T_DES_C", "MELT_A_UREA_WATER_K", "E006_P_DES_BARA", "E007_P_DES_BARA", "CW_CP_KJKG_K",
@@ -583,4 +594,5 @@ __all__ = [
     "TIC_324002_TI_S", "PIC_329212_KC", "PIC_329212_TI_S", "PIC_324203_KC", "PIC_324203_TI_S",
     "LIC_324501_KC", "LIC_324501_TI_S", "EjectorBreakCurve", "MOTIVE_BREAK_HEADER_BARA",
     "STAGE2_READINGS", "HIC_329606_PLANT_DES_PCT", "EJECTOR_BREAKS", "EJECTOR_BREAK_WIDTH",
+    "EJECTOR_MOTIVE_CAPACITY_EXP", "EJECTOR_MOTIVE_RATIO_EXP",
 ]

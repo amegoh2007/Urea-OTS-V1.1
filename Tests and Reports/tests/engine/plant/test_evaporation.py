@@ -146,12 +146,14 @@ def test_a_save_made_before_the_trips_loads_with_them_healthy():
 #: separators' loops do 300 s after each step from the seed run 60 s. HIC-329605 holds above its
 #: design 69.06 % and loses 324F001's vacuum below about 66 %; HIC-329606 holds above about 76 %
 #: of its design 80.16 % and loses 324F003's below, the plant's 40.5 % on its 44.3 % (As-Built
-#: §CLXII.3). (Decision 251's steps were 64 / 55 % and 40 / 38 %.)
+#: §CLXII.3). (Decision 251's steps were 64 / 55 % and 40 / 38 %.) Decision 324: above the design
+#: stroke the valve pulls deeper, 324F001 0.330 to 0.326 bar a at 75 % while PIC-324202 opens its
+#: bleed (As-Built Part CLXIII); held, it stayed at 0.330 on decision 322's curves.
 MOTIVE_STEPS = [
-    ("hic9605_set", 75.0, "E001", "PIC_324202", "PT_324202", False),
-    ("hic9605_set", 60.0, "E001", "PIC_324202", "PT_324202", True),
-    ("hic9606_set", 76.0, "E003", "PIC_324203", "PT_324203", False),
-    ("hic9606_set", 68.0, "E003", "PIC_324203", "PT_324203", True),
+    ("hic9605_set", 75.0, "E001", "PIC_324202", "PT_324202", "deeper"),
+    ("hic9605_set", 60.0, "E001", "PIC_324202", "PT_324202", "lost"),
+    ("hic9606_set", 76.0, "E003", "PIC_324203", "PT_324203", "held"),
+    ("hic9606_set", 68.0, "E003", "PIC_324203", "PT_324203", "lost"),
 ]
 
 
@@ -164,7 +166,8 @@ def test_the_motive_valves_hold_and_lose_the_vacuums_on_their_curves_decision_32
     deduced curves put those losses on the engine's strokes. At the held stroke the bleed takes the
     step and the vacuum stays; at the lost stroke the separator's pressure rises and its PIC closes
     the bleed, and stage 1's loss reaches 323F010 (PT-323204), whose vapour 324E002 condenses beside
-    324F001's."""
+    324F001's. Decision 324: opened past its design stroke HIC-329605 pulls 324F001 deeper
+    (``lost`` == "deeper"), the bleed opening and 323F010 following."""
     s = Scheduler(*build_plant())
     _run(s, 60.0)
     seed = _packet(s)
@@ -173,10 +176,18 @@ def test_the_motive_valves_hold_and_lose_the_vacuums_on_their_curves_decision_32
     p = _packet(s)
     p0, p1 = seed["EVAP_324"][stage][pt], p["EVAP_324"][stage][pt]
     op0, op1 = seed["EVAP_324"][stage][pic]["op"], p["EVAP_324"][stage][pic]["op"]
-    if lost:
+    if lost == "lost":
         assert p1 - p0 > 0.015 and op0 - op1 > 4.0
+    elif lost == "deeper":
+        assert 0.002 <= p0 - p1 <= 0.010 and 0.5 <= op1 - op0 <= 5.0
     else:
         assert abs(p1 - p0) <= 0.003 and abs(op1 - op0) <= 1.5
     if kind == "hic9605_set":
         t0, t1 = seed["RECIRC_323"]["F010"]["P_bara"], p["RECIRC_323"]["F010"]["P_bara"]
-        assert (t1 - t0 > 0.003) if lost else (abs(t1 - t0) <= 0.001)
+        if lost == "lost":
+            assert t1 - t0 > 0.003
+        elif lost == "deeper":
+            # 323F010 follows 324E002 down with 324F001: 0.460 to 0.459 bar a (decision 324).
+            assert 0.0 < t0 - t1 <= 0.003
+        else:
+            assert abs(t1 - t0) <= 0.001

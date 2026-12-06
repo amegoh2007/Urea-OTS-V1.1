@@ -25,17 +25,16 @@ appended to; its ceiling is 150 lines (`CLAUDE.md` §3a). History lives in `docs
   closed on those six, LT-329501 is data gap 15 (decision 248). PC21's timers run AC4's minutes (decisions 229, 231).
   FY-321404 is shown and set on the DCS's formula (decision 235). 322R001's boil cap stands 3.5 K [E] above its
   bubble line (decision 301), so the design seed's top no longer boils. 324F002, 324F004 and 324F005 break on deduced
-  curves through the plant's 5 and 7 November readings (decision 322, Part CLXII); the instructor paces x1 to x10 (321).
+  curves (decision 322, Part CLXII), above the duty's motive in proportion to it (324, Part CLXIII); pacing x1 to x10 (321).
 * **Session 152** (Part CLXIV; decision 325). The controls of units 324 and 335, LIC-324501 / LV-324501A / B above all,
   audited against AC4 and ABB's PIDCON chapter (`Tests and Reports\reports\Controls_audit_324_335`): the structure
-eportsControls_audit_324_335`): the structure
   matches; the controller did not. Eleven AC4-read loops now run as PIDCON (PI on the deviation, SP tracking in MAN,
   CLAMP to MAN with SPEED4, E1 from the PV), FIC-335405 clamped on its pumps, HIC-335602 written to 100 % on 35.4.
   Held: B-159 (UF85 ratio basis), B-160 (masters' balance tracking).
 * **Verified.** The design pin holds at 1750 MTPD, 100 % load. The load study verified 100 % on both
   objectives and 105 % on the steam objective; the engine holds no steady state below 100 % load or at
   110 to 115 % (sessions 78 and 80, As-Built Parts XCI and XCIII). That is handoff B-118.
-* **Open.** `handoff.md`: Section A none, Section B six (B-118 with B-120 folded in, B-125, B-126, B-136, B-159, B-160),
+* **Open.** `handoff.md`: Section A none, Section B seven (B-118 with B-120 folded in, B-125, B-126, B-136, B-158, B-159, B-160),
   Section C none, 5 open data gaps (1, 3, 10, 15, 17). Each waits on a vendor document (Körting) or on one plant
   DCS readback session (`Tests and Reports\reports\DCS readback checklist.md`).
 * **Sessions 148 and 149** (Parts CLX, CLXI; decisions 314 to 320). Decision 315's base (the 322F001 lift, P4 w-gated

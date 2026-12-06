@@ -322,7 +322,7 @@ def test_the_loop_condenses_no_more_than_its_bubble_point_decided_divergence(v1)
     _, res, p_v1 = hist[-1]
     first, last = hist[0][1]["322E002"].holdup, res["322E002"].holdup
     assert first.sat_frac == pytest.approx(0.8464, abs=1e-4) and last.sat_frac == 1.0
-    # 121.812 before decision 325 (the PIDCON loops' answer to the transient).
+    # 121.812 before decisions 324 and 325 (the PIDCON loops' answer to the transient).
     assert last.condenser.p_bub_bara == pytest.approx(121.810, abs=1e-3)
     assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(130.4299, abs=1e-4),
                                                    pytest.approx(130.5033, abs=1e-4))
@@ -513,11 +513,11 @@ def test_322e001s_full_sump_holds_its_excess_back_decided_divergence(v1):
     out, res, p_v1 = hist[2200]
     sp = res["322E001"].sump
     assert (out.sump.level_pct, out.sump.held_kg) == (100.0, 0.0)
-    # 2229.54 before decision 325.
-    assert (sp.level_pct, sp.held_kg) == (100.0, pytest.approx(2229.53, abs=0.01))
-    # 142.0010 and 141.0457 before decision 325.
-    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(142.0013, abs=1e-4),
-                                                   pytest.approx(141.0459, abs=1e-4))
+    # 2229.54 before decisions 324 and 325.
+    assert (sp.level_pct, sp.held_kg) == (100.0, pytest.approx(2229.55, abs=0.01))
+    # 142.0010 and 141.0457 before decisions 324 and 325.
+    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(142.0008, abs=1e-4),
+                                                   pytest.approx(141.0455, abs=1e-4))
 
 
 def test_322e001s_tubes_standing_full_hold_the_liquor_back_in_the_reactor_decided_divergence(v1):
@@ -572,9 +572,9 @@ def test_322e001s_tubes_standing_full_hold_the_liquor_back_in_the_reactor_decide
         lambda r: r["322R001"].m_out_kgh))
     assert (out.sump.held_kg, held) == (0.0, pytest.approx(8401.1, abs=0.1))
     assert st.submerged_frac == pytest.approx(0.9669, abs=1e-4)
-    # 26615.6, 32000.2, 146.6694 and 140.0131 before decision 325.
-    assert (take, m_out) == (pytest.approx(26618.7, abs=1.0), pytest.approx(32004.1, abs=1.0))
-    assert (s.react_level_pct, rr.level_pct) == (pytest.approx(80.337, abs=1e-3),
+    # 26615.6, 32000.2, 146.6694 and 140.0131 before decisions 324 and 325.
+    assert (take, m_out) == (pytest.approx(26617.6, abs=1.0), pytest.approx(32004.1, abs=1.0))
+    assert (s.react_level_pct, rr.level_pct) == (pytest.approx(80.338, abs=1e-3),
                                                  pytest.approx(85.956, abs=1e-3))
     assert (out.sump.tt_322004_c, sp.tt_322004_c) == (pytest.approx(165.63, abs=0.01),
                                                       pytest.approx(141.57, abs=0.01))
@@ -644,8 +644,8 @@ def test_the_melts_bubble_pressure_rises_below_its_azeotrope_decided_divergence(
         pytest.approx(147.410, abs=0.005), pytest.approx(140.9736, abs=5e-4))
     over = next(k for k, row in enumerate(hist) if p(row) >= 154.0)
     assert 1800 < over <= 2000
-    # 154.967 before decision 325.
-    assert max(p(row) for row in hist) == pytest.approx(154.936, abs=0.01)
+    # 154.967 before decisions 324 and 325.
+    assert max(p(row) for row in hist) == pytest.approx(154.966, abs=0.01)
     assert _mean(hist, p, 1801, 2000) == pytest.approx(154.21, abs=0.03)
     assert max(p_v1(row) for row in hist) < 141.7
 

@@ -109,7 +109,7 @@ def test_the_nozzles_and_throats_are_the_vendors():
     assert (d4.pc_scale, d5.pc_scale, d2.pc_scale) == (m4.pc_scale, m5.pc_scale, m2.pc_scale)
     assert (d4.break_width, d5.break_width, d2.break_width) == (1.04, 1.04, 1.04)
     assert (d4.curve_exponent, d5.curve_exponent, d2.curve_exponent) == (
-        pytest.approx(0.39989, abs=1e-5), pytest.approx(0.48882, abs=1e-5),
+        0.0, pytest.approx(0.48882, abs=1e-5),   # 324F004's top node is the duty's (decision 324)
         pytest.approx(0.49581, abs=1e-5))
 
 
@@ -225,11 +225,32 @@ def test_the_curves_rest_on_the_plants_readings_decision_322():
     assert b["324F004"].design_stroke_pct == b["324F005"].design_stroke_pct == 44.3
 
 
+@pytest.mark.parametrize("tag", TAGS)
+def test_above_the_duty_motive_the_map_answers_its_valve_decision_324(tag):
+    """Decision 324, As-Built Part CLXIII: above the duty's 4.1 bar a the critical capacity rises
+    as the square of the motive and the compression ratio rises from its value at the duty's motive
+    as its square (option B); at and below the duty's motive both are decision 322's to the bit, so
+    the design load still comes off the table whole."""
+    curve, load = u324.EJECTOR_BREAKS[tag], u324.EJECTOR_DESIGN_LOADS[tag]
+    m = em.ejector_map(tag)
+    assert u324.EJECTOR_MOTIVE_CAPACITY_EXP == u324.EJECTOR_MOTIVE_RATIO_EXP == 2.0
+    cr_duty = em.compression_limit(m, 4.1)
+    for p_m in (4.3, 4.84, 6.0):
+        assert em.compression_limit(m, p_m) == pytest.approx(cr_duty * (p_m / 4.1) ** 2,
+                                                             rel=1e-14)
+        pull = em.suction_capacity_kgh(tag, load.p_suction_bara, p_m, curve.p_discharge_bara)
+        assert pull == pytest.approx(load.suction_kgh * (p_m / 4.1) ** 2, rel=1e-13)
+    # Below the duty's motive the capacity is the duty's: decision 322's map unchanged.
+    p_s = load.p_suction_bara
+    assert em.suction_capacity_kgh(tag, p_s, 4.1, 0.0) == em.suction_capacity_kgh(tag, p_s, 4.0, 0.0)
+
+
 def test_a_motive_sag_stalls_the_ejector():
     """324F004 at 0.131 bar a against 0.3: the critical back pressure falls with the motive, and
     below about 3.85 bar a, 94 % of its design motive, the ejector can no longer discharge into
     324E006 (decision 322; decision 251's broke at 1.7, V1's break still pulled 625 kg/h at 1.5
-    and 194 at 0.8); above it the pull is the critical capacity, which does not answer the motive;
+    and 194 at 0.8); above it the pull is the critical capacity, which does not answer the motive
+    up to the duty's (decision 324 above it);
     no motive, no pull."""
     pulls = [em.suction_capacity_kgh("324F004", 0.131, pm, 0.3)
              for pm in (4.1, 3.86, 3.85, 3.8, 2.5, 0.8)]

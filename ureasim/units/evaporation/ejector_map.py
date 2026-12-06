@@ -89,11 +89,11 @@ pressure, piecewise linear through no motive (CR = 1) and the plant's nodes (CR 
 each node's nozzle pressure: stage 1's strokes on the engine's valve law on the logged header,
 stage 2's on the plant's design stroke, P_m = P_m,duty . s / s_des), and above the top node rising
 as the 1-D model's P_c does, as a power of the motive, its secant from the top node to the duty's
-motive, or to the table's 6.0 bar a ceiling where the top node is the duty's:
+motive (above the duty's motive, decision 324's law below):
 
     P_c(P_s, P_m) = P_s . CR(P_m)
-    CR(P_m)       = CR_top (P_m / P_m,top)^n                                  above the top node
-    n             = ln[P_c,1D(P_s,des, P_m,end) / P_c,1D(P_s,des, P_m,top)] / ln(P_m,end / P_m,top)
+    CR(P_m)       = CR_top (P_m / P_m,top)^n                     above the top node, to P_m,duty
+    n             = ln[P_c,1D(P_s,des, P_m,duty) / P_c,1D(P_s,des, P_m,top)] / ln(P_m,duty / P_m,top)
     pull          = C(P_s, P_m,duty) . F(P_d / P_c; w),   w = `EJECTOR_BREAK_WIDTH`
 
 A broken ejector so holds about P_d / CR(P_m), whatever its load, the plateau the plant ran on; one
@@ -104,6 +104,21 @@ motive: in the critical mode the secondary flow chokes in the annulus and barely
 (the smallest P_c / P_d over 14 400 s is 1.0087, on 324F002) and the first tick is the committed
 engine's to the bit; reading the capacity at the duty's motive parts the trajectory from the second
 tick by less than the seed's own wander (As-Built §CLXII.5).
+
+Decided 2026-11-26 (decision 324, the process engineer's instruction that the motive valves act on
+the vacuums at high openings, option B of the measured options): on decision 322's curves a valve
+opened past its design stroke left the separators where they were, the capacity read at the duty's
+motive and the ratio rising as P_m^0.4-0.5. Above the duty's motive both now answer the motive,
+each exactly 1 at and below it, so decision 322's curves stand there to the bit [E]:
+
+    pull    = C(P_s, P_m,duty) . max(P_m / P_m,duty, 1)^k . F(P_d / P_c; w)
+    CR(P_m) = CR_322(P_m,duty) . (P_m / P_m,duty)^n                          P_m > P_m,duty
+
+k = n = 2 (`data.unit_324.EJECTOR_MOTIVE_CAPACITY_EXP`, `EJECTOR_MOTIVE_RATIO_EXP`): twice the
+response of the gas entrained per kilogram of motive held at a suction and of a critical back
+pressure in proportion to the motive (k = n = 1). HIC-329605 at 100 % takes 324F001 from 0.330 to
+0.295 bar a with its bleed held, to 0.249 with it shut (As-Built Part CLXIII). The capacity no longer ignores the motive above the duty's, as
+decision 322 read Huang's critical mode; below the duty's it still does, the break governing there.
 
 The table. C and P_c on suction pressures 0.010 to 1.200 bar a by 0.005 and motive pressures 0
 to 6.00 bar a by 0.05 (the steam chests' 6 bar g design caps the motive), interpolated
@@ -134,6 +149,8 @@ from ureasim.data.unit_324 import (
     EJECTOR_BREAKS,
     EJECTOR_DESIGN_LOADS,
     EJECTOR_DUTIES,
+    EJECTOR_MOTIVE_CAPACITY_EXP,
+    EJECTOR_MOTIVE_RATIO_EXP,
     MOTIVE_BREAK_HEADER_BARA,
     EjectorBreakCurve,
     EjectorDuty,
@@ -185,7 +202,8 @@ class EjectorMap:
     #: [-]) from no motive to the top node, rising; None on the vendor map, whose P_c is the 1-D
     #: model's times ``pc_scale``.
     break_curve: tuple[tuple[float, float], ...] | None = None
-    #: Above the curve's top node the ratio rises as P_m to this power, the 1-D model's slope [-].
+    #: From the curve's top node to the duty's motive the ratio rises as P_m to this power, the 1-D
+    #: model's slope [-]; above the duty's motive decision 324's law holds.
     curve_exponent: float = 0.0
 
 
@@ -241,8 +259,18 @@ def compression_limit(m: EjectorMap, p_motive_bara: float) -> float:
     Process utility: the deduced curve (decision 322) — how far the motive valve's steam can lift
     the suction against the discharge. 1 with no motive; through the plant's nodes as the valve
     opens; above the top node, where the ejector holds its design vacuum, a power of the motive
-    on the 1-D model's slope. Equations in the module docstring.
+    on the 1-D model's slope; above the duty's motive, in proportion to the motive (decision 324),
+    so a valve opened past its design stroke still lifts the ratio. Equations in the module
+    docstring.
     """
+    p_duty = m.duty.p_motive_bara
+    if p_motive_bara > p_duty:
+        return _curve_ratio(m, p_duty) * (p_motive_bara / p_duty) ** EJECTOR_MOTIVE_RATIO_EXP
+    return _curve_ratio(m, p_motive_bara)
+
+
+def _curve_ratio(m: EjectorMap, p_motive_bara: float) -> float:
+    """Decision 322's curve: the plant's nodes, linear between them, the 1-D slope above [-]."""
     pts = m.break_curve
     if p_motive_bara <= 0.0:
         return pts[0][1]
@@ -376,8 +404,8 @@ def _on_break_curve(m: EjectorMap, curve: EjectorBreakCurve) -> EjectorMap:
     Equations
     ---------
         nodes:  (0, 1), (P_m,i, P_d / P_s,i),   P_m,i = P_m,duty . s_i / s_des   (s_des given)
-        n = ln[P_c,1D(P_s,des, P_m,end) / P_c,1D(P_s,des, P_m,top)] / ln(P_m,end / P_m,top)
-        P_m,end = P_m,duty above the top node, the table's ceiling where the top node is the duty's
+        n = ln[P_c,1D(P_s,des, P_m,duty) / P_c,1D(P_s,des, P_m,top)] / ln(P_m,duty / P_m,top)
+        from the top node to the duty's motive; 0 where the top node is the duty's (decision 324)
 
     A curve whose nodes do not rise, or that would leave the design suction short of its design
     discharge at the duty's motive (the design pin's F = 1), raises: a changed datum cannot pass
@@ -396,10 +424,11 @@ def _on_break_curve(m: EjectorMap, curve: EjectorBreakCurve) -> EjectorMap:
         raise ValueError(f"{curve.tag}: the break curve does not rise ({pts})")
     p_s = EJECTOR_DESIGN_LOADS[curve.tag].p_suction_bara
     p_top = pts[-1][0]
-    p_end = p_duty if p_top < p_duty else _node(MOTIVE_NODE_RANGE[1], MOTIVE_NODES_PER_BAR)
-    n = (math.log(critical_back_pressure(p_end * PA_PER_BAR, p_s * PA_PER_BAR)
+    # The 1-D slope spans the top node to the duty's motive; above the duty's motive decision 324's
+    # law holds, so a curve whose top node is the duty's (324F004) carries none.
+    n = (math.log(critical_back_pressure(p_duty * PA_PER_BAR, p_s * PA_PER_BAR)
                   / critical_back_pressure(p_top * PA_PER_BAR, p_s * PA_PER_BAR))
-         / math.log(p_end / p_top))
+         / math.log(p_duty / p_top)) if p_top < p_duty else 0.0
     m = replace(m, break_width=EJECTOR_BREAK_WIDTH, break_curve=tuple(pts), curve_exponent=n)
     if not critical_back_pressure_bara(m, p_s, p_duty) > curve.p_discharge_bara:
         raise ValueError(f"{curve.tag}: the design point is not critical on its break curve")
@@ -492,11 +521,14 @@ def suction_capacity_kgh(tag: str, p_suction_bara: float, p_motive_bara: float,
     the discharge pressure passes the critical back pressure, which a motive sag lowers — the
     stall V1's straight line cannot show.
 
-    Equation: pull = C(P_s, P_m,duty) . F(P_d / P_c(P_s, P_m)), C off the table at the duty's
-    motive, P_c on the break curve at the live motive (decision 322).
+    Equation: pull = C(P_s, P_m,duty) . max(P_m / P_m,duty, 1)^k . F(P_d / P_c(P_s, P_m)), C off
+    the table at the duty's motive, k `EJECTOR_MOTIVE_CAPACITY_EXP` (decision 324), P_c on the
+    break curve at the live motive (decision 322).
     """
     m = ejector_map(tag)
-    cap = interpolated(tag, p_suction_bara, m.duty.p_motive_bara)[0]
+    p_duty = m.duty.p_motive_bara
+    cap = (interpolated(tag, p_suction_bara, p_duty)[0]
+           * max(p_motive_bara / p_duty, 1.0) ** EJECTOR_MOTIVE_CAPACITY_EXP)
     p_crit = critical_back_pressure_bara(m, p_suction_bara, p_motive_bara)
     return cap * unchoked_fraction(p_discharge_bara, p_crit, m.break_width)
 
