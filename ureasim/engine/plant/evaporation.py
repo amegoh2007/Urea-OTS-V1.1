@@ -183,12 +183,14 @@ def adopt_ratio_basis(plant) -> None:
     over the melt's urea strength, AY-324701 on the saved stage 2, so the pumps deliver on the first
     tick what the save delivered.
 
-    Equation: RAT_new = RAT_old . 0.6 / (AY-324701 / 100), the factor 1 / (1000 . 0.6).
+    Equation: RAT_new = RAT_old . 0.6 / (AY-324701 / 100), the factor 1 / (1000 . 0.6). The set point
+    is held inside the faceplate's RAT limits, which a weak or empty melt's scale would exceed (the
+    soft sensor floors AY at 1e-7 %, so the division is always defined).
     """
     station = plant.loops[DOSING][0]
     unit = plant.units["324E003"]
     scale = uf.UF85_HCHO_FRACTION * 100.0 / ay_324701_pct(unit.w["Urea"], unit.t_c, unit.p_bara)
-    station.sp *= scale
+    station.sp = clamp(station.sp * scale, station.sp_lo, station.sp_hi)
     station.pv *= scale
     station.factor = uf.STATION_FACTOR
 

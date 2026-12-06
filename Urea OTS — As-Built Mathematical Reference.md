@@ -32161,7 +32161,8 @@ and its measured ratio is FIC-335405's PV x 1000 x 0.6 / urea. A melt with no ur
 
 Decision 160's seed, 0.0081260 on the UF85-per-melt basis, stood 1.6 % above RAT H. A save made before (factor
 1 / 1000) is carried over on restore (`adopt_ratio_basis`): set point and reading times 0.6 x 100 / AY on the saved
-stage 2. The six shipped exercises, old to new set point, and the UF85 flow's first tick against the save:
+stage 2, the set point held inside RAT 0 to 0.0080 (a save on an empty or 5 % melt lands on RAT H; the soft sensor
+floors AY at 1e-7 %). The six shipped exercises, old to new set point, and the UF85 flow's first tick against the save:
 
     load090_steam      0.0081260 -> 0.0049725    3.7e-7
     load095_steam      0.0081260 -> 0.0049792    5.1e-7

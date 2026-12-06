@@ -518,3 +518,20 @@ def test_every_shipped_exercise_carries_ffic_335406_onto_formaldehyde_per_urea(p
     assert station.factor == STATION_FACTOR and 0.0049 < station.sp < u335.FFIC_335406_RAT_HI
     Scheduler(schedule, back).tick()
     assert back.loops["335"][1].loop.pv == pytest.approx(pv_saved, rel=1e-6)
+
+
+@pytest.mark.parametrize("w_urea", [0.0, 0.05])
+def test_a_save_on_an_empty_or_weak_melt_keeps_ffic_335406_inside_rat_h(w_urea):
+    """Decision 327's migration on a stage 2 with no urea or 5 %: the scale 0.6 / (AY / 100) is
+    large, and the carried ratio set point is held at RAT H, the faceplate's limit, and the plant
+    then runs a tick."""
+    from ureasim.engine.plant.evaporation import adopt_ratio_basis
+    from ureasim.units.finishing.uf85_dosing import STATION_FACTOR
+    schedule, plant = build_plant()
+    station = plant.loops["335"][0]
+    station.factor, station.sp, station.pv = 1.0 / 1000.0, u335.UF_RATIO_DES, u335.UF_RATIO_DES
+    plant.units["324E003"].w["Urea"] = w_urea
+    adopt_ratio_basis(plant)
+    assert station.factor == STATION_FACTOR and station.sp == u335.FFIC_335406_RAT_HI
+    Scheduler(schedule, plant).tick()
+    assert 0.0 <= station.sp <= u335.FFIC_335406_RAT_HI
