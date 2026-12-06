@@ -32208,11 +32208,13 @@ Two scans are artefacts and are set aside:
 
 ## CLXVI.2 Results, tier 1
 
-* **Tuning.** Of the table's 66 rows, 51 are modelled, and every one runs its row as printed or per cent of span
-  (decision 10). LIC-329503 and LIC-329504 run theirs through `LIC_TUNING`. The 15 unmodelled rows are unit 335's
+* **Tuning.** Of the table's 66 rows, 51 are modelled. Every one runs its row's gain, as printed or per cent of span
+  (decision 10), and its integral time. On the built plant no loop runs a derivative but LIC-322501, the table's 1.0 s
+  behind its 1.0 s filter; every other modelled row's TD is 0 or -1. Action, cascade, clamp and tracking need the AC4
+  pages and are B-163's. LIC-329503 and LIC-329504 run theirs through `LIC_TUNING`. The 15 unmodelled rows are unit 335's
   granulation loops and scrubber return, outside the scope. Ten loops have no row, each on a decided faceplate or V1
   tuning; FIC-335405 is decision 257's.
-* **Spans.** Of 53 span constants, 19 match the OCR text's D07 line and 10 were read on the page image and match:
+* **Spans.** Of 52 span constants, 18 match the OCR text's D07 line and 10 were read on the page image and match:
 
       PT-324203 -1..1 bar g (UD-MR-324-EC-0001 p. 29)   PT-324202 -1..0 bar g (p. 27)   TT-324001 0..160 C (p. 38)
       PT-328203 0..40 bar g (UD-MR-328-EC-0001 p. 51)   FT-328405 0..2.3 m3/h (p. 25)
@@ -32220,12 +32222,13 @@ Two scans are artefacts and are set aside:
       FT-329409 0..500 m3/h (p. 18)                     PT-323203 0..1 bar g (UD-MR-323-EC-0001 p. 88)
 
   FT-328404's sheet prints 0-5 m3/h (UD-MR-328-EC-0001 p. 23). The model runs the faceplate's 0-8.0, which is decided.
-* **PFD.** 102 constants cite a stream and 88 equal one of its fields after unit conversion. 13 of the other 14 are
-  not stream values. The fourteenth is §CLXVI.3.
+* **PFD (a screen).** 102 scalar literals cite a stream, and 88 equal one of its fields within 0.5 % after unit
+  conversion. 13 of the other 14 are not stream values. The fourteenth is §CLXVI.3. Values held in dicts and
+  dataclasses (compositions, `VACUUM_CONDENSERS`) were not read (B-163).
 * **Residence.** 322R001's design residence is V_span / (m_207 / rho_207) = 44.9 min, PFD 207 printing 228.5 m3/h.
   328C003's is 3 600 s, its design holdup 0.6 to 1.0 of the 1 950 x 20 850 mm shell: the licensor's "nearly one hour".
-* **Lags.** Of 41 time constants and dead times, 25 are V1 only, 2 come from a plant trend, 1 is a process-engineer
-  stand-in and the rest are derived. The eight display lags of `data/indicator_lags.py` are V1 only and are not
+* **Lags.** Of 41 time constants and dead times, graded by their comments' wording (a screen), 29 read V1 only, 2
+  cite a datasheet or drawing, 2 a plant trend, 1 is a process-engineer stand-in and 7 are derived. The eight display lags of `data/indicator_lags.py` are V1 only and are not
   re-tuned.
 
 ## CLXVI.3 The stripper bottoms' citation
@@ -32238,16 +32241,22 @@ and the difference. The value is unchanged, as an anchor (CLAUDE.md §5 rule 2).
 
 ## CLXVI.4 Results, tier 2: two indicators on the wrong line
 
-46 tags of units 321, 322, 323 and 329 were compared with their service lines. A packet-group sweep over all 174 tags
-flagged 50 group differences; 48 are functional groupings. The other two are on the wrong line, both read on the
-page image of UD-MR-323-EC-0001 rev 01:
+46 tags of units 321, 322, 323 and 329 named in packet keys were compared with their service lines. A sweep of
+every screen indicator's tag and bind (`screen_layout`) covered those units' tags bound to tagless keys (PT-323201,
+PT-323204, PT-329207, PT-329251, FT-322402, FT-322404, TT-323001, TT-323009, TT-329101): each matches its line. A
+packet-group sweep flagged 50 group differences over all units; unit 323's 13 and three others were read against the
+code, the rest are B-163's. Two are on the wrong line, both read on the page image of UD-MR-323-EC-0001 rev 01:
 
 | Console tag | The engine publishes | Uhde's loop summary | The plant's tag for what is published |
 |---|---|---|---|
 | TT-323005 | 323F004's liquor, 106 C (PFD 319) | line 100-GCB4-323204, 323D001's gas outlet (p. 147) | TT-323014, 150-US4-323253, 323F004's outlet (p. 159) |
 | TT-323010 | 323F010's liquor, 99 C (PFD 315) | line 150-AW4-322101, 322C001's bottoms to 323C005, PFD 756 at 43 C (p. 152) | TT-323012, TIC-323012's PV |
 
-Both labels are V1's (`main.py` 10637, 10647), and nothing in the plant reads them. `References/Mapping of
-Evaporation Section.md` and `Mapping of Absorber unit.md` agree with Uhde. No decided class covers a relabel (B-163).
+Both labels are V1's (`main.py` 10637, 10647), and nothing in the plant reads them. Book2 (`References/DCS
+Trends/Book2.xlsx`, sheet "Basic Data (Two Monthes)", 5 280 samples) settles both: TT-323014 median 108.3 C (103.7 to
+111.4), the engine's 106 C; TT-323010 median 43.6 C (39.1 to 62.2), PFD 756's 43 C, where the engine shows 99 C;
+TT-323005 median 92.8 C (87.3 to 142.5). `Mapping of Absorber unit.md` agrees on TT-323010 (stream 756);
+`Mapping of Evaporation Section.md` puts TT-323014 on 323F004's outlet in one line and on 323F010's bottom (stream
+315) in another, and Uhde's line number decides it for 323F004. No decided class covers a relabel (B-163).
 The other compared tags match their lines, among them TT-322005 to 008, TT-322009 to 014, TT-322002, TT-322004,
 TT-323001 / 002 / 006 / 011 / 015, TT-322015, PI-329201 (322E003's outlet line), LT-322504 and TT-329007.

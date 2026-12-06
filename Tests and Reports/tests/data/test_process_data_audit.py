@@ -165,6 +165,14 @@ def test_loop_runs_its_table_row(tag: str) -> None:
     assert _get(module, kc_ref) == pytest.approx(expected, rel=1e-9)
 
 
+def test_derivative_is_the_tables() -> None:
+    """The table's TD is 0 or -1 (no derivative) on every modelled row but LIC-322501's 1.0 s,
+    which runs behind its 1.0 s filter (decision 77). The built plant's loops were read in session
+    154: none runs a derivative but LIC-322501."""
+    assert unit_322e001.LIC_322501_TD_S == 1.0
+    assert unit_322e001.LIC_322501_TF_S == 1.0
+
+
 def test_steam_drum_level_loops_run_their_rows() -> None:
     """LIC-329503 and LIC-329504 run their rows through ``LIC_TUNING`` (no ``_KC`` constant)."""
     for tag in ("LIC-329503", "LIC-329504"):

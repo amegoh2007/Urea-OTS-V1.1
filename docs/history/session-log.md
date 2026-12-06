@@ -5498,8 +5498,8 @@ TIC-324001, TIC-324002; decision 326). B-159: FFIC-335406 ratios formaldehyde on
 
 The process engineer asked for a full audit of the process data: equipment role, equipment data, indicator position,
 lag and residence times, and loops. Session 154 built a two-tier method (§CLXVI.1). Tier 1, by script for every unit:
-51 tuning-table rows run as printed or per cent of span; 29 spans equal their loop-summary range, 10 of them on the page
-image; 88 of 102 stream-cited constants equal their PFD stream; 322R001's 44.9 min and 328C003's hour check out. All are
+51 tuning-table rows run their gain and integral time; 28 spans equal their loop-summary range, 10 of them on the page
+image; a screen finds 88 of 102 stream-cited literals on their PFD stream; 322R001's 44.9 min and 328C003's hour check out. All are
 pinned in `test_process_data_audit.py`. STRIP_BOT_DES_KGH's comment now cites PFD 208 (130 582 kg/h), not PFD 313; the
 value is V1's anchor and unchanged. Tier 2, units 321 to 323 and 329: TT-323005 and TT-323010 are V1's labels on the
-wrong lines (B-163, held). No decision taken. Part CLXVI; `Tests and Reports\reports\Session_154_process_data_audit`.
+wrong lines, confirmed on Book2 (B-163, held). No decision taken. Part CLXVI; `Tests and Reports\reports\Session_154_process_data_audit`.

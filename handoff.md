@@ -223,14 +223,15 @@ pin to the bit. Next step: read AIC-324701's PIDCON page in UD-MR-G00-FF-0004.
 
 *Raised 2026-12-06, session 154 (As-Built Part CLXVI; report `Tests and Reports\reports\Session_154_process_data_audit`).*
 The audit covers five items: equipment role, equipment data, indicator span and position, lags and residence, and
-loops. Its method is §CLXVI.1. Tier 1 is complete for every unit; tier 2 is complete for units 321, 322, 323 and 329's
-tags.
+loops. Its method is §CLXVI.1. Tier 1 ran for every unit; its PFD and lag passes are screens. Tier 2 covered units 321,
+322, 323 and 329's tags.
 
 **Held for the process engineer (no decided class, §5 rule 6).**
 * TT-323005 publishes 323F004's liquor. On the plant that is TT-323014; TT-323005 is 323D001's gas outlet.
 * TT-323010 publishes 323F010's liquor. On the plant TT-323010 is PFD 756 to 323C005; 323F010's outlet is TT-323012.
 
-Both are V1's labels, and nothing in the plant reads them (§CLXVI.4). Options:
+Both are V1's labels, and nothing in the plant reads them. Book2 confirms both: the plant's TT-323014 reads 108 C and
+its TT-323010 44 C, where the console shows 106 C and 99 C under the other tags (§CLXVI.4). Options:
 * (a) keep them as built;
 * (b) relabel to TT-323014, and drop TT-323010's duplicate of TIC-323012;
 * (c) (b), and publish the plant's TT-323005 and TT-323010 on their own lines, 323D001's vent and stream 756.
@@ -240,8 +241,10 @@ Both are V1's labels, and nothing in the plant reads them (§CLXVI.4). Options:
    pages, as session 152 did for 324 and 335.
 2. The 24 span constants whose OCR text gives no D07 line: levels in m or kg, the valve spans, PT-329202's sheet
    (PDF p. 101 is the valve's) and TT-324002. Render each against its page.
-3. The datasheet dimensions behind each vessel's holdup and volume constants, unit by unit.
-4. The tier 2 position check for units 324, 328 and 335.
+3. The datasheet dimensions behind each vessel's holdup and volume constants, unit by unit; the PFD data held in
+   dicts and dataclasses (compositions, `VACUUM_CONDENSERS`), which the scalar PFD screen did not read.
+   HIC-322203 and HS-335201A / B have no loop-summary page: not verified.
+4. The tier 2 position check for units 324, 328 and 335, among them the 34 packet-group differences not read.
 5. Equipment role: each unit module's docstring against the PFD's from / to lines and `References\<tag>*.md`.
 6. The eight display lags of `data/indicator_lags.py` (V1 only): a step in `References\DCS Trends` for each.
 

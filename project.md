@@ -33,8 +33,8 @@ appended to; its ceiling is 150 lines (`CLAUDE.md` §3a). History lives in `docs
   Session 153 (Part CLXV): the masters over decision 325's slaves balance to them out of cascade (326);
   FFIC-335406 ratios formaldehyde per urea on AY-324701, AC4's basis (327); session 151 merged.
 * **Session 154** (Part CLXVI; no decision). The process data audited by a two-tier method (§CLXVI.1;
-  `Tests and Reports\reports\Session_154_process_data_audit`): every modelled tuning-table row, 29 spans, 88 PFD-cited
-  constants and two residence times equal their documents, pinned in `test_process_data_audit.py`; STRIP_BOT_DES_KGH's
+  `Tests and Reports\reports\Session_154_process_data_audit`): every modelled tuning-table row, 28 spans, 88 PFD-cited
+  literals and two residence times equal their documents, pinned in `test_process_data_audit.py`; STRIP_BOT_DES_KGH's
   comment cites PFD 208. TT-323005 and TT-323010 are V1's labels on the wrong lines; the unreached rows are B-163.
 * **Verified.** The design pin holds at 1750 MTPD, 100 % load. The load study verified 100 % on both
   objectives and 105 % on the steam objective; the engine holds no steady state below 100 % load or at
