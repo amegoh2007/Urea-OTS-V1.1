@@ -5,7 +5,7 @@ is kept unchanged as the version to return to (session 132)
 **Predecessor:** `E:\Simulator\Urea Simulation` (V1 — reference only, never edited from here; decision 165),
 read from its copy `D:\Work\Urea Simulation V1` (decision 223); the files the suite reads are copied into
 `Tests and Reports/tests/equivalence/v1_reference` (decision 210), so V1.1 runs and tests without V1
-**Last updated:** 2026-12-06, session 153
+**Last updated:** 2026-12-06, session 154
 
 This file is the project's state, read whole at every session start. It is rewritten in place, never
 appended to; its ceiling is 150 lines (`CLAUDE.md` §3a). History lives in `docs/`.
@@ -32,10 +32,14 @@ appended to; its ceiling is 150 lines (`CLAUDE.md` §3a). History lives in `docs
   CLAMP to MAN with SPEED4, E1 from the PV), FIC-335405 clamped on its pumps, HIC-335602 written to 100 % on 35.4.
   Session 153 (Part CLXV): the masters over decision 325's slaves balance to them out of cascade (326);
   FFIC-335406 ratios formaldehyde per urea on AY-324701, AC4's basis (327); session 151 merged.
+* **Session 154** (Part CLXVI; no decision). The process data audited by a two-tier method (§CLXVI.1;
+  `Tests and Reports\reports\Session_154_process_data_audit`): every modelled tuning-table row, 29 spans, 88 PFD-cited
+  constants and two residence times equal their documents, pinned in `test_process_data_audit.py`; STRIP_BOT_DES_KGH's
+  comment cites PFD 208. TT-323005 and TT-323010 are V1's labels on the wrong lines; the unreached rows are B-163.
 * **Verified.** The design pin holds at 1750 MTPD, 100 % load. The load study verified 100 % on both
   objectives and 105 % on the steam objective; the engine holds no steady state below 100 % load or at
   110 to 115 % (sessions 78 and 80, As-Built Parts XCI and XCIII). That is handoff B-118.
-* **Open.** `handoff.md`: Section A none, Section B seven (B-118 with B-120 folded in, B-125, B-126, B-136, B-158, B-161, B-162),
+* **Open.** `handoff.md`: Section A none, Section B eight (B-118 with B-120 folded in, B-125, B-126, B-136, B-158, B-161, B-162, B-163),
   Section C none, 5 open data gaps (1, 3, 10, 15, 17). Each waits on a vendor document (Körting) or on one plant
   DCS readback session (`Tests and Reports\reports\DCS readback checklist.md`).
 * **Sessions 148 and 149** (Parts CLX, CLXI; decisions 314 to 320). Decision 315's base (the 322F001 lift, P4 w-gated
@@ -45,11 +49,8 @@ appended to; its ceiling is 150 lines (`CLAUDE.md` §3a). History lives in `docs
 * **Sessions 138 to 147** (Parts CL to CLIX; decisions 277 to 313). One stable 322R001 root at every load; no share
   fits under the boil cap (gap 17); A-61 closed (287); A-63 raised (290) and closed with the boil cap's 3.5 K margin built
   (301); PIC-329207 sourced as 322E002's handle; B-118's stop rule (300) measured; option 2, a labelled trim, ruled (310).
-* **Sessions 129 to 137** (Parts CXL to CXLIX; decisions 249 to 275). PC21's TOFF timers; FY-322403's trip; V1.2 made;
-  LY-324501 on AC4's formula; the header-valve rule on the B-118 rig (253); gap 16 closed; the readback checklist made.
-* **Sessions 121 to 128** (Parts CXXXI to CXXXIX; decisions 219 to 248). B-156 and data gaps 2, 8, 11 closed.
-* **Sessions 117 to 120** (Parts CXXVII to CXXXII; decisions 210 to 218, 228). V1.1 runs without V1 (210); every file in
-  its folder (218); AC4's low-level stops (217); trips 35.1, 35.3 and 35.4 built (228); FFIC-321404's formula sourced.
+* **Sessions 117 to 137** (Parts CXXVII to CXLIX; decisions 210 to 275). V1.1 runs without V1 (210); every file in its
+  folder (218); trips 35.1, 35.3, 35.4 (228); PC21's TOFF timers; V1.2 made; LY-324501 on AC4's formula; the checklist.
 * **B-118 in scratch, sessions 99 to 112 and 134** (As-Built Parts CX to CXIX, CXXII and CXLVI). Session 99 ran the
   gap resolution plan (decisions 182 to 188). On bundle A 92.3 % passes decision 180's test and the low holds latch;
   B-126 (b)'s species holdup removes the low holds' latch (session 103). Session 105 removed trip 22.2 (decision 189)
@@ -71,11 +72,11 @@ appended to; its ceiling is 150 lines (`CLAUDE.md` §3a). History lives in `docs
 
 | Series | Next | Where it is written |
 |---|---|---|
-| Session | 155 (154 claimed 2026-12-06 by the process-data audit side session; 153 taken 2026-12-06: decisions 326-327, B-160 and B-159; 152 taken 2026-12-05: decision 325, the controls audit and the PIDCON loops; 151 taken on the main checkout, decision 324; 150 taken 2026-11-23 to 25: decisions 321-323, the ejectors' deduced break curves, the pacing x1 to x10, load105_conversion re-saved) | `docs/history/session-log.md` |
-| Decision | 328 (none claimed by session 154's audit; 326 and 327 taken by session 153; 325 by session 152; 324 by session 151; 253 to 267 taken by session 136; 268, 271 to 273 claimed by session 136, proposed, not taken; 269, 270, 274 and 275 taken by session 137; 276 rejected, 277 to 279 taken by session 138; 280 to 282 by session 139; 283 to 285 by session 140; 286 to 289 by session 141; 290 to 293 by session 142; 294 and 295 by session 143; 296 to 300 by session 144; 301 to 306 by session 145; 307 to 309 by session 146; 310 to 313 by session 147; 314 to 317 by session 148; 318 to 320 by session 149; 321 to 323 by session 150) | `docs/decisions.md` |
-| As-Built Part | CLXVII (CLXVI claimed by session 154, the process-data audit; CLXV taken by session 153; CLXIV by session 152; CLXIII by session 151) | the As-Built reference, appended at its end |
+| Session | 155 (154 taken 2026-12-06: the process-data audit, Part CLXVI, B-163; 153 taken 2026-12-06: decisions 326-327, B-160 and B-159; 152 taken 2026-12-05: decision 325, the controls audit and the PIDCON loops; 151 taken on the main checkout, decision 324; 150 taken 2026-11-23 to 25: decisions 321-323, the ejectors' deduced break curves, the pacing x1 to x10, load105_conversion re-saved) | `docs/history/session-log.md` |
+| Decision | 328 (none taken by session 154; 326 and 327 taken by session 153; 325 by session 152; 324 by session 151; 253 to 267 taken by session 136; 268, 271 to 273 claimed by session 136, proposed, not taken; 269, 270, 274 and 275 taken by session 137; 276 rejected, 277 to 279 taken by session 138; 280 to 282 by session 139; 283 to 285 by session 140; 286 to 289 by session 141; 290 to 293 by session 142; 294 and 295 by session 143; 296 to 300 by session 144; 301 to 306 by session 145; 307 to 309 by session 146; 310 to 313 by session 147; 314 to 317 by session 148; 318 to 320 by session 149; 321 to 323 by session 150) | `docs/decisions.md` |
+| As-Built Part | CLXVII (CLXVI taken by session 154; CLXV taken by session 153; CLXIV by session 152; CLXIII by session 151) | the As-Built reference, appended at its end |
 | Handoff Section A | A-65 (A-64 session 150's) | `handoff.md` |
-| Handoff Sections B and C | B-164 (B-163 claimed by session 154, the audit's unreached rows; B-161 and B-162 session 153's; B-159 and B-160 session 152's, closed) | `handoff.md` |
+| Handoff Sections B and C | B-164 (B-163 taken by session 154; B-161 and B-162 session 153's; B-159 and B-160 session 152's, closed) | `handoff.md` |
 
 A session that takes a number updates this table in the same edit. A side session claims its numbers
 here before it writes anything else.

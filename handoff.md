@@ -5,7 +5,7 @@ problem, its acceptance tests, what is established, the open options, the next s
 an item's state in place and appends no session paragraph (`CLAUDE.md` §3a). Close an item by deleting it;
 its closure is recorded in the session's As-Built Part. Ceiling: 300 lines.
 
-**Last updated:** 2026-12-06, session 153.
+**Last updated:** 2026-12-06, session 154.
 
 **Section A** — issues created by the V1.1 rewrite.
 **Section B** — physics gaps inherited from V1 that the rewrite carries forward. Port V1's behaviour
@@ -219,6 +219,37 @@ AH / AL (UD-MR-G00-EC-0194); the model runs PIC-324203 in AUTO on its own set po
 and FIC-324401's set point to 150 t/h where AC4 scales onto FT-324401's 0-110 m3/h (126.6 t/h); left out of decision
 326 because it changes the loop's gain. Acceptance: the AIC block read on its AC4 page before it is built; the design
 pin to the bit. Next step: read AIC-324701's PIDCON page in UD-MR-G00-FF-0004.
+### B-163 — The process-data audit's rows not yet reached, and two indicators on the wrong line
+
+*Raised 2026-12-06, session 154 (As-Built Part CLXVI; report `Tests and Reports\reports\Session_154_process_data_audit`).*
+The audit covers five items: equipment role, equipment data, indicator span and position, lags and residence, and
+loops. Its method is §CLXVI.1. Tier 1 is complete for every unit; tier 2 is complete for units 321, 322, 323 and 329's
+tags.
+
+**Held for the process engineer (no decided class, §5 rule 6).**
+* TT-323005 publishes 323F004's liquor. On the plant that is TT-323014; TT-323005 is 323D001's gas outlet.
+* TT-323010 publishes 323F010's liquor. On the plant TT-323010 is PFD 756 to 323C005; 323F010's outlet is TT-323012.
+
+Both are V1's labels, and nothing in the plant reads them (§CLXVI.4). Options:
+* (a) keep them as built;
+* (b) relabel to TT-323014, and drop TT-323010's duplicate of TIC-323012;
+* (c) (b), and publish the plant's TT-323005 and TT-323010 on their own lines, 323D001's vent and stream 756.
+
+**Not reached, in order.**
+1. The loop structure (action, cascade, clamp, tracking) of units 321, 322, 323, 328 and 329 against their AC4
+   pages, as session 152 did for 324 and 335.
+2. The 24 span constants whose OCR text gives no D07 line: levels in m or kg, the valve spans, PT-329202's sheet
+   (PDF p. 101 is the valve's) and TT-324002. Render each against its page.
+3. The datasheet dimensions behind each vessel's holdup and volume constants, unit by unit.
+4. The tier 2 position check for units 324, 328 and 335.
+5. Equipment role: each unit module's docstring against the PFD's from / to lines and `References\<tag>*.md`.
+6. The eight display lags of `data/indicator_lags.py` (V1 only): a step in `References\DCS Trends` for each.
+
+**Acceptance.** Each row is graded, and a disagreement is either decided or raised. A row that equals its document is
+added to `test_process_data_audit.py`.
+
+**Next step.** Step 1, starting with unit 323's AC4 pages, after the process engineer's ruling on the two indicators.
+
 ---
 
 # Section C — Calibration Deferrals

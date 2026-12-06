@@ -32176,3 +32176,78 @@ floors AY at 1e-7 %). The six shipped exercises, old to new set point, and the U
 AC4's AY-324701 (PC29.4 p. 180; UD-MR-324-FF-0002 p. 4) is a function of PT-324204 and TIC-324002 that counts urea and
 biuret together; at 140 C and 0.131 bar a it reads about 98.6 %, which would put the design ratio at 0.004944. The model
 keeps V1's anchored soft sensor, 97.71 % at the design, until the process engineer rules.
+
+
+# Part CLXVI — Session 154: the process-data audit, method and first pass
+
+*2026-12-06. Side branch `claude/simulation-process-audit-3eb80e` off `v1.2` at `3990ad8`. Report and scripts:
+`Tests and Reports\reports\Session_154_process_data_audit`. Pinned: `Tests and Reports/tests/data/test_process_data_audit.py`.
+No decision taken; B-163 raised.*
+
+## CLXVI.1 Method
+
+The audit is one register of rows. A row is an equipment item, a constant, an indicator, a lag or holdup, or a loop.
+Each row carries:
+* the simulator value and its file:line;
+* the document value and its ID and page;
+* the evidence grade: page image, OCR only, text source, or V1 only;
+* the verdict;
+* the decision or handoff item that already rules it.
+
+Tier 1 compares, by script and for every unit:
+* the tuning table against the controller constants;
+* the loop summaries' D07 ranges against every `*_SPAN_*`;
+* the 1750 MTPD PFD table against every constant that cites a stream;
+* every lag and holdup, graded by its source.
+
+Tier 2 compares, unit by unit, each published tag's loop-summary service line with the state variable the packet
+publishes for it. A disagreement is rendered on the page and grepped in the decisions before it becomes a finding.
+Two scans are artefacts and are set aside:
+* the P&ID text layer, which misses 73 of the published loop numbers;
+* a provenance count that read only the comment touching each assignment.
+
+## CLXVI.2 Results, tier 1
+
+* **Tuning.** Of the table's 66 rows, 51 are modelled, and every one runs its row as printed or per cent of span
+  (decision 10). LIC-329503 and LIC-329504 run theirs through `LIC_TUNING`. The 15 unmodelled rows are unit 335's
+  granulation loops and scrubber return, outside the scope. Ten loops have no row, each on a decided faceplate or V1
+  tuning; FIC-335405 is decision 257's.
+* **Spans.** Of 53 span constants, 19 match the OCR text's D07 line and 10 were read on the page image and match:
+
+      PT-324203 -1..1 bar g (UD-MR-324-EC-0001 p. 29)   PT-324202 -1..0 bar g (p. 27)   TT-324001 0..160 C (p. 38)
+      PT-328203 0..40 bar g (UD-MR-328-EC-0001 p. 51)   FT-328405 0..2.3 m3/h (p. 25)
+      FT-329402 0..1800 kg/h (UD-MR-329-EC-0001 p. 13)  FT-329401 0..12000 kg/h (p. 10)  PT-329205 0..16 bar g (p. 106)
+      FT-329409 0..500 m3/h (p. 18)                     PT-323203 0..1 bar g (UD-MR-323-EC-0001 p. 88)
+
+  FT-328404's sheet prints 0-5 m3/h (UD-MR-328-EC-0001 p. 23). The model runs the faceplate's 0-8.0, which is decided.
+* **PFD.** 102 constants cite a stream and 88 equal one of its fields after unit conversion. 13 of the other 14 are
+  not stream values. The fourteenth is §CLXVI.3.
+* **Residence.** 322R001's design residence is V_span / (m_207 / rho_207) = 44.9 min, PFD 207 printing 228.5 m3/h.
+  328C003's is 3 600 s, its design holdup 0.6 to 1.0 of the 1 950 x 20 850 mm shell: the licensor's "nearly one hour".
+* **Lags.** Of 41 time constants and dead times, 25 are V1 only, 2 come from a plant trend, 1 is a process-engineer
+  stand-in and the rest are derived. The eight display lags of `data/indicator_lags.py` are V1 only and are not
+  re-tuned.
+
+## CLXVI.3 The stripper bottoms' citation
+
+`design_point.STRIP_BOT_DES_KGH` = 130 482 kg/h is V1's "model design bottom". The stripper bottoms are PFD 208:
+130 582 kg/h at 172 C and 144.2 bar a. V1's anchor stands 100 kg/h (0.077 %) below it, and V1 divides its splits by
+130 582 (`main.py` 1050, 1250). The comment cited PFD 313, the letdown liquor at 113 505 kg/h; it now cites PFD 208
+and the difference. The value is unchanged, as an anchor (CLAUDE.md §5 rule 2). Earlier Parts that call 130 482
+"the PFD's" read as "V1's anchor on PFD 208".
+
+## CLXVI.4 Results, tier 2: two indicators on the wrong line
+
+46 tags of units 321, 322, 323 and 329 were compared with their service lines. A packet-group sweep over all 174 tags
+flagged 50 group differences; 48 are functional groupings. The other two are on the wrong line, both read on the
+page image of UD-MR-323-EC-0001 rev 01:
+
+| Console tag | The engine publishes | Uhde's loop summary | The plant's tag for what is published |
+|---|---|---|---|
+| TT-323005 | 323F004's liquor, 106 C (PFD 319) | line 100-GCB4-323204, 323D001's gas outlet (p. 147) | TT-323014, 150-US4-323253, 323F004's outlet (p. 159) |
+| TT-323010 | 323F010's liquor, 99 C (PFD 315) | line 150-AW4-322101, 322C001's bottoms to 323C005, PFD 756 at 43 C (p. 152) | TT-323012, TIC-323012's PV |
+
+Both labels are V1's (`main.py` 10637, 10647), and nothing in the plant reads them. `References/Mapping of
+Evaporation Section.md` and `Mapping of Absorber unit.md` agree with Uhde. No decided class covers a relabel (B-163).
+The other compared tags match their lines, among them TT-322005 to 008, TT-322009 to 014, TT-322002, TT-322004,
+TT-323001 / 002 / 006 / 011 / 015, TT-322015, PI-329201 (322E003's outlet line), LT-322504 and TT-329007.
