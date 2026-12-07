@@ -5494,7 +5494,7 @@ TIC-324001, TIC-324002; decision 326). B-159: FFIC-335406 ratios formaldehyde on
 0.004990 inside RAT H, saves carried over on restore (decision 327). B-161 (AY-324701 on AC4's formula) and B-162
 (AIC-324701 over PIC-324203; LIC-323507's output span) raised. Part CLXV.
 
-### Session 154 — 2026-12-06: the process-data audit, method and first pass; B-163 raised
+### Session 154 — 2026-12-06 to 07: the process-data audit, method and first pass; B-163 raised; decision 328
 
 The process engineer asked for a full audit of the process data: equipment role, equipment data, indicator position,
 lag and residence times, and loops. Session 154 built a two-tier method (§CLXVI.1). Tier 1, by script for every unit:
@@ -5502,4 +5502,5 @@ lag and residence times, and loops. Session 154 built a two-tier method (§CLXVI
 image; a screen finds 88 of 102 stream-cited literals on their PFD stream; 322R001's 44.9 min and 328C003's hour check out. All are
 pinned in `test_process_data_audit.py`. STRIP_BOT_DES_KGH's comment now cites PFD 208 (130 582 kg/h), not PFD 313; the
 value is V1's anchor and unchanged. Tier 2, units 321 to 323 and 329: TT-323005 and TT-323010 are V1's labels on the
-wrong lines, confirmed on Book2 (B-163, held). No decision taken. Part CLXVI; `Tests and Reports\reports\Session_154_process_data_audit`.
+wrong lines, confirmed on Book2; on 2026-12-07 the process engineer chose to rebind them and draw TT-323014
+(decision 328, §CLXVI.5). Part CLXVI; `Tests and Reports\reports\Session_154_process_data_audit`.

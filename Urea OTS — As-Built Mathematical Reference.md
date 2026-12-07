@@ -32257,6 +32257,27 @@ Trends/Book2.xlsx`, sheet "Basic Data (Two Monthes)", 5 280 samples) settles bot
 111.4), the engine's 106 C; TT-323010 median 43.6 C (39.1 to 62.2), PFD 756's 43 C, where the engine shows 99 C;
 TT-323005 median 92.8 C (87.3 to 142.5). `Mapping of Absorber unit.md` agrees on TT-323010 (stream 756);
 `Mapping of Evaporation Section.md` puts TT-323014 on 323F004's outlet in one line and on 323F010's bottom (stream
-315) in another, and Uhde's line number decides it for 323F004. No decided class covers a relabel (B-163).
+315) in another, and Uhde's line number decides it for 323F004. No decided class covers a relabel; the process
+engineer ruled on 2026-12-07 (§CLXVI.5).
 The other compared tags match their lines, among them TT-322005 to 008, TT-322009 to 014, TT-322002, TT-322004,
 TT-323001 / 002 / 006 / 011 / 015, TT-322015, PI-329201 (322E003's outlet line), LT-322504 and TT-329007.
+
+## CLXVI.5 The ruling: the three tags rebound (decision 328, 2026-12-07)
+
+The process engineer chose option (c). The screens' boxes already stand where the plant's transmitters are: TT-323005
+on 323-2 beside 323D001's gas line to PV-323202, TT-323010 on 328-2 on 322C001's bottoms line to 323C005 and on 322-2
+beside PIC-322201. P&ID 103/1 (`Helwan PIDs merged.pdf`, page 4, page image) draws TI-323005 and AE-323752 on the line
+rising from 323D001's N2 nozzle. Only the bindings were wrong.
+
+| Console tag | Bound before | Bound now | Design value | Book2 median |
+|---|---|---|---|---|
+| TT-323005 | `RECIRC_323.F004.TT_323005`, 323F004's liquor | `LPCC_3232.E003.TT_323005`, the 323E003 / 323D001 node | 74.0 C (PFD 321) | 92.8 C |
+| TT-323010 | `RECIRC_323.F010.TT_323010`, 323F010's liquor | `ABSORB_328.C001.TT_323010`, 322C001's sump | 43.0 C (PFD 756) | 43.6 C |
+| TT-323014 | not drawn | `RECIRC_323.F004.TT_323014`, new box on 323-1 at (590, 420) | 106.0 C (PFD 319) | 108.3 C |
+
+323F010's liquor stays in the packet as `RECIRC_323.F010.T_C`, read by the Phase 7 deviation and seal-loss runners;
+the console shows it as TIC-323012's PV. The packet's divergence from V1's keys is asserted on both sides in
+`test_packet.py` (`PORT_RENAMED`, `PORT_LEAVES`); the design values in `test_recirculation.py` and
+`test_desorption.py`; the bindings in `test_process_data_audit.py`. The engine carries one temperature for the
+323E003 / 323D001 node, so TT-323005 equals TT-323006. The plant's 92.8 C against PFD 321's 74 C is not modelled: a
+separate gas temperature would be a new mechanism (B-163).

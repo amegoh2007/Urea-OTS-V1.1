@@ -32,10 +32,10 @@ appended to; its ceiling is 150 lines (`CLAUDE.md` §3a). History lives in `docs
   CLAMP to MAN with SPEED4, E1 from the PV), FIC-335405 clamped on its pumps, HIC-335602 written to 100 % on 35.4.
   Session 153 (Part CLXV): the masters over decision 325's slaves balance to them out of cascade (326);
   FFIC-335406 ratios formaldehyde per urea on AY-324701, AC4's basis (327); session 151 merged.
-* **Session 154** (Part CLXVI; no decision). The process data audited by a two-tier method (§CLXVI.1;
+* **Session 154** (Part CLXVI; decision 328). The process data audited by a two-tier method (§CLXVI.1;
   `Tests and Reports\reports\Session_154_process_data_audit`): every modelled tuning-table row, 28 spans, 88 PFD-cited
   literals and two residence times equal their documents, pinned in `test_process_data_audit.py`; STRIP_BOT_DES_KGH's
-  comment cites PFD 208. TT-323005 and TT-323010 are V1's labels on the wrong lines; the unreached rows are B-163.
+  comment cites PFD 208. TT-323005 and TT-323010 rebound to their plant lines, TT-323014 drawn (328); the unreached rows are B-163.
 * **Verified.** The design pin holds at 1750 MTPD, 100 % load. The load study verified 100 % on both
   objectives and 105 % on the steam objective; the engine holds no steady state below 100 % load or at
   110 to 115 % (sessions 78 and 80, As-Built Parts XCI and XCIII). That is handoff B-118.
@@ -73,7 +73,7 @@ appended to; its ceiling is 150 lines (`CLAUDE.md` §3a). History lives in `docs
 | Series | Next | Where it is written |
 |---|---|---|
 | Session | 155 (154 taken 2026-12-06: the process-data audit, Part CLXVI, B-163; 153 taken 2026-12-06: decisions 326-327, B-160 and B-159; 152 taken 2026-12-05: decision 325, the controls audit and the PIDCON loops; 151 taken on the main checkout, decision 324; 150 taken 2026-11-23 to 25: decisions 321-323, the ejectors' deduced break curves, the pacing x1 to x10, load105_conversion re-saved) | `docs/history/session-log.md` |
-| Decision | 328 (none taken by session 154; 326 and 327 taken by session 153; 325 by session 152; 324 by session 151; 253 to 267 taken by session 136; 268, 271 to 273 claimed by session 136, proposed, not taken; 269, 270, 274 and 275 taken by session 137; 276 rejected, 277 to 279 taken by session 138; 280 to 282 by session 139; 283 to 285 by session 140; 286 to 289 by session 141; 290 to 293 by session 142; 294 and 295 by session 143; 296 to 300 by session 144; 301 to 306 by session 145; 307 to 309 by session 146; 310 to 313 by session 147; 314 to 317 by session 148; 318 to 320 by session 149; 321 to 323 by session 150) | `docs/decisions.md` |
+| Decision | 329 (328 taken by session 154; 326 and 327 taken by session 153; 325 by session 152; 324 by session 151; 253 to 267 taken by session 136; 268, 271 to 273 claimed by session 136, proposed, not taken; 269, 270, 274 and 275 taken by session 137; 276 rejected, 277 to 279 taken by session 138; 280 to 282 by session 139; 283 to 285 by session 140; 286 to 289 by session 141; 290 to 293 by session 142; 294 and 295 by session 143; 296 to 300 by session 144; 301 to 306 by session 145; 307 to 309 by session 146; 310 to 313 by session 147; 314 to 317 by session 148; 318 to 320 by session 149; 321 to 323 by session 150) | `docs/decisions.md` |
 | As-Built Part | CLXVII (CLXVI taken by session 154; CLXV taken by session 153; CLXIV by session 152; CLXIII by session 151) | the As-Built reference, appended at its end |
 | Handoff Section A | A-65 (A-64 session 150's) | `handoff.md` |
 | Handoff Sections B and C | B-164 (B-163 taken by session 154; B-161 and B-162 session 153's; B-159 and B-160 session 152's, closed) | `handoff.md` |

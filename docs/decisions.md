@@ -1870,3 +1870,14 @@ decision on an item.
      saves on the first tick. This reverses decision 160's seed sign-off for the ratio's value, not its station. Open:
      AY-324701 on AC4's own formula reads about 98.6 % at the design, urea and biuret together, where V1's soft sensor
      reads 97.71 % (B-161). As-Built Part CLXV.
+328. **TT-323005, TT-323010 and TT-323014 read the lines the plant puts them on** (2026-12-07, session 154; B-163,
+     option (c), the process engineer's ruling "Relabel, add real ones"). V1 labelled 323F004's liquor TT-323005 and
+     323F010's TT-323010. Uhde's loop summary UD-MR-323-EC-0001 rev 01 puts TT-323005 on 100-GCB4-323204, 323D001's
+     gas outlet (PDF p. 147, P&ID 103/1), TT-323010 on 150-AW4-322101, PFD 756 to 323C005 (p. 152), and TT-323014 on
+     150-US4-323253, 323F004's outlet (p. 159). The console's three boxes already stood on those lines (323-2, 322-2,
+     328-2); they are rebound to `LPCC_3232.E003.TT_323005` (the lumped 323E003 / 323D001 node's temperature, at which
+     PFD 321 leaves, 74 C) and `ABSORB_328.C001.TT_323010` (322C001's sump, 43 C). 323F004's liquor is published as
+     `RECIRC_323.F004.TT_323014` and drawn on 323-1; 323F010's as the tagless `RECIRC_323.F010.T_C`, its tag being
+     TIC-323012's PV. A display change only: no state, equation or loop changed. Book2 agrees on TT-323014 (108.3 C
+     against 106) and TT-323010 (43.6 against 43); the plant's TT-323005 reads 92.8 C against PFD 321's 74 (B-163).
+     As-Built §CLXVI.5.

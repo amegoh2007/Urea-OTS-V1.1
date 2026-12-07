@@ -219,22 +219,18 @@ AH / AL (UD-MR-G00-EC-0194); the model runs PIC-324203 in AUTO on its own set po
 and FIC-324401's set point to 150 t/h where AC4 scales onto FT-324401's 0-110 m3/h (126.6 t/h); left out of decision
 326 because it changes the loop's gain. Acceptance: the AIC block read on its AC4 page before it is built; the design
 pin to the bit. Next step: read AIC-324701's PIDCON page in UD-MR-G00-FF-0004.
-### B-163 — The process-data audit's rows not yet reached, and two indicators on the wrong line
+### B-163 — The process-data audit's rows not yet reached
 
 *Raised 2026-12-06, session 154 (As-Built Part CLXVI; report `Tests and Reports\reports\Session_154_process_data_audit`).*
 The audit covers five items: equipment role, equipment data, indicator span and position, lags and residence, and
 loops. Its method is §CLXVI.1. Tier 1 ran for every unit; its PFD and lag passes are screens. Tier 2 covered units 321,
 322, 323 and 329's tags.
 
-**Held for the process engineer (no decided class, §5 rule 6).**
-* TT-323005 publishes 323F004's liquor. On the plant that is TT-323014; TT-323005 is 323D001's gas outlet.
-* TT-323010 publishes 323F010's liquor. On the plant TT-323010 is PFD 756 to 323C005; 323F010's outlet is TT-323012.
+**Established.** TT-323005, TT-323010 and TT-323014 read their own lines (decision 328, §CLXVI.5).
 
-Both are V1's labels, and nothing in the plant reads them. Book2 confirms both: the plant's TT-323014 reads 108 C and
-its TT-323010 44 C, where the console shows 106 C and 99 C under the other tags (§CLXVI.4). Options:
-* (a) keep them as built;
-* (b) relabel to TT-323014, and drop TT-323010's duplicate of TIC-323012;
-* (c) (b), and publish the plant's TT-323005 and TT-323010 on their own lines, 323D001's vent and stream 756.
+**Open observation.** The rebound TT-323005 reads 74 C, the lumped 323D001 node at PFD 321's temperature; the plant's
+reads 92.8 C (Book2 median, 87.3 to 142.5). A gas temperature apart from the node would be a new mechanism: measure
+both sides before it goes to the process engineer.
 
 **Not reached, in order.**
 1. The loop structure (action, cascade, clamp, tracking) of units 321, 322, 323, 328 and 329 against their AC4

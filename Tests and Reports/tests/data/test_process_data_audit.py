@@ -17,6 +17,8 @@ document named beside it.
    image (the PDF page is given).
 3. **Residence times (audit item 4).** 322R001's liquid residence from its datasheet span over
    PFD 207's volume flow, and 328C003's hour, the licensor's "nearly one hour".
+4. **Indicator positions (audit item 3, decision 328).** TT-323005, TT-323010 and TT-323014 bind
+   to the state on the line Uhde's loop summary puts each on.
 """
 
 from __future__ import annotations
@@ -232,3 +234,25 @@ def test_hydrolyser_residence_is_the_licensors_hour() -> None:
     shell_m3 = math.pi / 4.0 * 1.950 ** 2 * 20.850
     assert unit_328c003.C003_VOL_M3 == pytest.approx(shell_m3, rel=1e-6)
     assert 0.6 < unit_328c003.C003_M_DES_KG / unit_328c003.C003_FULL_KG < 1.0
+
+
+
+#: Decision 328: each tag, the packet path its console boxes bind, and the line it sits on in
+#: UD-MR-323-EC-0001 rev 01 (PDF page, read on the page image) and P&ID 103/1.
+POSITIONS = {
+    "TT-323005": ("LPCC_3232.E003.TT_323005", "100-GCB4-323204, 323D001's gas outlet", 147),
+    "TT-323010": ("ABSORB_328.C001.TT_323010", "150-AW4-322101, 322C001's bottoms (PFD 756)", 152),
+    "TT-323014": ("RECIRC_323.F004.TT_323014", "150-US4-323253, 323F004's liquor outlet", 159),
+}
+
+
+@pytest.mark.parametrize("tag", sorted(POSITIONS))
+def test_indicator_binds_the_state_on_its_line(tag: str) -> None:
+    """Every console box tagged TT-323005, TT-323010 or TT-323014 reads the unit whose line the
+    loop summary puts the transmitter on, and each is drawn at least once."""
+    from ureasim.data import screen_layout
+
+    binds = [e["bind"] for els in screen_layout.OVERLAYS.values() for e in els
+             if e.get("tag") == tag]
+    assert binds and set(binds) == {POSITIONS[tag][0]}
+

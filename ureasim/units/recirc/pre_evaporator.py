@@ -368,7 +368,7 @@ class PreEvaporatorResult:
 class PreEvaporator:
     """323E010 and 323F010 as one object: the separator's state and its step."""
 
-    #: Liquid holdup [kg], temperature (TT-323010) [deg C], PT-323204 [bar a] and composition.
+    #: Liquid holdup [kg], temperature (TT-323012) [deg C], PT-323204 [bar a] and composition.
     m_kg: float = F010_M_DES_KG
     t_c: float = F010_T_SP_C
     p_bara: float = F010_P_BARA
