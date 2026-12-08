@@ -5525,4 +5525,5 @@ no decision. The tier 2 positions of units 324, 328 and 335: the 37 flagged tags
 flags were packet grouping; nine binds pinned. Vessel dimensions: units 322, 323, 324, 328 and 329 equal their datasheets'
 images; 322R001's `V_SPAN_M3` comment corrected; 323D002's GA prints 81 / 307 m3 against the model's 80 / 300,
 measured and raised. The PFD's dict and dataclass values (62 compositions, `VACUUM_CONDENSERS`) and HS-335201A / B
-equal their documents but the registry's "744" row, PFD 743's, raised. Part CLXVIII; `Tests and Reports\reports\Session_156_spans`.
+equal their documents but the registry's "744" row, PFD 743's, raised. Equipment role: the registry's 41 from / to
+pairs equal PFD No. 20's drawing and the mapping narratives. Part CLXVIII; `Tests and Reports\reports\Session_156_spans`.

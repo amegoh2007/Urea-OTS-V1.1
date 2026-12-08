@@ -33,7 +33,7 @@ appended to; its ceiling is 150 lines (`CLAUDE.md` §3a). History lives in `docs
   Session 153 (Part CLXV): the masters over decision 325's slaves balance to them out of cascade (326);
   FFIC-335406 ratios formaldehyde per urea on AY-324701, AC4's basis (327); session 151 merged.
 * **Session 154** (Part CLXVI; decision 328). The process data audited in two tiers (§CLXVI.1), pinned in
-  `test_process_data_audit.py`; session 156 (Part CLXVIII) closed spans, positions, dimensions and PFD dicts, raising
+  `test_process_data_audit.py`; session 156 (Part CLXVIII) closed spans, positions, dimensions, PFD dicts and roles, raising
   323D002's 81 / 307 m3 and the "744" row; TT-323005 / 010 rebound, TT-323014 drawn (328). Session 155 (Part CLXVII):
   AC4 PIDCON blocks of 321-329 read, all matching; 24 loops on PIDCON (124), SIC-323901 / 902 held.
 * **Verified.** The design pin holds at 1750 MTPD, 100 % load. The load study verified 100 % on both
@@ -72,7 +72,7 @@ appended to; its ceiling is 150 lines (`CLAUDE.md` §3a). History lives in `docs
 
 | Series | Next | Where it is written |
 |---|---|---|
-| Session | 157 (156 taken 2026-12-08: B-163's spans, positions, dimensions and PFD dicts, Part CLXVIII; 155 taken 2026-12-07 to 08: the AC4 loops of units 321-329, Part CLXVII, B-164; 154 taken 2026-12-06: the process-data audit, Part CLXVI, B-163; 153 taken 2026-12-06: decisions 326-327, B-160 and B-159; 152 taken 2026-12-05: decision 325, the controls audit and the PIDCON loops; 151 taken on the main checkout, decision 324; 150 taken 2026-11-23 to 25: decisions 321-323, the ejectors' deduced break curves, the pacing x1 to x10, load105_conversion re-saved) | `docs/history/session-log.md` |
+| Session | 157 (156 taken 2026-12-08: B-163's spans, positions, dimensions, PFD dicts and roles, Part CLXVIII; 155 taken 2026-12-07 to 08: the AC4 loops of units 321-329, Part CLXVII, B-164; 154 taken 2026-12-06: the process-data audit, Part CLXVI, B-163; 153 taken 2026-12-06: decisions 326-327, B-160 and B-159; 152 taken 2026-12-05: decision 325, the controls audit and the PIDCON loops; 151 taken on the main checkout, decision 324; 150 taken 2026-11-23 to 25: decisions 321-323, the ejectors' deduced break curves, the pacing x1 to x10, load105_conversion re-saved) | `docs/history/session-log.md` |
 | Decision | 329 (328 taken by session 154; 326 and 327 taken by session 153; 325 by session 152; 324 by session 151; 253 to 267 taken by session 136; 268, 271 to 273 claimed by session 136, proposed, not taken; 269, 270, 274 and 275 taken by session 137; 276 rejected, 277 to 279 taken by session 138; 280 to 282 by session 139; 283 to 285 by session 140; 286 to 289 by session 141; 290 to 293 by session 142; 294 and 295 by session 143; 296 to 300 by session 144; 301 to 306 by session 145; 307 to 309 by session 146; 310 to 313 by session 147; 314 to 317 by session 148; 318 to 320 by session 149; 321 to 323 by session 150) | `docs/decisions.md` |
 | As-Built Part | CLXIX (CLXVIII taken by session 156; CLXVII taken by session 155; CLXVI taken by session 154; CLXV taken by session 153; CLXIV by session 152; CLXIII by session 151) | the As-Built reference, appended at its end |
 | Handoff Section A | A-65 (A-64 session 150's) | `handoff.md` |

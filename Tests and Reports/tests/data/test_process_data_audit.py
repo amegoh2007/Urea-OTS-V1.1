@@ -544,3 +544,78 @@ def test_the_registry_states_are_the_pfds() -> None:
     assert {k: v for k, v in unit_324_train.VAC_PFD_KMOLH.items()} == {
         "703": 1454.67, "709": 172.98, "714": 94.76, "717": 11.46}
     assert unit_324_train.VAC_AIR_MW == 28.85
+
+
+# --------------------------------------------------------------------------------------------
+# 6. Equipment role (session 156, B-163's row 2): each registry stream's source and destination,
+#    against PFD No. 20's drawing (the synthesis loop, read on the image: 107, 113, 116, 201, 202 /
+#    205, 203, 204, 206, 207, 208, 217, the shell's STLS / CPL) and the `References` mapping
+#    narratives (the numbered streams); 703 = 705 + 790 and 343 = 756 + 702 + 708 - 341 on the
+#    PFD's own flows (As-Built §CLXVIII.7).
+# --------------------------------------------------------------------------------------------
+
+#: Registry id: (source, destination), as `engine/packet/streams.py` writes them.
+REGISTRY_FROM_TO = {
+    'NH3_FEED': ('309E005', '321D003'),
+    'PUMP_SUCT': ('321D003', '321P002 A/B'),
+    'HP_DISCH': ('321P002 A/B', '322F001'),
+    'CARB_RECYCLE': ('322E003', '322F001'),
+    'EJ_DISCH': ('322F001', '322E002'),
+    'CO2_FEED': ('320K002', '322E001'),
+    'STRIP_TOP': ('322E001', '322E002'),
+    'STRIP_BOT': ('322E001', 'LV-322501'),
+    'HPCC_PROD': ('322E002', '322R001'),
+    'HPCC_STEAM': ('322E002 shell', 'LP header'),
+    'HPCC_COND': ('322D001 A/B', '322E002 shell'),
+    'REACT_OVERFLOW': ('322R001', '322E001'),
+    'REACT_OFFGAS': ('322R001', '322E003'),
+    'SCRUB_OFFGAS': ('322E003', 'HV-322604'),
+    'SCRUB_OFFGAS_LP': ('HV-322604', '322C001'),
+    'CCW_SUPPLY': ('329P006 A/B', '322E003'),
+    'CCW_RETURN': ('322E003', '329P006 A/B'),
+    'S0341': ('323C005', '328V001'),
+    'S0343': ('323C005', '328D003 Comp II'),
+    'S0702': ('323D011', '323C005'),
+    'S0703': ('705 + 790', '324E002'),
+    'S0705': ('324F001', '324E002'),
+    'S0706': ('324E002', '324F002'),
+    'S0708': ('324F002', '323C005'),
+    'S0709': ('324F003', '324E005'),
+    'S0712': ('324E005', '324F004'),
+    'S0714': ('324F004', '324E006'),
+    'S0715': ('324E006', '324F005'),
+    'S0717': ('324F005', '324E007'),
+    'S0719': ('324E002', '328D003 Comp I'),
+    'S0720': ('324E005', '328D003 Comp I'),
+    'S0721': ('324E006', '328D003 Comp I'),
+    'S0722': ('324E007', 'atmosphere'),
+    'S0744': ('328D003 Comp I', '322P002'),
+    'S0755': ('322E006', '322C001'),
+    'S0756': ('322C001', '323C005'),
+    'S0759': ('324E007', '328D003 Comp I'),
+    'S0783': ('atmosphere', 'PV-324203'),
+    'S0784': ('atmosphere', 'PV-324202'),
+    'S0797': ('322C001', 'PV-322201'),
+}
+
+
+def test_registry_from_to_is_the_pfds() -> None:
+    import ast
+    import pathlib
+
+    import ureasim.engine.packet.streams as streams_module
+    tree = ast.parse(pathlib.Path(streams_module.__file__).read_text(encoding="utf-8"))
+    got = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Dict):
+            continue
+        for k, v in zip(node.keys, node.values):
+            if not (isinstance(k, ast.Constant) and isinstance(v, ast.Call)):
+                continue
+            s = [a.value for a in v.args if isinstance(a, ast.Constant) and isinstance(a.value, str)]
+            if len(s) < 3:
+                continue
+            numbered = getattr(v.func, "id", "") in ("_numbered", "_vent")
+            got[k.value] = (s[2], s[3]) if numbered else (s[1], s[2])
+    assert got == REGISTRY_FROM_TO
+

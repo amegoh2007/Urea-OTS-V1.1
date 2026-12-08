@@ -32502,7 +32502,7 @@ All read values pinned in `test_process_data_audit.py` (`DIMENSIONS`). Dimension
 
 ## CLXVIII.5 Suite
 
-`test_process_data_audit.py`: 197 passed. No model value changed.
+`test_process_data_audit.py`: 198 passed. No model value changed.
 
 ## CLXVIII.6 The PFD values held in dicts and dataclasses, and HS-335201A / B (B-163's row 1)
 
@@ -32541,6 +32541,28 @@ tables; 742A's agree (18 t/h, 17 680 kg/h), 321's do not (132.3 and 1 323 kg/h, 
 
 Neither finding of this Part has an earlier record: the 2026-10-30 read of UD-AU-323-TL-0001 (§XCI.6) took the
 design level and density, not the 388 / 81 / 307, and "744" appears in no decision or handoff record.
+
+## CLXVIII.7 Equipment role (B-163's row 2)
+
+Each equipment item's role in the flowsheet is graded by what the model says it connects: the stream registry
+(`engine/packet/streams.py`), 41 streams with a source and a destination, and every unit module's docstring
+(`Session_156_spans\roles`).
+* **The synthesis loop's 17 named streams**, against PFD No. 20's drawing read on the image (`Helwan PFDs 1750
+  meged.pdf`, p. 2): 113 from 309E005 to 321D003, 116 from 321P002A / B to 322F001's motive, 206 from 322E003's
+  bottom to 322F001's suction, 217 from 322F001 to 322E002's top, 107 from 320K002 to 322E001's bottom, 201 from
+  322E001's top to 322E002's top, 202 / 205 from 322E002 to 322R001's bottom, 207 from 322R001 to 322E001's top,
+  203 from 322R001's top to 322E003, 204 from 322E003 to 322C001 through HV-322604, 208 from 322E001 to its level
+  valve; 322E002's shell takes CPL and gives STLS. Every pair is the registry's. 322E003's shell water is drawn as
+  PFD 28's tempered water; the registry names its pumps, 329P006A / B.
+* **The 24 numbered streams**, against the `References` mapping narratives: 21 have a sentence that names the
+  stream with both its ends. 703 is 705 + 790 on the PFD's flows (14 799 + 12 040 = 26 839 against 26 840 kg/h);
+  the evaporation mapping calls the mixed line 705, loosely. 343 is 756 + 702 + 708 - 341 (33 358 + 440 + 462 - 80
+  = 34 180, the PFD's), 323C005's bottoms. 722 leaves 324E007 to the atmosphere, its narrative's superseded third
+  compartment aside.
+* **The 87 unit modules**: every equipment tag a module's docstring names stands on the PFDs, the P&IDs or a
+  `References` narrative; the one exception is a file name (`323D003 Datasheets.md`, which describes 328D003).
+
+The registry's 41 from / to pairs are pinned (`test_registry_from_to_is_the_pfds`). Row 2 is done.
 
 HS-335201A / B are DCS-software keyswitches, so no loop summary prints them. UD-MR-324-FF-0002 p. 2 and the Trip 35
 master (§CXVI.4, §CXXIII.6) put A on trip 35.4, LV-324501A and PIC-335201's clamp, and B on trip 35.1, LV-324501B and
