@@ -32454,10 +32454,20 @@ Read on the datasheet's page image (`References\Datasheets`):
 * **328D001** (I.D. 1684, 5.5 m3 name plate, LT-328501's 220 mm tap) and **328D003**'s compartments (the owner's 18 /
   43 / 429 m3) stand on their decisions (decision 33's class; §CXXXVIII and the unit's docstring): cited, not re-read.
 
-All read values pinned in `test_process_data_audit.py` (`DIMENSIONS`). Not yet walked: units 321, 322C001, 322E001
-(the new stripper's bundle, `Soft copy\New Stripper`), 322E002, 322E003, 322E006, 322F001, `unit_322_loop`'s volumes,
-unit 323, unit 324 and unit 329; then the PFD values held in dicts and dataclasses, and HS-335201A / B.
+* **322C001** (`322C001 Database.pdf`): lines 27-28, 576 mm over a 1 900 mm cylinder and 922 over 4 150 (p. 2); the
+  principle sketch (p. 5), N9B 200 mm above the bottom line and N9A 800 above it, LT-322502's taps. The 3.60 m3 name
+  plate is decision 33's class, cited.
+* **322E001**: the 2,950-tube bundle as §LXXXVII.1 read the Resta 6355 drawings (decision 154): 2 950 tubes, 31 x 2.5
+  mm, 6.000 m, 1 724 m2, 28.83 m3 tube side, the 2 425 mm channel; pinned (`test_stripper_bundle_is_resta_6355`).
+* **322E006** (`322E006 Database.pdf`, p. 2): line 3, 6.44 m2.
+* **The loop's volumes** (`unit_322_loop`): 322R001 185.4, 322E002 21.6, 322E003 10.0 m3, read on the arrangement
+  drawings in session 40, cited; 322E001's is the bundle's 28.83.
+* **322E002 and 322E003** hold their liquid on a residence time (`TAU_FILL_MIN`, `TAU_HOLDUP_MIN`), V1's: no
+  dimension. **322F001**'s geometry is data gap 1.
+
+All read values pinned in `test_process_data_audit.py` (`DIMENSIONS`). Not yet walked: units 321, 323, 324 and 329;
+then the PFD values held in dicts and dataclasses, and HS-335201A / B.
 
 ## CLXVIII.5 Suite
 
-`test_process_data_audit.py`: 106 passed. No model value changed.
+`test_process_data_audit.py`: 114 passed. No model value changed.

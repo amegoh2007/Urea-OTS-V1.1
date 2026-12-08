@@ -32,8 +32,11 @@ import pytest
 
 from ureasim.data import (
     unit_321,
+    unit_322_loop,
     unit_322c001,
     unit_322e001,
+    unit_322e001_bundle,
+    unit_322e006,
     unit_322r001,
     unit_323,
     unit_323c003,
@@ -267,7 +270,23 @@ DIMENSIONS = [
     ("LT_328505_TAP_LO_M", unit_328c004, "328C002 328C004 Datasheet", 6, 0.210),  # N11B
     ("C003_ID_M", unit_328c003, "328C003 Datasheet", 2, 1.950),          # As-Built §CXXXVIII.2
     ("C003_SHELL_M", unit_328c003, "328C003 Datasheet", 2, 20.850),
+    ("C001_ID_UP_M", unit_322c001, "322C001 Database", 2, 0.576),       # lines 27-28
+    ("C001_SHELL_UP_M", unit_322c001, "322C001 Database", 2, 1.900),
+    ("C001_ID_LO_M", unit_322c001, "322C001 Database", 2, 0.922),
+    ("C001_SHELL_LO_M", unit_322c001, "322C001 Database", 2, 4.150),
+    ("LT_322502_TAP_LO_M", unit_322c001, "322C001 Database", 5, 0.200),  # N9B above the bottom
+    ("E006_AREA_M2", unit_322e006, "322E006 Database", 2, 6.44),          # line 3, m2
+    ("V_R001_M3", unit_322_loop, "UD-AU-322-DZ-0006-003, read in session 40", 0, 185.4),  # no page
 ]
+
+
+def test_stripper_bundle_is_resta_6355() -> None:
+    """322E001's 2,950-tube replacement as As-Built §LXXXVII.1 read it (decision 154): Resta 6355-A1
+    (tubes, 31 x 2.5 mm, 6.000 m), the GA (1 724 m2, 28.83 m3 tube side), 6355-A9 (channel 2 425 mm)."""
+    b = unit_322e001_bundle.BUNDLE
+    assert (b.n_tubes, b.tube_od_m, b.tube_wall_m, b.tube_l_eff_m) == (2950, 0.031, 0.0025, 6.000)
+    assert (b.surface_m2, b.tube_side_m3) == (1724.0, 28.83)
+    assert b.sump_area_m2 == pytest.approx(math.pi * 0.25 * 2.425 ** 2, rel=1e-12)
 
 
 @pytest.mark.parametrize("name, module, doc, page, value", DIMENSIONS,
