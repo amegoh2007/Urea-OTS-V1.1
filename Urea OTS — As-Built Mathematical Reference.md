@@ -32662,28 +32662,57 @@ Measured on the files in `References\` (scripts in `Tests and Reports\reports\Se
 | `DCS Trends\Urea_NormalOp_29-06-2025_Trends.xlsx`, `Urea_Startup_28-06-2025_Trends.md` | TT-322012, 013, 010, 002, 011, AY-322701 | hourly points, linearly interpolated to 30 s; the file says so ("SYNTHETIC") | interpolated |
 | `3.6.2025 Synthesis startup.md`, exact anchors | TT-322012, 013, 011, AY-322701 | ruler reads 720 s apart or more | measured |
 | the same file's 15 s grid | the same | linear interpolation between the anchors (TT-322012 falls 0.02-0.03 K a step from 145.5 at 11:15:37 towards 138.7 at 12:15:37) | interpolated |
+| `Data\Trends 511.2026`, 5 November 2026 (§CV.1), session 93's digitized traces | TT-322002, TT-322012 (group A, 1 h windows), TDY-329125, TIC-329005 (group B) | a 4-pixel column, 4.5 s; the DCS history's own step not revealed | digitized |
 
 A first-order lag settles to 1 - exp(-T / tau) of a step within one sample T: on Book2's 1 008 s that is 98.5 % for
-the slowest, 240 s, and the others more completely. No sample sequence in any record identifies a time constant
-of 25 to 240 s, and a time constant fitted on an interpolated grid would be the interpolation's. Graded
-unresolvable; data gap 18.
+the slowest, 240 s, and the others more completely, and a time constant fitted on an interpolated grid would be the
+interpolation's.
+
+The 5 November traces are fine enough, but they log no step and none of the lagged values' inputs: the load moved
+in ramps of 0.5 to 1.8 %/min (§CV.2), and TT-322013, TT-322010, TT-323001, TT-322011 and AT-322701 are not in the
+folder. Fitted as y = a + b . lag(UREA-LOAD, tau) on 15 s medians of the QA-passing windows (`lagfit.py`), each
+contiguous stretch of 40 min or more with a load change above 5 %, tau on a grid of 0 to 2 400 s:
+
+| tag | V1's tau [s] | stretch | best tau [s] | taus within 10 % of the best fit's error [s] |
+|---|---|---|---|---|
+| TT-322002 | 180 | 07:54-09:22 | 120 | 0-420 |
+| TT-322002 | 180 | 11:03-12:38 | 2 400 | 1 200-2 400 |
+| TT-322002 | 180 | 13:28-15:30 | 420 | 0-1 200 |
+| TT-322012 | 120 | 07:39-09:09 | 2 400 | 900-2 400 |
+| TT-322012 | 120 | 11:40-13:09 | 0 | 0-2 400 |
+| TDY-329125 | 25 (TT-329125) | 07:24-10:17 | 90 | 0-180 |
+| TDY-329125 | 25 | 11:14-13:53 | 120 | 0-420 |
+| TDY-329125 | 25 | 13:54-14:50 | 1 800 | 300-2 400 |
+| TIC-329005 (not lagged) | - | four stretches | 0-60 | 0-120 at most |
+
+The fitted time constant is the whole chain from the load to the indication, process and instrument together, on an
+assumed first-order process; it is not the display lag alone `[E]`. It scatters from 0 to 2 400 s between stretches of
+one tag, and the 10 % bands are wide: V1's values lie inside five of the eight bands of lagged tags and outside three,
+where slow drifts the load does not explain dominate the fit. No time constant is identified; the grade is
+unresolvable, data gap 18.
 
 ## CLXIX.3 The archive
 
-* Thermowells, Technical Specifications UD-MR-G00-EC-0046 to EC-0053 (KTAA / KTAB / KTAX): no response time in
-  any page's text or OCR.
+* Thermowells, Technical Specifications UD-MR-G00-EC-0046 to EC-0053 (KTAA / KTAB / KTAX), and the sensors'
+  EC-0056 (thermocouples KTEA002), EC-0057 (KTEA004), EC-0059 (thermocouples with head transmitter KTFA002, TT
+  329125's part number on its loop summary), EC-0061 (KTM0001): no response time, T90 or damping in any page's text
+  or OCR.
 * AT 322701: Solartron type 7845 liquid density transducer, TSH 322701 with it (UD-MR-G00-DZ-0029-001, N/C Meter,
-  Tab 5, p. 22, read on the rendered image; the OCR also prints a slip "AT 332701" on p. 1). Uhde's loop summary
-  UD-MR-322-EC-0001 rev 01 p. 4 (OCR): loop A 322701, location 322Y001-E53, range 2.0 to 5.0, operation 130 bar a,
+  Tab 5, p. 22, read on the rendered image; the contents page, p. 1, prints "AT 332701" against Tab 5, a slip in the
+  document itself, seen on its image). Uhde's loop summary UD-MR-322-EC-0001 rev 01 p. 4 (read on the image): loop
+  A 322701, location 322Y001-E53, range 2.0 to 5.0, operation 130 bar a,
   185 C, 989 kg/m3; loops X 322925 to 928 are the N/C meter's common failure, flushing failure, flushing and
   temperature control, and 322Y001-E52 its urea cooler. The Operating Manual takes 322Y001 out of service on the
   reactor overflow line with a flush. No sample flow, line volume or transit time is printed, so the sample loop's
   dead time is not computable. V1 calls AT_322701_TAU_S "its sample dead time and measurement lag" but builds a
   first-order lag, which reaches 63 % of a step in 40 s where a dead time would show nothing for its length. Raised
   in B-163, not built.
-* Session 155's AC4 register prints no analogue-input filter on these tags.
+* Session 155's AC4 register reads the PIDCON blocks; these tags are indicators, so it does not cover their
+  analogue-input blocks, which were not read. A filter configured there is a readback item (checklist row 32).
 
 ## CLXIX.4 Outcome
 
-Every row of the audit is graded. Row 4's lags stay V1's under `Claude.md` §4 rule 3, with data gap 18 and the
-readback checklist's row 32 (a 1-5 s historian export across a recorded step) as the route to close.
+Row 4's display lags are graded. They stay V1's under `Claude.md` §4 rule 3, with data gap 18 and the readback
+checklist's row 32 (a 1-5 s historian export across a recorded step) as the route to close. Row 4's other 29 V1-only
+time constants (§CLXVI.2) are graded by source only, and B-163's three open observations (TT-323005, PT-328203, 797's
+double booking) are still to be measured on both sides.

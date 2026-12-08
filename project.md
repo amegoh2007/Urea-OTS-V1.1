@@ -34,8 +34,8 @@ appended to; its ceiling is 150 lines (`CLAUDE.md` §3a). History lives in `docs
   FFIC-335406 ratios formaldehyde per urea on AY-324701, AC4's basis (327); session 151 merged.
 * **Session 154** (Part CLXVI; decision 328). The process data audited in two tiers (§CLXVI.1), pinned in
   `test_process_data_audit.py`; 156 (CLXVIII) closed spans, positions, dimensions, PFD dicts and roles, raising 323D002's
-  81 / 307 m3, "744" and 797 into 323E003; 157 (CLXIX) graded the display lags unresolvable on the trends (gap 18), so
-  every row is graded. TT-323005 / 010 rebound (328). 155 (CLXVII): AC4 PIDCON blocks of 321-329 match; 24 on PIDCON.
+  81 / 307 m3, "744" and 797 into 323E003; 157 (CLXIX) graded the display lags unresolvable on the trends (gap 18); three
+  observations await measurement. TT-323005 / 010 rebound (328). 155 (CLXVII): AC4 PIDCON blocks of 321-329 match; 24 on PIDCON.
 * **Verified.** The design pin holds at 1750 MTPD, 100 % load. The load study verified 100 % on both
   objectives and 105 % on the steam objective; the engine holds no steady state below 100 % load or at
   110 to 115 % (sessions 78 and 80, As-Built Parts XCI and XCIII). That is handoff B-118.
