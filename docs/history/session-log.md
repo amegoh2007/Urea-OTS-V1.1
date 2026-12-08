@@ -5526,4 +5526,5 @@ flags were packet grouping; nine binds pinned. Vessel dimensions: units 322, 323
 images; 322R001's `V_SPAN_M3` comment corrected; 323D002's GA prints 81 / 307 m3 against the model's 80 / 300,
 measured and raised. The PFD's dict and dataclass values (62 compositions, `VACUUM_CONDENSERS`) and HS-335201A / B
 equal their documents but the registry's "744" row, PFD 743's, raised. Equipment role: the registry's 55 from / to
-pairs, from the built packet, equal PFD No. 20, the narratives and the CW rows; 22 items no stream reaches left open. Part CLXVIII; `Tests and Reports\reports\Session_156_spans`.
+pairs, from the built packet, equal PFD No. 20, the narratives and the CW rows; the 22 other items' 29 stream edges equal
+PFD No. 20, 21, 22 and 26 and are pinned; 797 into 323E003 (V1's closure, vented on PFD No. 20) raised. Part CLXVIII; `Tests and Reports\reports\Session_156_spans`.

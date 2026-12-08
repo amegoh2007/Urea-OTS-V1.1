@@ -32559,7 +32559,9 @@ and every unit module's docstring (`Session_156_spans\roles`).
   322C001"). For 783, 784 and 797 the session's tag match was vacuous, the destinations being valve tags its
   pattern did not take; their sentences, read, name PV-324203, PV-324202 and PV-322201. 703 is 705 + 790 on the
   PFD's flows (14 799 + 12 040 = 26 839 against 26 840 kg/h); the evaporation mapping calls the mixed line 705,
-  loosely. 343 is 756 + 702 + 708 - 341 (33 358 + 440 + 462 - 80 = 34 180, the PFD's), 323C005's bottoms. 722
+  loosely. 343 is 756 + 702 + 708 - 341 (33 358 + 440 + 462 - 80 = 34 180, the PFD's), 323C005's bottoms; PFD No.
+  21 and 22 draw it into 328V001's foot, which drains to 328D003, where the registry and the absorber mapping go
+  straight to the tank: loose, the seal pot left out (§CLXVIII.8). 722
   leaves 324E007 to the atmosphere, its narrative's superseded third compartment aside. The narratives name
   328D003 alone for 719, 720, 721 and 759; the bay is `323D003 Datasheets.md`'s stream mapping ("compartment I
   receives 719/720/721/759 and supplies 744"), the registry's Comp I.
@@ -32578,10 +32580,62 @@ and every unit module's docstring (`Session_156_spans\roles`).
   registry stream; the other 16 name 22 items no registry stream reaches (counted on title lines only, so the list
   is a floor, not exhaustive) (323C003, 323D001, 323D002, 323E002, 323E003, 323E010,
   323E011, 323F004, 323F010, 323P001, 324E001, 324E003, 328C002, 328C003, 328C004, 328D001, 328E004, 328E007,
-  328E021, 329D001, 329D005, 329D009), whose connections this row does not grade.
+  328E021, 329D001, 329D005, 329D009), whose connections §CLXVIII.8 grades.
 
 The registry's 55 from / to pairs, read from the built packet, are pinned (`test_registry_from_to_is_the_pfds`).
-Row 2 is done for the registry; the 22 items' connections are B-163's.
+
+## CLXVIII.8 Equipment role of the 22 items no registry stream reaches (B-163's row 2)
+
+The model's side is the schedule's wiring (`Session_156_spans\roles\wiring.out`, every step's inputs and their
+producers, tears resolved to their writers). Each input is a process stream, a signal (a pressure, a temperature,
+a ratio base) or a decided routing. The plant's side is the drawings, read on the image (`Helwan PFDs 1750
+meged.pdf` in the archive's `PID and PFD`, the copy in `References` being `Helwan PFDs meged.pdf`): PFD No. 20
+(p. 2, synthesis and recirculation), 21 (p. 3, evaporation), 22 (p. 4, desorption) and 26 (p. 6, steam and
+condensate). The PFD table's flows close the lines a pump or exchanger splits.
+
+* **Agreeing, pinned (`test_role_edges_are_the_pfds`, 29 edges; one broken entry fails it).** 208 from 322E001
+  through LV-322501 into 323C003 (as 311 / 301); 314 to 323F004; 305 to 323E003; 319 to 323E010 / 323F010; 701 to
+  323E011; 315 to 323D002; 790 to 324E002; 317 from 323P003A / B to 324E001; 308 through 323P001A / B (310) to
+  322E003; 321 from 323D001 to 323E011; 734 from 328P003A / B, 776 from 328P002A / B and 718B from 323P008A / B to
+  323E003; 718A to 328E004 and 786 from 328D001 to 323E011; 791 to 323E011; 702 to 323C005; 401 to 324E003; 735 and
+  739 to 328E007, 738 to 328C002; 748 from 328C003 and 750 from 328C004 to 328C002; 743 through 328P006A / B and
+  328E021 to 328C003 as 746 (33 769 kg/h both), 747 through 328E021 and the level valve to 328C004 as 749 (34 062
+  both; 779 / 780 its flash); 737 and 793 to 328E004; 775 from 328P002A / B to 328C002; 741 through 328E001 to
+  328D003. Inside a step and agreeing: 323E002 on 313 / 302 with 918's LP steam, 323E010 on 926, 324E001 on 919,
+  324E003 on 920 (the 9 bar header's MP steam, as the model's `p_9_bara`), 911 to 328C003, 931 to 328C004; 329D005
+  on 902 with 322E001's shell on its steam and condensate, its water drained as 904 (57 989 kg/h = 905 + 906)
+  through the letdown to 329D009; 329D009 on 903, drained to 322D001 as 913; 331, 335P004's return, into 323E010
+  as a battery-limit constant; 402 to 335P001A / B.
+* **Upsets along drawn lines, zero at design.** The lost-seal blow-throughs ride the drain they pass: LV-323501's
+  (323C003's gas into 323F004's space, then 323E011, the `blow_501` input), LV-323505's (323F004's vapour to
+  323F010 instead of 323E011, `blow_505`), LV-322501's into 323C003 (decision 64). 301 and 302's parts of 305
+  (`m_flash_gas`, `m_heater_gas`) reach 323E003 as 305 does. The overflows: 328C002's into 328D001 (decision 30),
+  328D001's and 323F004's into 323E011 (decisions 65, 132), 323E011's into 323C005 (decision 67).
+* **Signals, not connections.** 328C004's 735 (FFIC-329401's ratio base) and 740 (LV-328505's inlet temperature);
+  324E001's step reads 790 and 924, and 324E003's 927, as the stage's ejector (324F002, 324F004) and condenser
+  load that sets its pressure; every pressure and temperature read of a neighbour.
+* **Differs, raised.** **797 enters 323E003** at 1 758 kg/h and 46 C (`data.unit_323e003.E003_M797_DES_KGH`, V1's
+  `R3232_M797_DES`). PFD No. 20 draws 797 leaving 322C001's top through the PC valve to the atmosphere, as the
+  registry and the absorber mapping do, and nothing but 305, 734, 776 and 718B into 323E003. The drawing prints
+  797 at 59.32 kmol/h of MW 26.60, 1 578 kg/h; the md table's 1 758 is a transposition (as 321's 132.3), which
+  322C001's design vent does not carry (1 578.3, `unit_322c001`) and 323E003's constant and the registry's S0797
+  do. The PFD's 323E003 balance, 321 + 308 = 38 238 kg/h out, is short by 241 kg/h on 305 + 718B + 776 + 1 578
+  and by 285 on 305 + 718B + 776 + 734; at the transposed 1 758 it is short by 61, which is how V1 closed it.
+  Decision 100 entered 734 and left 797 alone; no decision names it, and the model's 797 is booked twice, vented
+  by 322C001 and condensed in 323E003. Not measured on the model. The process engineer's call; no constant moved.
+* **Labels.** The model's `m_317_kgh` out of 323F010 is PFD 315 (0.5 bar a, to 323D002), its `m_324_kgh` out of
+  323D002 PFD 317 (3.0 bar a, 323P003's discharge; the PFD has no 324), and 323E011's `m_402_kgh` input PFD 791
+  (FIC-323402's wash, as its module says); `data/unit_323.py` and `solution_tank.py`'s docstring carry the slip.
+  Flows equal (92 820 kg/h), so no physics moves; a comment fix, no decision. 343 through 328V001's foot
+  (§CLXVIII.7) moves no mass either.
+* **Off the PFD.** LV-324501B's melt recycle from 324F003 to 323D002 is a P&ID line with no design flow
+  (`units/evaporation/melt_route.py`, decision 224); the overflows of 328D001 and 323F004 into 323E011 and the
+  blow-through into 323C003 are decided (handoffs A-15, A-22, A-16).
+* **Drawn, not modelled.** 332 (323D001 to 328E004), 899 (storage to 323D002), 792 and 958, all zero at design.
+  329D001, the steam condensate tank, takes the chests' condensates (937 / 938, 933 / 934) and 329P001A / B pump it
+  on (951); the model holds no balance on it, only AI-329701's conductivity (decision 109's volume is data only).
+
+Row 2 is done: the registry's pairs and the 22 items' connections are graded; 797 into 323E003 is raised.
 
 HS-335201A / B are DCS-software keyswitches, so no loop summary prints them. UD-MR-324-FF-0002 p. 2 and the Trip 35
 master (§CXVI.4, §CXXIII.6) put A on trip 35.4, LV-324501A and PIC-335201's clamp, and B on trip 35.1, LV-324501B and

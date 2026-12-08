@@ -627,3 +627,62 @@ def test_registry_from_to_is_the_pfds() -> None:
                           health={"ok": True})
     got = {k: (rec["src"], rec["dst"]) for k, rec in packet["STREAMS"].items()}
     assert len(got) == 55 and got == REGISTRY_FROM_TO
+
+
+# --------------------------------------------------------------------------------------------
+# 7. Equipment role of the items no registry stream reaches (session 156, B-163's row 2): each
+#    process stream into or out of units 323's recirculation, 324E001 / E003 and the 328
+#    desorption train, as the schedule wires it, against PFD No. 20, 21 and 22's drawings read on
+#    the image (As-Built §CLXVIII.8). The key is the reading step and its input; the value the
+#    producing step and its output (a tear resolved to its writer). The model's labels 317, 324
+#    and 402 are PFD 315, 317 and 791 (§CLXVIII.8); the PFD's number is given in the comment.
+# --------------------------------------------------------------------------------------------
+
+#: (reader, input): (writer, output) — PFD stream.
+ROLE_EDGES = {
+    ("323C003", "drain_kgh"): ("322E001", "sump.drain_kgh"),        # 208 -> 311 / 301
+    ("323F004", "drain_kgh"): ("323C003", "m_314_kgh"),             # 314
+    ("323E003", "m_305_kgh"): ("323C003", "m_305_kgh"),             # 305
+    ("323F010", "drain_kgh"): ("323F004", "m_319_kgh"),             # 319
+    ("323E011", "m_701_kgh"): ("323F004", "m_701_kgh"),             # 701
+    ("323D002", "drain_kgh"): ("323F010", "m_317_kgh"),             # 315
+    ("324E002-E007", "m_790_kgh"): ("323F010", "pull_kgh"),         # 790
+    ("324E001", "drain_kgh"): ("323D002", "m_324_kgh"),             # 317
+    ("322E003", "m_308_kgh"): ("323E003", "m_308_kgh"),             # 308 -> 310
+    ("323E011", "m_321_kgh"): ("323E003", "m_321_kgh"),             # 321
+    ("323E003", "m_734_kgh"): ("328D003", "m_734_kgh"),             # 734 (decision 100)
+    ("323E003", "m_776_kgh"): ("328D001", "m_776_kgh"),             # 776
+    ("323E003", "m_718b_kgh"): ("323E011", "m_718b_kgh"),           # 718B
+    ("328D001", "m_718a_kgh"): ("323E011", "m_718a_kgh"),           # 718A, to 328E004
+    ("323E011", "m_786_kgh"): ("328D001", "m_786_kgh"),             # 786
+    ("323E011", "m_402_kgh"): ("328D003", "m_791_kgh"),             # 791
+    ("323C005", "m_702_kgh"): ("323E011", "m_702_kgh"),             # 702
+    ("324E003", "feed_kgh"): ("324E001", "m_401_kgh"),              # 401
+    ("328E007", "m_735_kgh"): ("328D003", "m_735_kgh"),             # 735
+    ("328E007", "m_739_kgh"): ("328C004", "m_739_kgh"),             # 739
+    ("328C002", "m_738_kgh"): ("328E007", "m_738_kgh"),             # 738
+    ("328C002", "m_748_kgh"): ("328C003", "m_748_kgh"),             # 748
+    ("328C002", "m_750_kgh"): ("328C004", "m_750_kgh"),             # 750
+    ("328C003", "m_746_kgh"): ("328C002", "m_743_kgh"),             # 743 -> 328E021 -> 746
+    ("328C004", "m_749_kgh"): ("328C003", "m_747_kgh"),             # 747 -> 328E021 -> 749
+    ("328D001", "m_737_kgh"): ("328C002", "m_737_kgh"),             # 737, to 328E004
+    ("328D001", "m_793_kgh"): ("328D003", "m_793_kgh"),             # 793, to 328E004
+    ("328D003", "m_741_kgh"): ("328C004", "m_741_kgh"),             # 741 through 328E001
+    ("328C002", "m_775_kgh"): ("328D001", "m_775_prev_kgh"),        # 775, a tick late
+}
+
+
+def test_role_edges_are_the_pfds() -> None:
+    from ureasim.engine.plant import build_plant
+    from ureasim.engine.schedule import Result, State, Tear
+
+    sch, _ = build_plant()
+    wiring = {s.unit: s.wiring for s in sch.steps}
+    got = {}
+    for (reader, name) in ROLE_EDGES:
+        src = wiring[reader][name]
+        if isinstance(src, Tear):
+            src = sch.tear_writes[src.name]
+        assert isinstance(src, (Result, State)), (reader, name, src)
+        got[(reader, name)] = (src.unit, src.field)
+    assert got == ROLE_EDGES
