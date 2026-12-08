@@ -5536,7 +5536,8 @@ Row 4 of the audit graded: V1's ten display lags (`data/indicator_lags.py`, 25 t
 records are hourly or ruler points and interpolations; the 5 November traces (4.5 s) log no step, and a fit from the
 load scatters 0 to 2 400 s. No time constant is identifiable, and no document prints a response time. AT-322701 read as a Solartron 7845 density meter on
 322Y001's sample loop; V1's "sample dead time" is built as a first-order lag, raised. Data gap 18 and checklist row 32
-opened. B-163's three observations measured: 323D001's plant pressure (4.7-5.2 bar a) puts the model's dew point at
-TT-323005, but the engine cannot hold it (797's inerts condense); 328C003 stands 1.3-2.1 bar above its documents;
+opened. B-163's three observations measured: 323D001's plant pressure (4.5-5.2 bar a) explains most of TT-323005's
+19 K on the model's dew point; the engine reaches 4.1 bar a only with hot tempered water (the water or inerts, raised);
+328C003 stands 1.3-2.1 bar above its documents;
 797's 1 758 kg/h stands in for 734, its flow moving little. No constant changed, no decision. Part CLXIX;
 `Tests and Reports\reports\Session_157_display_lags`.

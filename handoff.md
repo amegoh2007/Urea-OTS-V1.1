@@ -235,11 +235,10 @@ positions: units 324, 328 and 335's 37 flagged tags read their summaries' lines;
 and the session 154 sweeps, run on these units, list nothing else (§CLXVIII.3). Each stage of 324 is one pressure
 node, so PT-324201 / 202 and 203 / 204 publish one value (V1's).
 
-**Raised, measured, for the process engineer.** (1) 323D001's pressure: the plant holds 4.7-5.2 bar a (PIC-323202B),
-the model 3.2; the model's dew point there is 88.1-91.7 C, at TT-323005's 92.8-93.8 and above TT-323006's 85.6-87.5,
-so the 19 K is pressure, no gas-temperature mechanism. The engine cannot hold the pressure: set points of 3.9 and 4.98
-shut PV-323202 and settle at 3.28 bar a, because 797's inerts condense in the gas envelope; an inert partial pressure
-would be new (§CLXIX.5). (2) 328C003: the model's top 16.8 and bottom 17.92 bar a stand 2.1 and 1.3 bar above the PFD's
+**Raised, measured, for the process engineer.** (1) 323D001's pressure: the plant holds 4.5-5.2 bar a (PIC-323202B),
+the model 3.2; at the plant's pressure the model's dew point (86.4-91.7 C) explains most of the 19 K, the gas 1.2-5.6 K
+above it, the liquor 2.5-4.2 K below. PIC-323202 at 4.98 alone settles at 3.28 bar a; with TIC-323013 at 65 C, 4.10,
+but TT-323015 74 C against the plant's 63-66. Candidates: the water, or inerts lowering the capacity (§CLXIX.5). (2) 328C003: the model's top 16.8 and bottom 17.92 bar a stand 2.1 and 1.3 bar above the PFD's
 14.7 / 16.6, Flowserve's 14.5 and PT-328203's 16.5; Book2 logs no PV; V1's anchor (§CLXIX.6). (3) 797's 1 758 kg/h
 stands in for 734's 1 534 at design, as gas (+224 kg/h net); 1 578 or 1 534 move PV-323202 -3 %, 321 -0.1 t/h,
 AT-322701 +0.005 (§CLXIX.7). (4) 323D002's GA 81 / 307 m3 against the model's 80 / 300 (32 of 43 tank tests move,

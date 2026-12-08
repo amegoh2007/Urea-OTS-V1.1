@@ -32732,23 +32732,49 @@ Book2's load bands (`bands.py`: samples within +/-2.5 % of the column in runs of
 | 100.3 % | 11 | 93.75 | 85.58 | 3.73 |
 | 111.0 % | 4 307 | 92.88 | 87.53 | 4.20 |
 
-PIC-323202B is 323D001's pressure (§XCII.3). The PFD gives 308 and 321 at 74 C and 3.2 bar a in both the 1750 and
+PIC-323202B reads, in every band, exactly PT-323201 less PDT-323201: 323D001's pressure (§XCIII.1). TT-323015, the
+tempered water's return from 323E003, reads 72.2, 68.9, 66.0 and 63.2 C in the four bands (design 65). The PFD gives 308 and 321 at 74 C and 3.2 bar a in both the 1750 and
 1925 MTPD tables.
 
 Model side. The engine holds one node at 3.2 bar a and 74.0 C, both tags on it. Its own dew-point law,
-`lp_carbamate_condenser.dew_point_c`, at the plant's pressures: 74.0 C at 3.2 bar a, 80.96 at 3.9, 88.10 at 4.74
-(the 100.3 % band), 91.65 at 5.21 (111 %). At the plant's pressure the model's dew point is within 1.7 K of
-TT-323005 at 100.3 % and 1.2 K at 111 %; TT-323006, the liquor, reads 2.5 to 4 K below it. The gap of about 19 K is
-the node's pressure, not a gas temperature apart from the node. No new gas-temperature mechanism is needed.
+`lp_carbamate_condenser.dew_point_c`, at each band's own pressure:
 
-The pressure is an operator move (decision 164), but the engine cannot hold it. From the design seed, PIC-323202's
-set point moved by command (`armsp.py`, 1 800 s, samples each 60 s): at 3.9 and at 4.98 bar a PV-323202 shuts
-within 6 min and the node settles at 3.27 and 3.28 bar a, 74.7 C; 322E002 143.5 bar a, AT-322701 2.967 (design 3.2,
-74.0, 144.2, 2.999). Session 80 measured the same at 105 % (§XCII.3: 3.377 bar a at 3.9). The cause is in the gas
-envelope: env_in carries 797's 1 758 kg/h, mostly N2 and O2 (the packet's S0797), and env_cond is the whole
-condensation capacity (decided 2026-09-27, handoff B-34), so the inerts condense with the carbamate and nothing builds a partial
-pressure. The plant holds 4.7 to 5.2 bar a with its vent a quarter open. An inert partial pressure in 323D001's gas
-space would be a new mechanism: raised for the process engineer, not built.
+| band | 323D001 [bar a] | model dew point [C] | TT-323005 - dew [K] | TT-323006 - dew [K] |
+|---|---|---|---|---|
+| 69.3 % | 4.53 | 86.44 | +4.41 | -3.99 |
+| 94.2 % | 4.78 | 88.43 | +2.97 | -2.88 |
+| 100.3 % | 4.74 | 88.12 | +5.63 | -2.54 |
+| 111.0 % | 5.21 | 91.68 | +1.20 | -4.15 |
+
+The pressure explains most of the 19 K: at the plant's pressure the model's dew point sits between the plant's gas
+and liquor. A residual remains, the gas 1.2 to 5.6 K above the dew point and the liquor 2.5 to 4.2 K below it; the
+gas line is steam traced. The residual is a candidate gas-temperature mechanism, not built and not identified.
+
+The pressure is an operator move (decision 164), but the engine does not reach it on that move alone. From the
+design seed, by command (`armsp.py`, 1 800 s, samples each 60 s; the set point read back after the command, 4.98
+within its 5.0 ceiling):
+
+| at 1 800 s | PIC-323202 3.9 | PIC-323202 4.98 | PIC-323202 4.98, TIC-323013 65 C |
+|---|---|---|---|
+| 323D001 [bar a] | 3.27 | 3.28 | 4.10, still rising (4.06 at 1 440 s) |
+| TT-323006 [C] | 74.7 | 74.7 | 82.5 |
+| PV-323202 / TV-323013A [%] | 0 / 50 | 0 / 50 | 0 / 2.2 |
+| TT-323015 [C] | 65.0 | 65.0 | 74.0 |
+| 322E002 [bar a] / AT-322701 | 143.5 / 2.967 | 143.5 / 2.966 | 142.7 / 2.947 |
+
+With the vent shut the node floats where the condensation capacity meets the gas load, and the tempered water sets
+that point. Session 80 measured the first column's behaviour at 105 % (§XCII.3). Two candidates for the plant's
+4.7-5.2 bar a, neither isolated:
+
+* The tempered water (decision 13: V1's TIC-323013 on its own set point; the P&ID puts PIC-323202's outputs A and B
+  on the water). At its 65 C ceiling the model reaches 4.1 bar a, but its return then reads 74 C, where the plant's
+  TT-323015 reads 63-66 C at 100-111 %. The water alone does not give the plant's pair of pressure and return.
+* A lower effective condensation capacity at the plant's water temperatures: inerts blanketing the surface or a
+  partial pressure of inerts in the gas space. The model's gas envelope takes 797's 1 758 kg/h, mostly N2 and O2 (the
+  packet's S0797), and condenses up to its whole capacity (decided 2026-09-27, handoff B-34), so no inert
+  partial pressure builds. Such a term would be a new mechanism.
+
+Raised for the process engineer with both sides measured; nothing built.
 
 ## CLXIX.6 PT-328203: both sides (B-163's observation)
 
@@ -32759,8 +32785,8 @@ a, 70 % stroke. The PFD: 748, the top, 14.7 bar a; 747, the bottom, and 911, the
 
 Model side. PIC-328203 reads and holds the vapour space at V1's 16.8 bar a, PV-328203 at 70.6 %. The bottom is
 16.8 + 1.1187 = 17.92 bar a on the design liquid depth of 12.554 m (`C003_HEAD_DES_BAR`, the LV-328504 inlet).
-Calculated: the full 20 850 mm shell of 908.5 kg/m3 liquid is 1.857 bar, which spans the PFD's 14.7 to 16.6
-(1.9 bar), so the PFD's top and bottom differ by a full liquid column.
+Calculated: the full 20 850 mm shell of 908.5 kg/m3 liquid is 1.857 bar, close to the PFD's 14.7 to 16.6 (1.9 bar);
+the column runs about 60 % full, so the match is a calculated coincidence, not a finding.
 
 | point | document | model | difference |
 |---|---|---|---|
@@ -32783,7 +32809,8 @@ carries inerts through 323E003 that the PFD vents from 322C001. The 1925 MTPD ta
 transposition (§CLXVIII.8), confirmed by the second table.
 
 Dynamic, flow only, the design anchors held (`arm797.py`: `E003_M797_DES_KGH` patched in the unit module, each arm a
-fresh process; the arm patched to 1 758 equals the unpatched run on every sample, so the patch reaches the code):
+fresh process; the arm patched to 1 758 equals the unpatched run on every sample, so the patch has no side effect,
+and the 1 578 and 1 534 arms differ from it, so the patch reaches the code):
 
 | at 1 800 s | 1 758 (as built) | 1 578 | 1 534 |
 |---|---|---|---|
