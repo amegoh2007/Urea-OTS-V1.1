@@ -40,6 +40,7 @@ from ureasim.data import (
     unit_322r001,
     unit_323,
     unit_323c003,
+    unit_323c005,
     unit_323d002,
     unit_323e003,
     unit_323e011,
@@ -276,6 +277,18 @@ DIMENSIONS = [
     ("C001_SHELL_LO_M", unit_322c001, "322C001 Database", 2, 4.150),
     ("LT_322502_TAP_LO_M", unit_322c001, "322C001 Database", 5, 0.200),  # N9B above the bottom
     ("E006_AREA_M2", unit_322e006, "322E006 Database", 2, 6.44),          # line 3, m2
+    ("F010_ID_M", unit_323, "323F010 Datasheet", 2, 3.478),             # lines 21-22
+    ("F010_SHELL_M", unit_323, "323F010 Datasheet", 2, 2.437),
+    ("F004_ID_M", unit_323e011, "323F004 Datasheet", 2, 1.384),
+    ("F004_SHELL_M", unit_323e011, "323F004 Datasheet", 2, 1.800),
+    ("D001_VOL_M3", unit_323e003, "323D001 Datasheet", 2, 11.10),         # line 19, m3
+    ("C005_ID_M", unit_323c005, "323C005 Database", 2, 1.180),            # line 27
+    ("D011_ID_M", unit_323e011, "UD-AU-323-EC-0006", 2, 1.334),           # lines 21-22
+    ("D011_SHELL_M", unit_323e011, "UD-AU-323-EC-0006", 2, 1.800),
+    ("E011_SHELL_ID_M", unit_323e011, "UD-AU-323-EC-0010", 2, 0.800),     # line 42
+    ("E011_TUBE_L_M", unit_323e011, "UD-AU-323-EC-0010", 2, 5.900),       # line 35, eff.
+    ("E011_N_TUBES", unit_323e011, "UD-AU-323-EC-0010", 2, 382),          # line 34
+    ("E011_TUBE_OD_M", unit_323e011, "UD-AU-323-EC-0010", 2, 0.025),      # line 36
     ("V_R001_M3", unit_322_loop, "UD-AU-322-DZ-0006-003, read in session 40", 0, 185.4),  # no page
 ]
 

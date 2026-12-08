@@ -32465,9 +32465,18 @@ Read on the datasheet's page image (`References\Datasheets`):
 * **322E002 and 322E003** hold their liquid on a residence time (`TAU_FILL_MIN`, `TAU_HOLDUP_MIN`), V1's: no
   dimension. **322F001**'s geometry is data gap 1.
 
-All read values pinned in `test_process_data_audit.py` (`DIMENSIONS`). Not yet walked: units 321, 323, 324 and 329;
+* **Unit 323**, on the page images: 323F010 3 478 by 2 437 mm (`323F010 Datasheet.pdf`, p. 2, lines 21-22); 323F004
+  1 384 by 1 800 (p. 2); 323D001 11.10 m3, 2 178 by 2 350 (p. 2); 323C005 I.D. 1 180 (p. 2, line 27); 323D011 1 334 by
+  1 800 (UD-AU-323-EC-0006, p. 2); 323E011 shell 800, 382 tubes of 25 x 1.5 mm, 5 900 mm effective (UD-AU-323-EC-0010,
+  p. 2). Each equals the code, whose comments cited the `References` narratives; the narratives agree. 323C005's
+  bottom head depth is V1's (the DDS prints no head type). 323D002's reference level, N1's and 323F010/N2's
+  elevations were read on the scans on 2026-10-30, cited. 323D002's compartments, 80 and 300 m3, come from
+  `References/323D002.md` and V1 only: neither its datasheet's nor its general assembly's text (UD-AU-323-TL-0001)
+  prints a volume; the drawing is still to be read on the image.
+
+All read values pinned in `test_process_data_audit.py` (`DIMENSIONS`). Not yet walked: units 321, 324 and 329;
 then the PFD values held in dicts and dataclasses, and HS-335201A / B.
 
 ## CLXVIII.5 Suite
 
-`test_process_data_audit.py`: 114 passed. No model value changed.
+`test_process_data_audit.py`: 126 passed. No model value changed.

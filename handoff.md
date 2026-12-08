@@ -242,7 +242,8 @@ PIC-328203 reads the lumped vessel at V1's 16.8 bar a, the PFD's top 14.7 (§CLX
 
 **Not reached, in order.**
 1. The datasheet dimensions behind each vessel's holdup and volume constants, walked from the consumers (§CLXVIII.4):
-   units 322 and 328 done; next units 323, 324, 329 and 321. Then the PFD data in dicts and dataclasses (compositions, `VACUUM_CONDENSERS`), and
+   units 322, 323 and 328 done, but 323D002's 80 / 300 m3 compartments (the narrative and V1 only; read
+   UD-AU-323-TL-0001 on the image); next units 324, 329 and 321. Then the PFD data in dicts and dataclasses (compositions, `VACUUM_CONDENSERS`), and
    HS-335201A / B, which have no loop-summary page.
 2. Equipment role: each unit module's docstring against the PFD's from / to lines and `References\<tag>*.md`.
 3. The eight display lags of `data/indicator_lags.py` (V1 only): a step in `References\DCS Trends` for each.
@@ -250,7 +251,7 @@ PIC-328203 reads the lumped vessel at V1's 16.8 bar a, the PFD's top 14.7 (§CLX
 **Acceptance.** Each row is graded, and a disagreement is either decided or raised. A row that equals its document is
 added to `test_process_data_audit.py`.
 
-**Next step.** Row 1: unit 323's vessels, then 324, 329 and 321.
+**Next step.** Row 1: unit 324's vessels, then 329 and 321.
 
 ### B-164 — The AC4 loop findings session 155 did not build
 
