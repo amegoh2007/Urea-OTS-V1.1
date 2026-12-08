@@ -32349,7 +32349,7 @@ Before the build: the full suite with phase7, exit 0. After it, with the pins of
 `test_synthesis_loop_equivalence.py`: 2 failed, those two, each restored with the steam cascades on V1's loop; re-pinned,
 the two pass and the layering grep is clean.
 
-# Part CLXVIII — Session 156: B-163's spans read on the loop summaries' images
+# Part CLXVIII — Session 156: B-163's spans and the tier 2 positions of units 324, 328 and 335
 
 ## CLXVIII.1 What was read
 
@@ -32378,7 +32378,7 @@ is line B44, the transmitter's nozzle distance, and what turns it into kilograms
 | LT-328505 | `unit_328c004` | 328 p. 45 | B44 1 000 mm, D09 923 kg/m3 | 1.000 m, 923.0 |
 
 Every row equals its document; all are pinned in `test_process_data_audit.py` (`SPANS`, `LEVEL_SPANS`). The spans in
-kilograms are those products times the vessel's bore, whose dimensions are row 2's.
+kilograms are those products times the vessel's bore, whose dimensions are B-163's row 1.
 
 ## CLXVIII.2 Graded, not instrument ranges
 
@@ -32393,6 +32393,30 @@ kilograms are those products times the vessel's bore, whose dimensions are row 2
   says why (the sheet's density does not reproduce its own 80.5 m3/h from the PFD's mass flow). Graded documented.
 * FT-328404's 0-8.0 m3/h stays decided (§CLXVI).
 
-## CLXVIII.3 Suite
+## CLXVIII.3 The tier 2 positions of units 324, 328 and 335 (B-163's row 2)
 
-`test_process_data_audit.py`: 84 passed. No model value changed.
+Session 154's packet-group sweep (§CLXVI.4) flagged 50 tags whose engine group is not the equipment the loop
+summary's service line names; 13 of unit 323's had been read. The other 37 (FFIC-335406, FIC-324401, FIC-328402 /
+404 / 405 / 406, FIC-335405, FT-335401, HIC- and HV-329605 / 606 / 335602, LIC- and LV-324501, LT-328507, PIC-324202
+/ 203, PIC-328202, PIC-329202 / 208, PIC-335201, PT-324201 to 204, PY-324201, TIC-324001 / 002, TIC-328002 / 008,
+TT-324001 / 002, TT-328006, TT-329007, XV-322915) were read against the code that publishes each:
+
+* Every one reads the state of the line its summary names. The flag is the packet's grouping only: a stage, a
+  column or a header files the loops it carries (324E003's group holds unit 335's header loops; 323D002's and
+  324E001's both publish FIC-324401's faceplate), not a mislocation.
+* Controllers publish their own loop (`faceplate`), whose measurement the loop audits read (§CLXIV, §CLXVII).
+* Read on the image for location and service (`loc_sheet.png`, `f_328202.png`): TT-328006 on 100-CPP3-328102, the
+  CPP out of 328E007 (328 p. 67); TT-329007 on 250-WR1-329157, WR from 328E004 (329 p. 169); FT-335401 on
+  80-US12-335114 to 335R001A / B (335 p. 31); TIC-328002 on 100-ACA5-328022, 328P002A / B's suction, the drum's
+  liquor (328 p. 63); PIC-328202 on 100-AW4-328066, AW to 328C002, 3.5 bar a normal, 0-10 bar g (328 p. 49), the
+  model's 3.5 bar a; LT-328507 on 328D003 (328 p. 47); PT-324201 on 324F001 (324 p. 26); PT-324204 on 324F003
+  (324 p. 31). All pinned in `test_process_data_audit.py` (`POSITIONS`).
+* Observation, kept: each evaporation stage is one pressure node (V1's "shared rounded PFD manifold",
+  `main.py` 10923), so PT-324201 and PT-324202 (324F001, 324E002) publish one value, as do PT-324203 and PT-324204
+  (324E005, 324F003). The PFD gives 0.3 and 0.1 bar a, which cannot part them; Book2 logs PT-324201 only (median
+  -0.670 bar g). The console's PT-324201 box binds the PT_324202 key and PT-324204's the PT_324203 key, V1's binds
+  (`overlays.js` 472, 507); the value shown is the same, so they are kept.
+
+## CLXVIII.4 Suite
+
+`test_process_data_audit.py`: 92 passed. No model value changed.

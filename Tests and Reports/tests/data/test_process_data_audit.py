@@ -20,7 +20,8 @@ document named beside it.
 3. **Residence times (audit item 4).** 322R001's liquid residence from its datasheet span over
    PFD 207's volume flow, and 328C003's hour, the licensor's "nearly one hour".
 4. **Indicator positions (audit item 3, decision 328).** TT-323005, TT-323010 and TT-323014 bind
-   to the state on the line Uhde's loop summary puts each on.
+   to the state on the line Uhde's loop summary puts each on; since session 156 also the boxes of
+   units 324, 328 and 335 the audit read.
 """
 
 from __future__ import annotations
@@ -280,13 +281,24 @@ POSITIONS = {
     "TT-323005": ("LPCC_3232.E003.TT_323005", "100-GCB4-323204, 323D001's gas outlet", 147),
     "TT-323010": ("ABSORB_328.C001.TT_323010", "150-AW4-322101, 322C001's bottoms (PFD 756)", 152),
     "TT-323014": ("RECIRC_323.F004.TT_323014", "150-US4-323253, 323F004's liquor outlet", 159),
+    # Session 156 (As-Built §CLXVIII.4), units 324, 328 and 335, UD-MR-3xx-EC-0001 read on the image.
+    "TT-328006": ("DESORB_328.C004.TT_328006", "100-CPP3-328102, CPP out of 328E007 (328 p. 67)", 67),
+    "TT-329007": ("DESORB_328.D001.TT_329007", "250-WR1-329157, WR from 328E004 (329 p. 169)", 169),
+    "FT-335401": ("EVAP_324.E003.FT_335401", "80-US12-335114, US to 335R001A / B (335 p. 31)", 31),
+    "TIC-328002": ("DESORB_328.D001.TIC_328002.pv", "100-ACA5-328022, 328P002A / B suction (328 p. 63)", 63),
+    "PIC-328202": ("DESORB_328.D001.PIC_328202.pv", "100-AW4-328066, AW to 328C002, 3.5 bar a (328 p. 49)", 49),
+    "LT-328507": ("ABSORB_328.D003.LT_328507_open_loop", "328D003, the NH3 water tank (328 p. 47)", 47),
+    # V1's binds (overlays.js), kept: each stage is one pressure node, so the sibling's key holds
+    # the same value (PT-324201 on 324F001, p. 26; PT-324204 on 324F003, p. 31).
+    "PT-324201": ("EVAP_324.E001.PT_324202", "324F001, the first stage's separator (324 p. 26)", 26),
+    "PT-324204": ("EVAP_324.E003.PT_324203", "324F003, the second stage's separator (324 p. 31)", 31),
 }
 
 
 @pytest.mark.parametrize("tag", sorted(POSITIONS))
 def test_indicator_binds_the_state_on_its_line(tag: str) -> None:
-    """Every console box tagged TT-323005, TT-323010 or TT-323014 reads the unit whose line the
-    loop summary puts the transmitter on, and each is drawn at least once."""
+    """Every console box with a listed tag reads the unit whose line the loop summary puts the
+    transmitter on, and each is drawn at least once."""
     from ureasim.data import screen_layout
 
     binds = [e["bind"] for els in screen_layout.OVERLAYS.values() for e in els
