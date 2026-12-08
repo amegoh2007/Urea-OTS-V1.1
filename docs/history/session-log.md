@@ -5528,3 +5528,13 @@ measured and raised. The PFD's dict and dataclass values (62 compositions, `VACU
 equal their documents but the registry's "744" row, PFD 743's, raised. Equipment role: the registry's 55 from / to
 pairs, from the built packet, equal PFD No. 20, the narratives and the CW rows; the 22 other items' 29 stream edges equal
 PFD No. 20, 21, 22 and 26 and are pinned; 797 into 323E003 (V1's closure, vented on PFD No. 20) raised. Part CLXVIII; `Tests and Reports\reports\Session_156_spans`.
+
+### Session 157 — 2026-12-08: B-163's display lags
+
+Row 4 of the audit graded: V1's ten display lags (`data/indicator_lags.py`, 25 to 240 s) against every trend in
+`References\` and the vendor archive. Book2 samples every 1 008 s; the 2025 trends are hourly points interpolated to
+30 s; the 3.6.2025 start-up's anchors are 720 s or more apart and its 15 s grid is their interpolation. No time
+constant is identifiable, and no document prints a response time. AT-322701 read as a Solartron 7845 density meter on
+322Y001's sample loop; V1's "sample dead time" is built as a first-order lag, raised. Data gap 18 and checklist row 32
+opened; no constant changed, no decision. Every audit row is now graded; B-163 holds the process engineer's four
+questions. Part CLXIX; `Tests and Reports\reports\Session_157_display_lags`.

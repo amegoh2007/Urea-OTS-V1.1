@@ -32640,3 +32640,50 @@ Row 2 is done: the registry's pairs and the 22 items' connections are graded; 79
 HS-335201A / B are DCS-software keyswitches, so no loop summary prints them. UD-MR-324-FF-0002 p. 2 and the Trip 35
 master (§CXVI.4, §CXXIII.6) put A on trip 35.4, LV-324501A and PIC-335201's clamp, and B on trip 35.1, LV-324501B and
 LIC-324501's clamp. The overview's two override elements send and latch accordingly (pinned). Row 1 is done.
+
+# Part CLXIX — Session 157: B-163's display lags against the trends and the archive
+
+## CLXIX.1 What was graded
+
+Row 4 of the audit (§CLXVI.1), lags and residence, for the displayed indications of
+`units/synthesis/indicators.py` (§LVIII.1). The time constants are V1's (`data/indicator_lags.py`, V1 `main.py`
+5927-5934): TT-322012 120 s, TT-322013 and TT-323001 180 s (`T_STRIPPER_TAU_S`), TT-322010 240 s, the HPCC bubble
+pressure 30 s, TT-322002 180 s, TT-322011 either side of HV-322604 120 s, TT-329125 25 s, AT-322701 40 s. They are
+first-order lags, y_k = y_(k-1) + dt / (tau + dt) . (x_k - y_(k-1)), equal to V1's on every tick
+(`test_indicators_equivalence.py`). Nothing in the plant reads them. No constant was changed.
+
+## CLXIX.2 The trends cannot resolve them
+
+Measured on the files in `References\` (scripts in `Tests and Reports\reports\Session_157_display_lags`):
+
+| Record | Tags present | Sample spacing | Status |
+|---|---|---|---|
+| `DCS Trends\Book2.xlsx` | TT-322013, 012, 010, 002, 011, TT-323001, AT / AY-322701, TDY-329125 | 1 008 s, every row (5 280 rows, 2023-07-07 17:49 to 2023-09-07 07:57) | measured |
+| `DCS Trends\Urea_NormalOp_29-06-2025_Trends.xlsx`, `Urea_Startup_28-06-2025_Trends.md` | TT-322012, 013, 010, 002, 011, AY-322701 | hourly points, linearly interpolated to 30 s; the file says so ("SYNTHETIC") | interpolated |
+| `3.6.2025 Synthesis startup.md`, exact anchors | TT-322012, 013, 011, AY-322701 | ruler reads 720 s apart or more | measured |
+| the same file's 15 s grid | the same | linear interpolation between the anchors (TT-322012 falls 0.02-0.03 K a step from 145.5 at 11:15:37 towards 138.7 at 12:15:37) | interpolated |
+
+A first-order lag settles to 1 - exp(-T / tau) of a step within one sample T: on Book2's 1 008 s that is 98.5 % for
+the slowest, 240 s, and the others more completely. No sample sequence in any record identifies a time constant
+of 25 to 240 s, and a time constant fitted on an interpolated grid would be the interpolation's. Graded
+unresolvable; data gap 18.
+
+## CLXIX.3 The archive
+
+* Thermowells, Technical Specifications UD-MR-G00-EC-0046 to EC-0053 (KTAA / KTAB / KTAX): no response time in
+  any page's text or OCR.
+* AT 322701: Solartron type 7845 liquid density transducer, TSH 322701 with it (UD-MR-G00-DZ-0029-001, N/C Meter,
+  Tab 5, p. 22, read on the rendered image; the OCR also prints a slip "AT 332701" on p. 1). Uhde's loop summary
+  UD-MR-322-EC-0001 rev 01 p. 4 (OCR): loop A 322701, location 322Y001-E53, range 2.0 to 5.0, operation 130 bar a,
+  185 C, 989 kg/m3; loops X 322925 to 928 are the N/C meter's common failure, flushing failure, flushing and
+  temperature control, and 322Y001-E52 its urea cooler. The Operating Manual takes 322Y001 out of service on the
+  reactor overflow line with a flush. No sample flow, line volume or transit time is printed, so the sample loop's
+  dead time is not computable. V1 calls AT_322701_TAU_S "its sample dead time and measurement lag" but builds a
+  first-order lag, which reaches 63 % of a step in 40 s where a dead time would show nothing for its length. Raised
+  in B-163, not built.
+* Session 155's AC4 register prints no analogue-input filter on these tags.
+
+## CLXIX.4 Outcome
+
+Every row of the audit is graded. Row 4's lags stay V1's under `Claude.md` §4 rule 3, with data gap 18 and the
+readback checklist's row 32 (a 1-5 s historian export across a recorded step) as the route to close.
