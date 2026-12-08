@@ -120,7 +120,7 @@ def test_the_seed_parts_from_v1s_law_by_decision_230s_bound_in_ten_minutes():
     above V1's law (4.93e-5 before decision 243, 328C002 on V1's reading; 4.7e-5 and 0.0181 kg before
     decision 241, 323C003 on V1's reading; 5.7e-5, 1.9e-3 and 0.0240 kg
     before decision 233, 323D011 on V1's reading). With 328C003 between its taps (decision 246): 1.99e-5 (4.79e-5 before decision 301)
-    and 0.0237 (0.0182 before decision 301) kg."""
+    and 0.0239 (0.0237 before session 155's steam cascades on PIDCON, 0.0182 before decision 301) kg."""
     taps, v1 = Scheduler(*build_plant()), Scheduler(*build_plant())
     v1.plant.units["323E003"].taps = False
     for _ in range(6000):
@@ -369,7 +369,7 @@ def test_328c003s_first_tick_is_the_same_on_either_law():
 def test_328c003_parts_from_v1s_law_by_decision_246s_bound_in_ten_minutes():
     """Process utility: the seed's own drift (B-94) moves 328C003's holdup, LIC-328504 reads it 25.1
     times as large between the taps, and the letdown it strokes carries the change to 328C004 and
-    328E007. Measured at 600 s, 328C003's reading left out: 1.894e-4 (1.867e-4 before decision 301) (AI-328701's conductivity, inside
+    328E007. Measured at 600 s, 328C003's reading left out: 1.895e-4 (1.894e-4 before session 155's steam cascades on PIDCON, 1.867e-4 before decision 301) (AI-328701's conductivity, inside
     decision 246's 2e-4), 2.56e-5 the largest flow (747), 8.27e-5 (2.42e-4 before decision 301) (324E001's boil-off), the holdup
     0.071 kg below V1's law (0.070 before decision 301)."""
     taps, v1 = Scheduler(*build_plant()), _v1_hydrolyser(Scheduler(*build_plant()))

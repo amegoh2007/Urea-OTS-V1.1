@@ -273,8 +273,8 @@ def test_the_trips_as_ac4_executes_them_decided_divergence(v1, case):
     left XV-322902 and XV-322903 open, both at 139.4947 / 139.5184; V1's side moves too, through
     the steam network it shares with the port). With 21.2's three timers off-delays and FY-322403's L2
     at 8 500 Nm3/h (decisions 249 and 250): after 321P002B's fault AC4 holds 21.2 for its 5 min, so a
-    minute on no flag is lost, the valves stand open and both sides stand at 139.3157 (139.3108 before decision 301) bar a; the CO2
-    cut trips 21.2 5 s after the feed falls below its L2, 139.6998 / 139.8327 (139.5237 / 140.8033 before
+    minute on no flag is lost, the valves stand open and both sides stand at 139.3156 (139.3157 before session 155's steam cascades on PIDCON, 139.3108 before decision 301) bar a; the CO2
+    cut trips 21.2 5 s after the feed falls below its L2, 139.6995 / 139.8327 (139.6998 before session 155's steam cascades on PIDCON; 139.5237 / 140.8033 before
     decision 301) bar a (139.5247 before the
     separators' ejectors broke on the plant's bracket, decision 251).)"""
     def act(k, plant, s):
