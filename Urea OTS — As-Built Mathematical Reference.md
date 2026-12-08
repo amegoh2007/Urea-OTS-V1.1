@@ -32641,7 +32641,7 @@ HS-335201A / B are DCS-software keyswitches, so no loop summary prints them. UD-
 master (§CXVI.4, §CXXIII.6) put A on trip 35.4, LV-324501A and PIC-335201's clamp, and B on trip 35.1, LV-324501B and
 LIC-324501's clamp. The overview's two override elements send and latch accordingly (pinned). Row 1 is done.
 
-# Part CLXIX — Session 157: B-163's display lags against the trends and the archive
+# Part CLXIX — Session 157: B-163's display lags against the trends and the archive; its three observations measured
 
 ## CLXIX.1 What was graded
 
@@ -32715,4 +32715,85 @@ unresolvable, data gap 18.
 Row 4's display lags are graded. They stay V1's under `Claude.md` §4 rule 3, with data gap 18 and the readback
 checklist's row 32 (a 1-5 s historian export across a recorded step) as the route to close. Row 4's other 29 V1-only
 time constants (§CLXVI.2) are graded by source only, and B-163's three open observations (TT-323005, PT-328203, 797's
-double booking) are still to be measured on both sides.
+double booking) are measured in §CLXIX.5 to §CLXIX.7.
+
+## CLXIX.5 TT-323005 and TT-323006: both sides (B-163's observation)
+
+Plant side. Uhde's loop summary UD-MR-323-EC-0001 rev 01, read on the page images: TT 323005 on 100-GCB4-323204, the
+carbamate gas out of 323D001 (p. 147), TT 323006 on 300-ACA6-323010, the carbamate liquor into 323D001 (p. 148), both
+0-160 C, both steam traced (80 and 50 mm). P 323202 (p. 86): 323D001, normal 3.9 bar a (2.9 bar g), range 0-5 bar g.
+Book2's load bands (`bands.py`: samples within +/-2.5 % of the column in runs of at least four; not session 88's
+`bands88.py`, so the counts differ):
+
+| band | n | TT-323005 [C] | TT-323006 [C] | PIC-323202B [bar g] |
+|---|---|---|---|---|
+| 69.3 % | 29 | 90.85 | 82.45 | 3.52 |
+| 94.2 % | 685 | 91.40 | 85.55 | 3.77 |
+| 100.3 % | 11 | 93.75 | 85.58 | 3.73 |
+| 111.0 % | 4 307 | 92.88 | 87.53 | 4.20 |
+
+PIC-323202B is 323D001's pressure (§XCII.3). The PFD gives 308 and 321 at 74 C and 3.2 bar a in both the 1750 and
+1925 MTPD tables.
+
+Model side. The engine holds one node at 3.2 bar a and 74.0 C, both tags on it. Its own dew-point law,
+`lp_carbamate_condenser.dew_point_c`, at the plant's pressures: 74.0 C at 3.2 bar a, 80.96 at 3.9, 88.10 at 4.74
+(the 100.3 % band), 91.65 at 5.21 (111 %). At the plant's pressure the model's dew point is within 1.7 K of
+TT-323005 at 100.3 % and 1.2 K at 111 %; TT-323006, the liquor, reads 2.5 to 4 K below it. The gap of about 19 K is
+the node's pressure, not a gas temperature apart from the node. No new gas-temperature mechanism is needed.
+
+The pressure is an operator move (decision 164), but the engine cannot hold it. From the design seed, PIC-323202's
+set point moved by command (`armsp.py`, 1 800 s, samples each 60 s): at 3.9 and at 4.98 bar a PV-323202 shuts
+within 6 min and the node settles at 3.27 and 3.28 bar a, 74.7 C; 322E002 143.5 bar a, AT-322701 2.967 (design 3.2,
+74.0, 144.2, 2.999). Session 80 measured the same at 105 % (§XCII.3: 3.377 bar a at 3.9). The cause is in the gas
+envelope: env_in carries 797's 1 758 kg/h, mostly N2 and O2 (the packet's S0797), and env_cond is the whole
+condensation capacity (decided 2026-09-27, handoff B-34), so the inerts condense with the carbamate and nothing builds a partial
+pressure. The plant holds 4.7 to 5.2 bar a with its vent a quarter open. An inert partial pressure in 323D001's gas
+space would be a new mechanism: raised for the process engineer, not built.
+
+## CLXIX.6 PT-328203: both sides (B-163's observation)
+
+Plant side. PT-328203 sits on the MP steam into 328C003's bottom, normal 16.5 bar a (UD-MR-328-EC-0001 p. 51). Book2
+logs no PT-328203 or PIC-328203 PV, only the valve's output, PV-328203: 43.7 % at 69.3 %, 62.1 % at 100.3 %, 60.3 %
+at 111 %. Flowserve's sheet for PV-328203 (`control_valves.PV_328203`) sizes its normal case at an inlet of 14.5 bar
+a, 70 % stroke. The PFD: 748, the top, 14.7 bar a; 747, the bottom, and 911, the steam, 16.6.
+
+Model side. PIC-328203 reads and holds the vapour space at V1's 16.8 bar a, PV-328203 at 70.6 %. The bottom is
+16.8 + 1.1187 = 17.92 bar a on the design liquid depth of 12.554 m (`C003_HEAD_DES_BAR`, the LV-328504 inlet).
+Calculated: the full 20 850 mm shell of 908.5 kg/m3 liquid is 1.857 bar, which spans the PFD's 14.7 to 16.6
+(1.9 bar), so the PFD's top and bottom differ by a full liquid column.
+
+| point | document | model | difference |
+|---|---|---|---|
+| top (748, PV-328203's inlet) | 14.7 (PFD), 14.5 (Flowserve) | 16.8 | +2.1 bar |
+| bottom (747, 911, PT-328203's tap) | 16.6 (PFD), 16.5 (loop summary) | 17.92 | +1.3 bar |
+
+The published PIC-328203 (16.8) lies 0.3 bar from the plant tap's normal only because it is the top read where
+the bottom is measured; the model's whole column stands 1.3 to 2.1 bar above the documents. V1's 16.8 is an anchor
+(`CLAUDE.md` §5 rule 2); re-anchoring it is the process engineer's call. Not changed.
+
+## CLXIX.7 797 into 323E003: what the constant stands for, and its effect
+
+Static. 323E003's PFD balance: in 305 + 718B + 776 = 36 419 kg/h; out 308 + 321 = 38 238; short 1 819. Decision 100
+enters 734 only as its departure from 1 534 kg/h (`d734`, zero at design), so at design the model's 797 of 1 758 kg/h
+fills the place 734 takes on the plant, 224 kg/h more, and as gas (the inerts of S0797) at 46 C where 734 is
+ammonia water at 56 C. 328D003 sends 1 534 kg/h out as 734 (FIC-323401), which therefore leaves the model's mass at
+the 323E003 boundary, while 322C001 vents its own 797 of 1 578 kg/h: at design the plant gains 224 kg/h net and
+carries inerts through 323E003 that the PFD vents from 322C001. The 1925 MTPD table prints 797 at 65.25 kmol/h and
+1 736 kg/h (MW 26.6), consistent with its molar flow; the 1750 table's 59.32 kmol/h is 1 578 kg/h, so 1 758 is a
+transposition (§CLXVIII.8), confirmed by the second table.
+
+Dynamic, flow only, the design anchors held (`arm797.py`: `E003_M797_DES_KGH` patched in the unit module, each arm a
+fresh process; the arm patched to 1 758 equals the unpatched run on every sample, so the patch reaches the code):
+
+| at 1 800 s | 1 758 (as built) | 1 578 | 1 534 |
+|---|---|---|---|
+| TT-323006 [C] | 74.0 | 73.9 | 73.9 |
+| 323D001 [bar a] | 3.20 | 3.20 | 3.19 |
+| PV-323202 [%] | 36.8 | 34.1 | 33.4 |
+| 321 [t/h] | 1.34 | 1.24 | 1.21 |
+| 308 [t/h] | 36.84 | 36.68 | 36.64 |
+| AT-322701 [-] | 2.999 | 3.003 | 3.004 |
+
+The as-built arm drifts 36.5 to 36.8 % on PV-323202 over the run; the others still fall at 1 800 s. The effect of the
+flow alone is small; the larger question is §CLXIX.5's, that the inerts 797 brings are condensed. A zero arm would
+remove the stand-in for 734 and is not meaningful without a re-anchored closure, which is the process engineer's.

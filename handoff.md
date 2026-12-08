@@ -235,26 +235,24 @@ positions: units 324, 328 and 335's 37 flagged tags read their summaries' lines;
 and the session 154 sweeps, run on these units, list nothing else (§CLXVIII.3). Each stage of 324 is one pressure
 node, so PT-324201 / 202 and 203 / 204 publish one value (V1's).
 
-**Open observation.** The rebound TT-323005 reads 74 C, the lumped 323D001 node at PFD 321's temperature; the plant's
-reads 92.8 C (Book2 median, 87.3 to 142.5). A gas temperature apart from the node would be a new mechanism: measure
-both sides before it goes to the process engineer. PT-328203 sits on 328C003's MP steam inlet (16.5 bar a); the model's
-PIC-328203 reads the lumped vessel at V1's 16.8 bar a, the PFD's top 14.7 (§CLXVIII.3): the same question.
-323D002's GA prints 81 / 307 m3 to the 4.95 m design level; the model runs the narrative's and V1's 80 / 300, also
-LIC-323507's span (DP cell, no taps). The swap moves 32 of 43 tank tests (§CLXVIII.4): the process engineer's call.
-The registry's "744" row carries PFD 743's composition (V1's); only the stream inspector reads it (§CLXVIII.6).
-Row 1 is done: compositions, `VACUUM_CONDENSERS` and HS-335201A / B equal their documents (§CLXVIII.6). Row 2 is
-done: the registry's 55 pairs and the 22 other items' 29 stream edges equal PFD No. 20, 21, 22 and 26 (§CLXVIII.7-8).
-PFD 797 enters 323E003 at 1 758 kg/h (the md table's transposition of the drawing's 1 578, V1's closure); PFD No. 20
-vents 797 from 322C001, so the model books it twice; its effect is not measured (§CLXVIII.8). Labels 315 / 317 / 791 and
-343 through 328V001 are comment slips, no decision (§CLXVIII.7-8).
+**Raised, measured, for the process engineer.** (1) 323D001's pressure: the plant holds 4.7-5.2 bar a (PIC-323202B),
+the model 3.2; the model's dew point there is 88.1-91.7 C, at TT-323005's 92.8-93.8 and above TT-323006's 85.6-87.5,
+so the 19 K is pressure, no gas-temperature mechanism. The engine cannot hold the pressure: set points of 3.9 and 4.98
+shut PV-323202 and settle at 3.28 bar a, because 797's inerts condense in the gas envelope; an inert partial pressure
+would be new (§CLXIX.5). (2) 328C003: the model's top 16.8 and bottom 17.92 bar a stand 2.1 and 1.3 bar above the PFD's
+14.7 / 16.6, Flowserve's 14.5 and PT-328203's 16.5; Book2 logs no PV; V1's anchor (§CLXIX.6). (3) 797's 1 758 kg/h
+stands in for 734's 1 534 at design, as gas (+224 kg/h net); 1 578 or 1 534 move PV-323202 -3 %, 321 -0.1 t/h,
+AT-322701 +0.005 (§CLXIX.7). (4) 323D002's GA 81 / 307 m3 against the model's 80 / 300 (32 of 43 tank tests move,
+§CLXVIII.4). (5) The "744" row carries PFD 743's composition (§CLXVIII.6). (6) AT-322701 (Solartron 7845, 322Y001's
+sample loop) runs V1's 40 s "sample dead time" as a first-order lag (§CLXIX.3).
 
-Row 4's display lags (V1's, 25-240 s): unresolvable; the 5 November traces (4.5 s) log no step and no input, the rest
-sample 720 s or coarser, and no document prints a response time; data gap 18 (§CLXIX). AT-322701 (Solartron 7845,
-322Y001's sample loop) runs V1's 40 s "sample dead time" as a first-order lag; raised, not built (§CLXIX.3).
+**Graded.** Rows 1 and 2 done (§CLXVIII.6-8); labels 315 / 317 / 791 and 343 through 328V001 are comment slips. Row 4's
+display lags (V1's, 25-240 s) unresolvable: the 5 November traces (4.5 s) log no step and no input, the rest sample
+720 s or coarser, no document prints a response time; data gap 18 (§CLXIX.2). Row 4's 29 other V1-only constants by source.
 
 **Acceptance.** Each row graded; a disagreement decided or raised; a row equal to its document pinned in the audit test.
 
-**Next step.** Measure TT-323005, PT-328203 and 797's double booking both sides; then the four questions above.
+**Next step.** The process engineer's call on (1) to (6); each is measured, none is built.
 
 ### B-164 — The AC4 loop findings session 155 did not build
 
