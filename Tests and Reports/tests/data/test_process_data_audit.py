@@ -249,6 +249,14 @@ def test_level_span_is_the_tap_distance(name, rho, module, doc, page, b44_mm, d0
         assert getattr(module, rho) == d09, (doc, page)
 
 
+def test_lt_323507_density_is_its_d09() -> None:
+    """LT-323507 is a DP cell on chemical seals: its summary prints no B44, a 0-100 % range and D09
+    1151 kg/m3 (UD-MR-323-EC-0001, PDF p. 74). The level's span is 323D002's Compartment I volume
+    on that density, the PFD's (As-Built §CLXVIII.4)."""
+    from ureasim.data.design_point import R323_D002_RHO
+    assert R323_D002_RHO == 1151.0
+
+
 def test_fic_328404_keeps_its_faceplate_range() -> None:
     """FT-328404's loop summary prints 0-5 m3/h (UD-MR-328-EC-0001, PDF p. 23); the DCS
     faceplate's 0-8.0 m3/h is decided (decisions 76 and 77's class). The audit leaves it."""
@@ -289,6 +297,8 @@ DIMENSIONS = [
     ("E011_TUBE_L_M", unit_323e011, "UD-AU-323-EC-0010", 2, 5.900),       # line 35, eff.
     ("E011_N_TUBES", unit_323e011, "UD-AU-323-EC-0010", 2, 382),          # line 34
     ("E011_TUBE_OD_M", unit_323e011, "UD-AU-323-EC-0010", 2, 0.025),      # line 36
+    ("D002_DLL_M", unit_323d002, "UD-AU-323-TL-0001", 1, 4.95),           # design data, note 14
+    ("D002_REF_EL_M", unit_323d002, "UD-AU-323-TL-0001", 1, 0.800),       # ref. level +800
     ("F001_VOL_M3", unit_324, "UD-AU-324-DZ-0006-001", 1, 70.5),         # nominal volume, body
     ("D001_ID_M", unit_329_network, "UD-AU-322-EC-0009", 2, 3.470),       # 322D001A / B
     ("D001_CYL_M", unit_329_network, "UD-AU-322-EC-0009", 2, 5.300),

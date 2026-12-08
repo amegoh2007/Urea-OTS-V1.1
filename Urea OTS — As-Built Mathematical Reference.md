@@ -32470,9 +32470,23 @@ Read on the datasheet's page image (`References\Datasheets`):
   1 800 (UD-AU-323-EC-0006, p. 2); 323E011 shell 800, 382 tubes of 25 x 1.5 mm, 5 900 mm effective (UD-AU-323-EC-0010,
   p. 2). Each equals the code, whose comments cited the `References` narratives; the narratives agree. 323C005's
   bottom head depth is V1's (the DDS prints no head type). 323D002's reference level, N1's and 323F010/N2's
-  elevations were read on the scans on 2026-10-30, cited. 323D002's compartments, 80 and 300 m3, come from
-  `References/323D002.md` and V1 only: neither its datasheet's nor its general assembly's text (UD-AU-323-TL-0001)
-  prints a volume; the drawing is still to be read on the image.
+  elevations were read on the scans on 2026-10-30, cited.
+* **323D002**, the general assembly UD-AU-323-TL-0001 rev 00 on the image (its OCR text missed the
+  table): the design data print a geometric volume of 388 m3 "(COMP-I = 81, COMP-II = 307)", a maximum liquid level
+  in operation of 4.95 m (note 14's filling level 4950) and 1173.94 kg/m3; the name plate, 388 m3 nominal, I.D. 9.99 m,
+  height 4.95 m; the bottom plate 10 000 mm O.D., the shell 5 000 mm, the reference level +800. 388 is
+  pi/4 x 9.99^2 x 4.95 (387.99): the volumes are plan area to the design liquid level, the compartments their shares of
+  it. `D002_DLL_M` and `D002_REF_EL_M` equal the drawing (pinned). LT-323507 (UD-MR-323-EC-0001 p. 74) is a DP cell on
+  chemical seals: no B44, 0-100 %, D09 1151 kg/m3, `R323_D002_RHO` (pinned); its span is therefore Compartment I's
+  volume on that density, `D002_VOL_I_M3`. The model's 80 and 300 m3 (`References/323D002.md`, V1) are 1.2 % and
+  2.3 % under the drawing's 81 and 307: not changed. Decision 33's class has two halves and only the volume half has
+  a document here (no tap distance), the gap is the narrative's rounding rather than an omitted head, and the swap
+  re-spans LIC-323507: raised under B-163. Both sides, measured on PFD 1151 kg/m3 (`Session_156_spans\d002_measure`,
+  the suite's tank tests run with 81 / 307 patched in): the seed level stays 10 % by construction; Compartment I's
+  holdup at set point 9 208 against 9 323 kg, its turnover 5.96 against 6.03 min at 80.6 m3/h, V / Q on the design
+  flow 3 574 against 3 619 s (`LIC_323507_TI_S` stays V1's 4 030); Compartment II full 345.3 against 353.4 t. 32 of
+  the 43 tank tests move, among them every V1 equivalence row of stage 4, so the swap is a decided divergence or
+  nothing.
 
 * **Unit 324**: 324F001's 70.5 m3, the assembly drawing's nominal volume, body (the coil's 0.083 apart), read on the
   image (UD-AU-324-DZ-0006-001 rev 00, the design table); 324F003's 10.7 m3 was read on its image before, and
@@ -32484,9 +32498,9 @@ Read on the datasheet's page image (`References\Datasheets`):
   drums' tap offsets are their name plates and GAs as V1 read them, cited.
 * **Unit 321** holds no vessel dimension: its pumps and drums are not volume nodes.
 
-All read values pinned in `test_process_data_audit.py` (`DIMENSIONS`). Dimensions done but 323D002's compartments;
-then the PFD values held in dicts and dataclasses, and HS-335201A / B.
+All read values pinned in `test_process_data_audit.py` (`DIMENSIONS`). Dimensions done; 323D002's 80 / 300 m3 raised.
+Next, the PFD values held in dicts and dataclasses, and HS-335201A / B.
 
 ## CLXVIII.5 Suite
 
-`test_process_data_audit.py`: 134 passed. No model value changed.
+`test_process_data_audit.py`: 137 passed. No model value changed.

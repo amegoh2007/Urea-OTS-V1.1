@@ -239,19 +239,19 @@ node, so PT-324201 / 202 and 203 / 204 publish one value (V1's).
 reads 92.8 C (Book2 median, 87.3 to 142.5). A gas temperature apart from the node would be a new mechanism: measure
 both sides before it goes to the process engineer. PT-328203 sits on 328C003's MP steam inlet (16.5 bar a); the model's
 PIC-328203 reads the lumped vessel at V1's 16.8 bar a, the PFD's top 14.7 (§CLXVIII.3): the same question.
+323D002's GA prints 81 / 307 m3 to the 4.95 m design level; the model runs the narrative's and V1's 80 / 300, also
+LIC-323507's span (DP cell, no taps). The swap moves 32 of 43 tank tests (§CLXVIII.4): the process engineer's call.
 
 **Not reached, in order.**
-1. The datasheet dimensions behind each vessel's holdup and volume constants, walked from the consumers (§CLXVIII.4):
-   every unit done but 323D002's 80 / 300 m3 compartments (the narrative and V1 only; read UD-AU-323-TL-0001
-   on the image). Then the PFD data in dicts and dataclasses (compositions, `VACUUM_CONDENSERS`), and
-   HS-335201A / B, which have no loop-summary page.
+1. Vessel dimensions are done (§CLXVIII.4). Next, the PFD data in dicts and dataclasses (compositions,
+   `VACUUM_CONDENSERS`), and HS-335201A / B, which have no loop-summary page.
 2. Equipment role: each unit module's docstring against the PFD's from / to lines and `References\<tag>*.md`.
 3. The eight display lags of `data/indicator_lags.py` (V1 only): a step in `References\DCS Trends` for each.
 
 **Acceptance.** Each row is graded, and a disagreement is either decided or raised. A row that equals its document is
 added to `test_process_data_audit.py`.
 
-**Next step.** Row 1: 323D002's general assembly on the image, then the PFD data in dicts and dataclasses.
+**Next step.** Row 1: the PFD data in dicts and dataclasses; 323D002's 81 / 307 to the process engineer.
 
 ### B-164 — The AC4 loop findings session 155 did not build
 
