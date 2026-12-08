@@ -32502,7 +32502,7 @@ All read values pinned in `test_process_data_audit.py` (`DIMENSIONS`). Dimension
 
 ## CLXVIII.5 Suite
 
-`test_process_data_audit.py`: 196 passed. No model value changed.
+`test_process_data_audit.py`: 197 passed. No model value changed.
 
 ## CLXVIII.6 The PFD values held in dicts and dataclasses, and HS-335201A / B (B-163's row 1)
 
@@ -32513,7 +32513,7 @@ a dict two modules hold counted in each): 738, 775, 743,
 747, 755, 319, 331, 317, 208, 314, 341, 702, 703, 708, 308 (twice), 204, 718B, 776, 734, 401, 402, 786, 697; the
 registry's 18 rows (`console_packet.STREAM_PCT`) and the vacuum train's eight (`PFD_324_MOL_PCT`); 737, 748 and 750
 convert from the printed mole per cent. Three name no stream and are found by value: the CO2 feed is PFD 107, the
-ammonia motive PFD 113 to 116, and the reactor off-gas, 963.76 kmol/h, PFD 203's 963.85 mol per cent. 322R001's
+ammonia motive PFD 113 to 116, and the reactor off-gas, 963.76 kmol/h, PFD 203's 963.85 kmol/h, its mole per cent the row's. 322R001's
 overflow (`OVERFLOW_DES_KMOLH`) is PFD 207: 8 427.1 kmol/h and 226 178 kg/h against 8 426.28 and 226 151, and its mass
 per cent equals the row. The rest are not stream values: split fractions (`FRAC_TOP_DES`, `FRAC_GAS_DES`), atom
 counts, V1's recycle tear.
@@ -32528,7 +32528,19 @@ counts, V1's recycle tear.
 `VACUUM_CONDENSERS`: each condenser's inlet, condensate and vent flows and temperatures equal PFD 703 / 709 / 714 /
 717, 719 / 720 / 721 / 759 and 706 / 712 / 715 / 722; its cooling water, PFD 1014 to 1021 (1 591, 415, 208 and 23 t/h,
 30 C in, 40 / 34 / 35 / 35 C out); its geometry, the datasheets' lines 25, 34, 35, 42 and 36 read on the images
-(`324E00x Datasheet.pdf`, p. 2; 324E006 / 007's 2 mm wall is on the image only). All pinned.
+(`324E00x Datasheet.pdf`, p. 2; 324E006 / 007's 2 mm wall is on the image only). Line 42 prints 324E002's 1850
+and 324E005's 925 in its inside column, 324E006's 550 and 324E007's 324 in its outside column; `shell_id_mm` carries
+both as one field and nothing reads it. All pinned.
+
+The registry's states (`STREAM_STATES`, 27 streams: temperature, pressure, density where carried), the cooling-water
+mains (`CW_MAIN`, PFD 1001 and 1051), the vacuum train's molar totals (`VAC_PFD_KMOLH`) and air molar mass
+(`VAC_AIR_MW`, 783 / 784's 28.85) equal the PFD as printed (pinned). The ejector duties (`EJECTOR_DUTIES`) are the
+vendors' sheets, read on the images for B-57, not PFD values: cited. The stream table prints two streams in two
+tables; 742A's agree (18 t/h, 17 680 kg/h), 321's do not (132.3 and 1 323 kg/h, 50.29 kmol/h at 26.32 kg/kmol giving
+1 324), the slip `unit_323e003` already records.
+
+Neither finding of this Part has an earlier record: the 2026-10-30 read of UD-AU-323-TL-0001 (§XCI.6) took the
+design level and density, not the 388 / 81 / 307, and "744" appears in no decision or handoff record.
 
 HS-335201A / B are DCS-software keyswitches, so no loop summary prints them. UD-MR-324-FF-0002 p. 2 and the Trip 35
 master (§CXVI.4, §CXXIII.6) put A on trip 35.4, LV-324501A and PIC-335201's clamp, and B on trip 35.1, LV-324501B and

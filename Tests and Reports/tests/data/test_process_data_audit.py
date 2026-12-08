@@ -463,9 +463,10 @@ def test_composition_is_the_pfds(module, name, key, stream, printed) -> None:
     got = getattr(module, name)
     got = dict(got[key] if key is not None else got)
     got = {k: v for k, v in got.items() if v}
-    # The liquor model carries no inerts: a liquor row's dissolved N2 / O2 (208's 0.02 / 0.005 %)
-    # is left out of the literal, the rest as printed.
-    printed = {k: v for k, v in printed.items() if k in got or k not in ("N2", "O2", "CH4", "H2")}
+    # The liquor model carries no inerts: 208's dissolved N2 / O2 (0.02 / 0.005 %) are left out of
+    # its literal, the only row that omits a printed component.
+    if stream == "208":
+        printed = {k: v for k, v in printed.items() if k not in ("N2", "O2")}
     assert set(got) == set(printed), stream
     total = sum(printed.values())
     scale = 1.0 / total if abs(sum(got.values()) - 1.0) < 1e-6 else 1.0
@@ -487,7 +488,8 @@ def test_the_reactor_vectors_are_pfd_207_and_203() -> None:
 #: 324E002 / 005 / 006 / 007 at design: (inlet, condensate, vent [kg/h], hot in, hot out [C], the
 #: PFD streams 703 / 709 / 714 / 717, 719 / 720 / 721 / 759, 706 / 712 / 715 / 722; cooling water
 #: [kg/h], in, out [C], PFD 1014 to 1021), then the datasheet's lines 25, 34, 35, 42 and 36
-#: (`References/Datasheets/324E00x Datasheet.pdf`, p. 2, read on the image).
+#: (`References/Datasheets/324E00x Datasheet.pdf`, p. 2, read on the image). Line 42 prints 1850 and 925
+#: in its inside column and 550 and 324 in its outside column; ``shell_id_mm`` has no consumer.
 VACUUM_CONDENSERS = {
     "324E002": (26840.0, 26768.0, 72.0, 116.0, 45.0, 1_591_000.0, 30.0, 40.0,
                 1079.0, 2329, 5900.0, 1850.0, 25.0, 1.6),
@@ -518,3 +520,27 @@ def test_hs_335201_overrides_the_trip_its_documents_name(tag, latch) -> None:
     els = [e for els in screen_layout.OVERLAYS.values() for e in els if e.get("tag") == tag]
     assert els and all(e["cmd"] == tag and e["latch"] == latch for e in els)
     assert all(f"LV-324501{tag[-1]}" in e["note"] for e in els)
+
+
+def test_the_registry_states_are_the_pfds() -> None:
+    """`console_packet.STREAM_STATES` (temperature, pressure, density), `CW_MAIN`, and the vacuum
+    train's molar totals and air molar mass are the PFD's rows as printed (As-Built §CLXVIII.6)."""
+    from ureasim.data import console_packet as cp
+    pfd = {  # stream: (temperature [C], pressure [bar a], effective density [kg/m3])
+        "341": (43.0, 1.0, 1.06), "343": (56.0, 1.0, 992.2), "702": (45.0, 1.0, 0.69),
+        "703": (116.0, 0.3, 0.19), "705": (130.0, 0.3, 0.18), "706": (45.0, 0.3, 0.28),
+        "708": (121.0, 1.0, 0.59), "709": (140.0, 0.1, 0.07), "712": (40.0, 0.1, 0.1),
+        "714": (104.0, 0.3, 0.21), "715": (41.0, 0.3, 0.35), "717": (120.0, 1.0, 0.61),
+        "719": (45.0, 0.3, 999.1), "720": (40.0, 0.1, 1014.0), "721": (41.0, 0.3, 1036.0),
+        "722": (55.0, 1.0, 1.08), "744": (44.0, 1.0, 1002.0), "755": (40.0, 3.9, 1005.0),
+        "756": (43.0, 3.9, 1003.0), "759": (55.0, 1.0, 989.1), "783": (32.0, 1.0, 1.15),
+        "784": (32.0, 1.0, 1.15), "797": (46.0, 3.9, 3.94), "924": (146.0, 4.1, 2.2),
+        "927": (146.0, 4.1, 2.2), "929": (146.0, 4.1, 2.2), "954": (46.0, 12.0, 990.32),
+    }
+    assert set(cp.STREAM_STATES) == set(pfd)
+    for s, (t, p, rho) in cp.STREAM_STATES.items():
+        assert (t in (None, pfd[s][0]), p == pfd[s][1], rho in (None, pfd[s][2])) == (True,) * 3, s
+    assert cp.CW_MAIN == {"1001": (4_847_000.0, 30.0, 4.7), "1051": (4_865_000.0, 39.0, 2.2)}
+    assert {k: v for k, v in unit_324_train.VAC_PFD_KMOLH.items()} == {
+        "703": 1454.67, "709": 172.98, "714": 94.76, "717": 11.46}
+    assert unit_324_train.VAC_AIR_MW == 28.85
