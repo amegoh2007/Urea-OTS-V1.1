@@ -243,18 +243,21 @@ PIC-328203 reads the lumped vessel at V1's 16.8 bar a, the PFD's top 14.7 (§CLX
 LIC-323507's span (DP cell, no taps). The swap moves 32 of 43 tank tests (§CLXVIII.4): the process engineer's call.
 The registry's "744" row carries PFD 743's composition (V1's); only the stream inspector reads it (§CLXVIII.6).
 Row 1 is done: compositions, `VACUUM_CONDENSERS` and HS-335201A / B equal their documents (§CLXVIII.6). Row 2 is
-done: the registry's 41 from / to pairs equal PFD No. 20's drawing and the mapping narratives (§CLXVIII.7).
+done for the registry: its 55 from / to pairs, read from the built packet, equal PFD No. 20's drawing, the mapping
+narratives and the PFD table's cooling-water rows (§CLXVIII.7).
 
 **Not reached.** The eight display lags of `data/indicator_lags.py` (V1 only): a step in `References\DCS Trends` for each.
+Row 2's 22 items (module title lines) no registry stream reaches (unit 323's recirculation, 324E001 / E003, the 328 desorption and
+hydrolysis train, 329D001 / D005 / D009): their connections against the PFD streams; only their tags were checked.
 
 **Acceptance.** Each row is graded, and a disagreement is either decided or raised. A row that equals its document is
 added to `test_process_data_audit.py`.
 
-**Next step.** The display lags; 323D002's 81 / 307 and the "744" row to the process engineer.
+**Next step.** The display lags and row 2's 22 items; 323D002's 81 / 307 and the "744" row to the process engineer.
 
 ### B-164 — The AC4 loop findings session 155 did not build
 
-*Raised 2026-12-08, session 155 (As-Built §CLXVII.2, §CLXVII.4; register `Session_155_ac4_loopsegister_ac4.md`).*
+*Raised 2026-12-08, session 155 (As-Built §CLXVII.2, §CLXVII.4; register `Session_155_ac4_loops\register_ac4.md`).*
 Each is a mechanism no decided class covers, or a class whose build moved a decided bound. For the process engineer.
 
 * **SIC-323901 / 902 held off PIDCON.** As PIDCON slaves under LIC-323502 they part the seed past decision 230's bound

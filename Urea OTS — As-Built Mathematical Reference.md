@@ -32545,8 +32545,8 @@ design level and density, not the 388 / 81 / 307, and "744" appears in no decisi
 ## CLXVIII.7 Equipment role (B-163's row 2)
 
 Each equipment item's role in the flowsheet is graded by what the model says it connects: the stream registry
-(`engine/packet/streams.py`), 41 streams with a source and a destination, and every unit module's docstring
-(`Session_156_spans\roles`).
+(`engine/packet/streams.py`), whose 55 streams the built packet publishes each with a source and a destination,
+and every unit module's docstring (`Session_156_spans\roles`).
 * **The synthesis loop's 17 named streams**, against PFD No. 20's drawing read on the image (`Helwan PFDs 1750
   meged.pdf`, p. 2): 113 from 309E005 to 321D003, 116 from 321P002A / B to 322F001's motive, 206 from 322E003's
   bottom to 322F001's suction, 217 from 322F001 to 322E002's top, 107 from 320K002 to 322E001's bottom, 201 from
@@ -32554,15 +32554,34 @@ Each equipment item's role in the flowsheet is graded by what the model says it 
   203 from 322R001's top to 322E003, 204 from 322E003 to 322C001 through HV-322604, 208 from 322E001 to its level
   valve; 322E002's shell takes CPL and gives STLS. Every pair is the registry's. 322E003's shell water is drawn as
   PFD 28's tempered water; the registry names its pumps, 329P006A / B.
-* **The 24 numbered streams**, against the `References` mapping narratives: 21 have a sentence that names the
-  stream with both its ends. 703 is 705 + 790 on the PFD's flows (14 799 + 12 040 = 26 839 against 26 840 kg/h);
-  the evaporation mapping calls the mixed line 705, loosely. 343 is 756 + 702 + 708 - 341 (33 358 + 440 + 462 - 80
-  = 34 180, the PFD's), 323C005's bottoms. 722 leaves 324E007 to the atmosphere, its narrative's superseded third
-  compartment aside.
+* **The 24 numbered process streams** (204, 341 to 797), against the `References` mapping narratives: 21 have a
+  sentence, read, that names the stream with both its ends (204: "Gases from HV-322604 is feed to the bottom of
+  322C001"). For 783, 784 and 797 the session's tag match was vacuous, the destinations being valve tags its
+  pattern did not take; their sentences, read, name PV-324203, PV-324202 and PV-322201. 703 is 705 + 790 on the
+  PFD's flows (14 799 + 12 040 = 26 839 against 26 840 kg/h); the evaporation mapping calls the mixed line 705,
+  loosely. 343 is 756 + 702 + 708 - 341 (33 358 + 440 + 462 - 80 = 34 180, the PFD's), 323C005's bottoms. 722
+  leaves 324E007 to the atmosphere, its narrative's superseded third compartment aside. The narratives name
+  328D003 alone for 719, 720, 721 and 759; the bay is `323D003 Datasheets.md`'s stream mapping ("compartment I
+  receives 719/720/721/759 and supplies 744"), the registry's Comp I.
+* **The 14 utility streams.** 924, 927 and 929 are the LP steam to 324F002, 324F004 and 324F005 (the evaporation
+  mapping, through HV-329605 and HV-329606), at the PFD table's 390, 1 220 and 180 kg/h, ejector motive flows.
+  `324-1 Equipment Descriprion and Datasheet 2.md` puts the three on 324E001's shell: loose, against the mapping
+  and those flows. 954 is the process condensate to 322C001's top bed (the absorber mapping). 1014 / 1015 to
+  1020 / 1021 are the four vacuum condensers' cooling water, supply and return, as `Mapping of cooling water.md`'s
+  consumer list pairs them; the PFD table puts each even stream (1014, 1016, 1018, 1020) at 30 C and 3.6 bar a and
+  its odd partner at the same flow, warmer (40, 34, 35, 35 C), at 2.2 bar a, so the even one is the supply.
+  `328E004 328D001 328P002 Datasheets.md`'s prose calls 1015 a supply and 1016 a return, against that list and
+  the PFD table: loose. 1001 and 1051 are the main supply and return headers.
 * **The 87 unit modules**: every equipment tag a module's docstring names stands on the PFDs, the P&IDs or a
   `References` narrative; the one exception is a file name (`323D003 Datasheets.md`, which describes 328D003).
+  This is existence, not role: of the 58 modules whose docstring's title line names equipment, 42 touch a
+  registry stream; the other 16 name 22 items no registry stream reaches (counted on title lines only, so the list
+  is a floor, not exhaustive) (323C003, 323D001, 323D002, 323E002, 323E003, 323E010,
+  323E011, 323F004, 323F010, 323P001, 324E001, 324E003, 328C002, 328C003, 328C004, 328D001, 328E004, 328E007,
+  328E021, 329D001, 329D005, 329D009), whose connections this row does not grade.
 
-The registry's 41 from / to pairs are pinned (`test_registry_from_to_is_the_pfds`). Row 2 is done.
+The registry's 55 from / to pairs, read from the built packet, are pinned (`test_registry_from_to_is_the_pfds`).
+Row 2 is done for the registry; the 22 items' connections are B-163's.
 
 HS-335201A / B are DCS-software keyswitches, so no loop summary prints them. UD-MR-324-FF-0002 p. 2 and the Trip 35
 master (§CXVI.4, §CXXIII.6) put A on trip 35.4, LV-324501A and PIC-335201's clamp, and B on trip 35.1, LV-324501B and

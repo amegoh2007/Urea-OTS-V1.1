@@ -33,7 +33,7 @@ appended to; its ceiling is 150 lines (`CLAUDE.md` §3a). History lives in `docs
   Session 153 (Part CLXV): the masters over decision 325's slaves balance to them out of cascade (326);
   FFIC-335406 ratios formaldehyde per urea on AY-324701, AC4's basis (327); session 151 merged.
 * **Session 154** (Part CLXVI; decision 328). The process data audited in two tiers (§CLXVI.1), pinned in
-  `test_process_data_audit.py`; session 156 (Part CLXVIII) closed spans, positions, dimensions, PFD dicts and roles, raising
+  `test_process_data_audit.py`; session 156 (Part CLXVIII) closed spans, positions, dimensions, PFD dicts and the registry's roles, raising
   323D002's 81 / 307 m3 and the "744" row; TT-323005 / 010 rebound, TT-323014 drawn (328). Session 155 (Part CLXVII):
   AC4 PIDCON blocks of 321-329 read, all matching; 24 loops on PIDCON (124), SIC-323901 / 902 held.
 * **Verified.** The design pin holds at 1750 MTPD, 100 % load. The load study verified 100 % on both

@@ -547,11 +547,12 @@ def test_the_registry_states_are_the_pfds() -> None:
 
 
 # --------------------------------------------------------------------------------------------
-# 6. Equipment role (session 156, B-163's row 2): each registry stream's source and destination,
-#    against PFD No. 20's drawing (the synthesis loop, read on the image: 107, 113, 116, 201, 202 /
-#    205, 203, 204, 206, 207, 208, 217, the shell's STLS / CPL) and the `References` mapping
-#    narratives (the numbered streams); 703 = 705 + 790 and 343 = 756 + 702 + 708 - 341 on the
-#    PFD's own flows (As-Built §CLXVIII.7).
+# 6. Equipment role (session 156, B-163's row 2): each of the registry's 55 streams' source and
+#    destination, as the built packet publishes them, against PFD No. 20's drawing (the synthesis
+#    loop, read on the image: 107, 113, 116, 201, 202 / 205, 203, 204, 206, 207, 208, 217, the
+#    shell's STLS / CPL), the `References` mapping narratives (the numbered streams) and the PFD
+#    table's cooling-water rows (1014 to 1021: the even stream at 30 C is the supply); 703 = 705 +
+#    790 and 343 = 756 + 702 + 708 - 341 on the PFD's own flows (As-Built §CLXVIII.7).
 # --------------------------------------------------------------------------------------------
 
 #: Registry id: (source, destination), as `engine/packet/streams.py` writes them.
@@ -573,6 +574,7 @@ REGISTRY_FROM_TO = {
     'SCRUB_OFFGAS_LP': ('HV-322604', '322C001'),
     'CCW_SUPPLY': ('329P006 A/B', '322E003'),
     'CCW_RETURN': ('322E003', '329P006 A/B'),
+    'S0204': ('HV-322604', '322C001'),
     'S0341': ('323C005', '328V001'),
     'S0343': ('323C005', '328D003 Comp II'),
     'S0702': ('323D011', '323C005'),
@@ -596,26 +598,32 @@ REGISTRY_FROM_TO = {
     'S0783': ('atmosphere', 'PV-324203'),
     'S0784': ('atmosphere', 'PV-324202'),
     'S0797': ('322C001', 'PV-322201'),
+    'S0924': ('LP steam', '324F002'),
+    'S0927': ('LP steam', '324F004'),
+    'S0929': ('LP steam', '324F005'),
+    'S0954': ('process-condensate header', '322C001'),
+    'S1014': ('1001 header', '324E002'),
+    'S1015': ('324E002', '1051 header'),
+    'S1016': ('1001 header', '324E005'),
+    'S1017': ('324E005', '1051 header'),
+    'S1018': ('1001 header', '324E006'),
+    'S1019': ('324E006', '1051 header'),
+    'S1020': ('1001 header', '324E007'),
+    'S1021': ('324E007', '1051 header'),
+    'S1001': ('cooling towers', 'CW consumers'),
+    'S1051': ('CW consumers', 'cooling towers'),
 }
 
 
 def test_registry_from_to_is_the_pfds() -> None:
-    import ast
-    import pathlib
+    from ureasim.engine.packet import build_packet
+    from ureasim.engine.plant import build_plant
+    from ureasim.engine.scheduler import Scheduler
 
-    import ureasim.engine.packet.streams as streams_module
-    tree = ast.parse(pathlib.Path(streams_module.__file__).read_text(encoding="utf-8"))
-    got = {}
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Dict):
-            continue
-        for k, v in zip(node.keys, node.values):
-            if not (isinstance(k, ast.Constant) and isinstance(v, ast.Call)):
-                continue
-            s = [a.value for a in v.args if isinstance(a, ast.Constant) and isinstance(a.value, str)]
-            if len(s) < 3:
-                continue
-            numbered = getattr(v.func, "id", "") in ("_numbered", "_vent")
-            got[k.value] = (s[2], s[3]) if numbered else (s[1], s[2])
-    assert got == REGISTRY_FROM_TO
-
+    sch, plant = build_plant()
+    s = Scheduler(sch, plant)
+    s.tick()
+    packet = build_packet(plant, s.results, s.tears_read, sim_mode="x1", t_wall=1.0e9,
+                          health={"ok": True})
+    got = {k: (rec["src"], rec["dst"]) for k, rec in packet["STREAMS"].items()}
+    assert len(got) == 55 and got == REGISTRY_FROM_TO
