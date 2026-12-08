@@ -224,7 +224,8 @@ LIQ_H_M = LIQ_H_MM / 1000.0
 #: Liquid cross-sectional area [m2], about 6.835. Derived from the bore.
 AREA_M2 = (math.pi / 4.0) * (ID_MM / 1000.0) ** 2
 
-#: Volume of the measured liquid span [m3], about 170.9 — LT-322504's 0 to 100 %.
+#: Volume of the liquid zone, tangent line to tangent line [m3], about 170.9: the 0 to 100 % of the
+#: model's level (``level_pct``). LT-322504 reads 1.5 m of it (``LT_SPAN_M``).
 V_SPAN_M3 = AREA_M2 * LIQ_H_M
 
 #: Thermowell elevations above the bottom tangent line [mm], traced from nozzles N6 A/B/C/D.

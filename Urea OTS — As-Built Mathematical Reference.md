@@ -32433,6 +32433,31 @@ output is FIC-328404's set point in kg/h (1 675, PFD 775), the cascade's; its MV
   -0.670 bar g). The console's PT-324201 box binds the PT_324202 key and PT-324204's the PT_324203 key, V1's binds
   (`overlays.js` 472, 507); the value shown is the same, so they are kept.
 
-## CLXVIII.4 Suite
+## CLXVIII.4 Vessel dimensions, first groups (B-163's row 1)
 
-`test_process_data_audit.py`: 93 passed. No model value changed.
+An inventory of `ureasim/data`'s dimension literals (`dims.out`, 54 by name) misses those reached only through
+derived names and dataclass fields; the row is therefore walked unit by unit from each holdup, level and volume
+expression. Holdups set by a residence time (`F003_M_TAU_S`, `E001_COND_TAU_S`) carry no dimension: V1's, not graded.
+Read on the datasheet's page image (`References\Datasheets`):
+
+* **322R001** (`322R001 Datasheet.pdf`): line 21, shell inside 2950 mm, line 19, nominal 171.00 m3 (p. 3); the principle
+  sketch, 25 000 mm tangent to tangent, I.D. 2950, a 1500 mm level span beside the NLL (p. 6). `ID_MM`, `LIQ_H_MM` and
+  `LT_SPAN_M` equal them. The two spans do not conflict: `level_pct` is V1's 0-25 m liquid zone, and the published
+  LT-322504 reads the transmitter's 1.5 m of it (`reactor_inventory.py` 336-339); `V_SPAN_M3`'s comment, which named it
+  LT-322504's 0-100 %, is corrected (no value changed).
+* **328C002 / 328C004** (`328C002 328C004 Datasheet.pdf`): lines 27-28, I.D. 1250 and 10 470 / 13 030 mm cylinders
+  (pp. 2-3); the tray arrangement (p. 7): 328C002's sump LLL 725 mm above its bottom line and the NLL 425 above,
+  1 150 mm, `C002_H_NLL_M`; 328C004's LLL 510 above the T.L. and the NLL 410 above, 920 mm, `C004_H_NLL_M`; the nozzle
+  table (p. 6): N7B at 13 330 above 328C004's bottom T.L., 300 mm over 328C002's at 13 030 (`LT_328503_TAP_LO_M`),
+  N11B / N11A at 210 / 1 210 (`LT_328505_TAP_LO_M`, the 1 000 mm span). `desorption_train.COL_ID_M` 1.250 is the same.
+* **328C003**: I.D. 1950 and 20 850 mm, read on the image in §CXXXVIII.2, with LT-328504's taps.
+* **328D001** (I.D. 1684, 5.5 m3 name plate, LT-328501's 220 mm tap) and **328D003**'s compartments (the owner's 18 /
+  43 / 429 m3) stand on their decisions (decision 33's class; §CXXXVIII and the unit's docstring): cited, not re-read.
+
+All read values pinned in `test_process_data_audit.py` (`DIMENSIONS`). Not yet walked: units 321, 322C001, 322E001
+(the new stripper's bundle, `Soft copy\New Stripper`), 322E002, 322E003, 322E006, 322F001, `unit_322_loop`'s volumes,
+unit 323, unit 324 and unit 329; then the PFD values held in dicts and dataclasses, and HS-335201A / B.
+
+## CLXVIII.5 Suite
+
+`test_process_data_audit.py`: 106 passed. No model value changed.

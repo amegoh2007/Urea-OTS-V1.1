@@ -251,6 +251,32 @@ def test_fic_328404_keeps_its_faceplate_range() -> None:
     assert unit_328d001.FT_328404_SPAN_M3H == 8.0
 
 
+#: Vessel dimensions (session 156, B-163's row 1), read on the datasheet's page image:
+#: (constant, module, document, page, value as printed [m]). `References/Datasheets/<file>`.
+DIMENSIONS = [
+    ("LIQ_H_M", unit_322r001, "322R001 Datasheet", 6, 25.000),           # T.L. to T.L.
+    ("ID_MM", unit_322r001, "322R001 Datasheet", 3, 2950.0),             # line 21, mm
+    ("LT_SPAN_M", unit_322r001, "322R001 Datasheet", 6, 1.500),          # LT-322504's span
+    ("C002_ID_M", unit_328c002, "328C002 328C004 Datasheet", 2, 1.250),  # line 27
+    ("C002_SHELL_M", unit_328c002, "328C002 328C004 Datasheet", 2, 10.470),
+    ("C002_H_NLL_M", unit_328c002, "328C002 328C004 Datasheet", 7, 1.150),   # 725 + 425
+    ("LT_328503_TAP_LO_M", unit_328c002, "328C002 328C004 Datasheet", 6, 0.300),  # N7B 13 330 - T.L. 13 030
+    ("C004_ID_M", unit_328c004, "328C002 328C004 Datasheet", 3, 1.250),
+    ("C004_SHELL_M", unit_328c004, "328C002 328C004 Datasheet", 3, 13.030),
+    ("C004_H_NLL_M", unit_328c004, "328C002 328C004 Datasheet", 7, 0.920),   # 510 + 410
+    ("LT_328505_TAP_LO_M", unit_328c004, "328C002 328C004 Datasheet", 6, 0.210),  # N11B
+    ("C003_ID_M", unit_328c003, "328C003 Datasheet", 2, 1.950),          # As-Built §CXXXVIII.2
+    ("C003_SHELL_M", unit_328c003, "328C003 Datasheet", 2, 20.850),
+]
+
+
+@pytest.mark.parametrize("name, module, doc, page, value", DIMENSIONS,
+                         ids=[d[0] for d in DIMENSIONS])
+def test_dimension_is_the_datasheets(name, module, doc, page, value) -> None:
+    """A holdup, level or volume constant is the vessel's datasheet dimension."""
+    assert getattr(module, name) == pytest.approx(value, rel=1e-12), (doc, page)
+
+
 # --------------------------------------------------------------------------------------------
 # 3. Residence times.
 # --------------------------------------------------------------------------------------------

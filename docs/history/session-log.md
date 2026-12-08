@@ -5522,4 +5522,5 @@ the images: six transmitter ranges (PT-329202, TT-324002, FT-323418, FT-324401, 
 spans, each the transmitter's nozzle distance (line B44), with four densities (line D09). Every one equals the code;
 all are pinned in `test_process_data_audit.py`. The valve spans are valve laws, not ranges. No model value changed,
 no decision. The tier 2 positions of units 324, 328 and 335: the 37 flagged tags each read their summary's line; the
-flags were packet grouping; eight binds pinned. Part CLXVIII; `Tests and Reports\reports\Session_156_spans`.
+flags were packet grouping; nine binds pinned. Vessel dimensions begun: 322R001 and unit 328 equal their datasheets'
+images; 322R001's `V_SPAN_M3` comment corrected. Part CLXVIII; `Tests and Reports\reports\Session_156_spans`.
