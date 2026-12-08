@@ -1,4 +1,4 @@
-"""`ureasim.data.pidcon`: the eleven loops the engine runs as the plant DCS's PIDCON (decision 325).
+"""`ureasim.data.pidcon`: the loops the engine runs as the plant DCS's PIDCON (decision 325 and its class).
 
 What this pins
 --------------
@@ -16,9 +16,10 @@ from ureasim.engine.plant import build_plant
 from ureasim.units.evaporation.second_evaporator_loops import lic_324501
 
 
-def test_the_eleven_loops_run_as_pidcon_on_the_plant_and_no_other():
+def test_the_listed_loops_run_as_pidcon_on_the_plant_and_no_other():
+    """Decision 325's eleven and session 155's 24 (As-Built Part CLXVII)."""
     loops = faceplates(build_plant()[1])
-    assert len(PIDCON_LOOPS) == 11
+    assert len(PIDCON_LOOPS) == 35
     for tag, cfg in PIDCON_LOOPS.items():
         loop = loops[tag]
         assert loop.pidcon and (loop.speed1, loop.speed2, loop.speed4) == (cfg.speed1, cfg.speed2,
@@ -34,18 +35,31 @@ def test_the_ac4_ramps_as_printed():
     assert (p.speed1, p.speed2, p.speed4) == (10.0, 10.0, 10.0)
 
 
+def test_session_155s_ramps_as_printed():
+    """AC4 pages 34, 78, 80, 146, 161, 160 and 124, read on the images (session 155)."""
+    printed = {"PIC-322201": (28.0, 28.0), "PIC-323203": (5.0, 5.0), "FIC-323402": (3.3, 3.3),
+               "TIC-323012": (160.0, 160.0), "TIC-328002": (200.0, 200.0)}
+    for tag, (s1, s4) in printed.items():
+        assert (PIDCON_LOOPS[tag].speed1, PIDCON_LOOPS[tag].speed4) == (s1, s4)
+    for tag in ("PIC-329202", "PIC-329208"):
+        c = PIDCON_LOOPS[tag]
+        assert c.speed2 == c.speed1 == c.speed4
+
+
 def test_a_unit_built_alone_keeps_v1s_loop():
     assert lic_324501().pidcon is False
 
 
 def test_the_three_masters_balance_to_their_slaves_out_of_cascade():
-    """Decision 326 (B-160): with PIC-329212, PIC-329203 and FIC-324401 in MAN, TIC-324002,
-    TIC-324001 and LIC-323507 stand in BAL at their slave's working set point; back in CAS, the
+    """Decision 326 (B-160): with PIC-329212, PIC-329203, FIC-324401 and, since session 155,
+    PIC-329208 and PIC-329202 in MAN, TIC-324002, TIC-324001, LIC-323507, TIC-323012 and TIC-323007
+    stand in BAL at their slave's working set point; back in CAS, the
     slaves' set points take up where they stood."""
     from ureasim.engine.scheduler import Scheduler
     sched = Scheduler(*build_plant())
     loops = faceplates(sched.plant)
-    pairs = [("TIC-324002", "PIC-329212"), ("TIC-324001", "PIC-329203"), ("LIC-323507", "FIC-324401")]
+    pairs = [("TIC-324002", "PIC-329212"), ("TIC-324001", "PIC-329203"), ("LIC-323507", "FIC-324401"),
+             ("TIC-323012", "PIC-329208"), ("TIC-323007", "PIC-329202")]
     for _, slave in pairs:
         loops[slave].set_mode("MAN")
     for _ in range(50):

@@ -32281,3 +32281,70 @@ the console shows it as TIC-323012's PV. The packet's divergence from V1's keys 
 `test_desorption.py`; the bindings in `test_process_data_audit.py`. The engine carries one temperature for the
 323E003 / 323D001 node, so TT-323005 equals TT-323006. The plant's 92.8 C against PFD 321's 74 C is not modelled: a
 separate gas temperature would be a new mechanism (B-163).
+
+# Part CLXVII — Session 155: the AC4 PIDCON blocks of units 321 to 329; 24 more loops on PIDCON (class 124)
+
+Register: `Tests and Reports\reports\Session_155_ac4_loops\register_ac4.md`, one row per block read on the page image
+of UD-MR-G00-FF-0004 rev 01 (AC4), with its PDF page, REVACT, TRACKA/B/C, SPEED1/4/2, modes, CLAMP and CLAMPREF,
+external output limits, cascade wiring and the model's counterpart. B-163 row 1.
+
+## CLXVII.1 What was read and what matches
+
+About 45 PIDCON blocks: unit 321 pp. 14-18, unit 322 pp. 34-41, unit 323 pp. 74-89, 160, 177, unit 328 pp. 112-124,
+unit 329 pp. 146-176. REVACT 0 is the model's DIRECT (act -1), REVACT 1 its REVERSE (act +1). Every block's action
+agrees with the model's loop, `LevelLoop(direct=...)` on the steam network included (LIC-329504 reverse on both).
+Every block read is TRACKA 1, TRACKB 2, DERIV 0. The cascades TIC-323007 / PIC-329202 and TIC-323012 / PIC-329208
+are drawn as built: the slave's E1 is the master's OUTP scaled on the slave's MAX, the master's BALIN the slave's
+BALOUT, its BALREF the slave's WSP (pp. 146, 160, 161, 177). HIC-322203 is PIC-322203's external low output limit
+(EOLL from AOC157, p. 36), the model's "Min Opening %": B-163 row 3's "HIC-322203 not verified" is closed.
+
+## CLXVII.2 Built: 24 loops on PIDCON (decided class 124; masters on class 125)
+
+`data.pidcon.PIDCON_LOOPS` gains, with each block's SPEEDs and page beside its entry: PIC-322201, LIC-322502,
+PIC-323202 (block B, PC23.3.1, the vent the model drives, decision 13), PIC-323203, FIC-323401, FIC-323402,
+LIC-323501, LIC-323502, LIC-323503, LIC-323505, FIC-323418, TIC-323012, TIC-323007, PIC-329202, PIC-329208,
+PIC-328202, PIC-328203, FIC-328402, FIC-328405, LIC-328501, LIC-328503, LIC-328504, TIC-328002, LIC-329505;
+35 loops in all. Each PV is in its block's unit (m3/h, %, C) or in bar a against the block's bar g, the same rate.
+Every CLAMP on these blocks is held off on the sheet (D=1 on the inverted input). TIC-323012 and TIC-323007 take
+`balance=pic.balance_out()` (`pre_evaporator.py`, `rectifying_column.py`), class 125.
+
+Held on V1's loop: SIC-323901 / 902 (pp. 85-86). Their sheet has E1ENBL D=0, where the model runs SIC-323901 in CAS
+under LIC-323502, and their CLAMP is 323P001A / B's stop, which the model does not stop. As PIDCON slaves they part the
+seed from V1's law past decision 230's bound: 323F010's boil-off 6.023e-3 against 4.5e-3 (4.093e-3 with them on
+V1's loop, 4.451e-3 with none of the 26 on PIDCON; `scratch/session-155/attrib.py`). B-164.
+
+## CLXVII.3 Measured: where the pins moved
+
+With the set point held a PIDCON step is V1's to the bit (§CLXIV.3), so the pins move only where a slave in CAS
+follows a moving master. Switching the steam cascades (TIC-323012, TIC-323007, PIC-329202, PIC-329208) back to V1's
+loop restores the synthesis transients' pins exactly (`offplug.py`); switching off unit 328, unit 323's other loops or
+unit 322 does not. The moves, old to new: the loop's bubble pressure 121.810 to 121.876 bar a; 322E002's condensate at
+the saturation step 225 030.6 / 135 313.2 / 135 321.7 to 224 870.2 / 135 257.1 / 135 265.3 kg/h; 322R001's boil-off
+32.1550 to 32.1531 kg/h; the melt's bubble peak 154.966 to 155.000 bar a; 322E001's held sump 2 229.55 to 2 229.73 kg
+with 142.0008 / 141.0455 to 142.0017 / 141.0458 bar a; its standing tubes 26 617.6 / 32 004.1 to 26 616.6 / 31 999.2
+kg/h; trip 21.10's and 21.4's synthesis pressure 139.3157 to 139.3156, 139.6998 to 139.6995 bar a; the tempered water
+lost's synthesis pressure 141.0390 to 141.0391 bar a; V1's trip 22.2 divergence's PT-329201 154.4555 to 154.4543 bar a
+(both restored with the cascades off); the others in their last digits. Seed parting (decisions 230, 233, 241, 246): every bound holds; the pinned values move, 323D001's
+holdup 0.0237 to 0.0239 kg, 323C003's 0.02204 to 0.01929, 328C002's flows 2.151e-5 to 2.154e-5 and boil-off 1.83e-5 to
+1.36e-5, 328C004's 2.300e-5 to 2.385e-5 and 2.76e-7 to 1.754e-6, 328C003's 1.894e-4 to 1.895e-4 and 1.17e-4 to
+9.29e-5. Full suite with phase7 run before the build (pass) and after it (§CLXVII.5).
+
+## CLXVII.4 Found, not built (B-164)
+
+* External output limits the model does not carry: PIC-323202B 5-100 % (p. 89), PIC-323202A 52-100 % (p. 74, block
+  not built), LIC-328501 0-70 % (p. 119), FIC-328404 0-75 % (p. 115).
+* PIC-322203 (pp. 36-37): a 3 s BAL pulse when DEV < 0 and OUTP < 2 %, BALREF 40 %, an anti-closure kick.
+* TIC-328012 is the master of FIC-329402 (E1, BALIN; pp. 166-167); the model's FIC-329402 is in CAS with no remote set
+  point (V1). TIC-328012's MV is TDY-328012, a computed value.
+* TIC-328008's MV is computed from TT-328008 x 1.8229 and (PT-328202 + 1.01) x 15.4815 less 112.33 (p. 123); its sign
+  against the model's water mol% PV (decision 160) is not settled from the line routing. LIC-328505's OUTP feeds
+  FIC-328406's E1 through an SW-C (pp. 117-118), where the model's FIC-328406 stands in MAN.
+* Not on PIDCON for want of the machinery: units 321 and 322's loops on V1's `Controller` (FFIC-321404A / B,
+  SIC-321950 / 951, LIC-322501), and the steam network's own classes (PIC-329204 / 205 / 207, LIC-329502 to 504);
+  PIC-329204's E1 is forced to 10 bar g by trip 21.2 (p. 148), PIC-329207A / B carry a start-up mode (pp. 153-156).
+
+## CLXVII.5 Suite
+
+Before the build: the full suite with phase7, exit 0. After it, with the pins of §CLXVII.3 but the two of
+`test_synthesis_loop_equivalence.py`: 2 failed, those two, each restored with the steam cascades on V1's loop; re-pinned,
+the two pass and the layering grep is clean.

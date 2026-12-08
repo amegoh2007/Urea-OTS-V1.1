@@ -221,33 +221,52 @@ and FIC-324401's set point to 150 t/h where AC4 scales onto FT-324401's 0-110 m3
 pin to the bit. Next step: read AIC-324701's PIDCON page in UD-MR-G00-FF-0004.
 ### B-163 — The process-data audit's rows not yet reached
 
-*Raised 2026-12-06, session 154 (As-Built Part CLXVI; report `Tests and Reports\reports\Session_154_process_data_audit`).*
-The audit covers five items: equipment role, equipment data, indicator span and position, lags and residence, and
-loops. Its method is §CLXVI.1. Tier 1 ran for every unit; its PFD and lag passes are screens. Tier 2 covered units 321,
-322, 323 and 329's tags.
+*Raised 2026-12-06, session 154 (As-Built Parts CLXVI, CLXVII; reports `Session_154_process_data_audit`,
+`Session_155_ac4_loops`).* The audit covers five items: equipment role, equipment data, indicator span and
+position, lags and residence, and loops. Its method is §CLXVI.1.
 
-**Established.** TT-323005, TT-323010 and TT-323014 read their own lines (decision 328, §CLXVI.5).
+**Established.** TT-323005, TT-323010 and TT-323014 read their own lines (decision 328, §CLXVI.5). Row 1, units 321
+to 329: about 45 AC4 PIDCON blocks read on the images; every action matches; 24 loops built as PIDCON (§CLXVII);
+what differs is B-164. HIC-322203 is PIC-322203's external low limit, as modelled (§CLXVII.1).
 
 **Open observation.** The rebound TT-323005 reads 74 C, the lumped 323D001 node at PFD 321's temperature; the plant's
 reads 92.8 C (Book2 median, 87.3 to 142.5). A gas temperature apart from the node would be a new mechanism: measure
 both sides before it goes to the process engineer.
 
 **Not reached, in order.**
-1. The loop structure (action, cascade, clamp, tracking) of units 321, 322, 323, 328 and 329 against their AC4
-   pages, as session 152 did for 324 and 335.
-2. The 24 span constants whose OCR text gives no D07 line: levels in m or kg, the valve spans, PT-329202's sheet
+1. The 24 span constants whose OCR text gives no D07 line: levels in m or kg, the valve spans, PT-329202's sheet
    (PDF p. 101 is the valve's) and TT-324002. Render each against its page.
-3. The datasheet dimensions behind each vessel's holdup and volume constants, unit by unit; the PFD data held in
-   dicts and dataclasses (compositions, `VACUUM_CONDENSERS`), which the scalar PFD screen did not read.
-   HIC-322203 and HS-335201A / B have no loop-summary page: not verified.
-4. The tier 2 position check for units 324, 328 and 335, among them the 34 packet-group differences not read.
-5. Equipment role: each unit module's docstring against the PFD's from / to lines and `References\<tag>*.md`.
-6. The eight display lags of `data/indicator_lags.py` (V1 only): a step in `References\DCS Trends` for each.
+2. The datasheet dimensions behind each vessel's holdup and volume constants, unit by unit; the PFD data held in
+   dicts and dataclasses (compositions, `VACUUM_CONDENSERS`). HS-335201A / B have no loop-summary page.
+3. The tier 2 position check for units 324, 328 and 335, among them the 34 packet-group differences not read.
+4. Equipment role: each unit module's docstring against the PFD's from / to lines and `References\<tag>*.md`.
+5. The eight display lags of `data/indicator_lags.py` (V1 only): a step in `References\DCS Trends` for each.
 
 **Acceptance.** Each row is graded, and a disagreement is either decided or raised. A row that equals its document is
 added to `test_process_data_audit.py`.
 
-**Next step.** Step 1, starting with unit 323's AC4 pages, after the process engineer's ruling on the two indicators.
+**Next step.** Row 1 (the spans), then row 3.
+
+### B-164 — The AC4 loop findings session 155 did not build
+
+*Raised 2026-12-08, session 155 (As-Built §CLXVII.2, §CLXVII.4; register `Session_155_ac4_loopsegister_ac4.md`).*
+Each is a mechanism no decided class covers, or a class whose build moved a decided bound. For the process engineer.
+
+* **SIC-323901 / 902 held off PIDCON.** As PIDCON slaves under LIC-323502 they part the seed past decision 230's bound
+  (323F010's boil-off 6.023e-3 against 4.5e-3); their sheet has E1ENBL D=0 and a CLAMP on 323P001's stop, which the
+  model does not stop. Options: (a) keep them on V1's loop; (b) build them and restate decision 230's bound.
+* **External output limits not carried.** PIC-323202B 5-100 %, LIC-328501 0-70 %, FIC-328404 0-75 % (and PIC-323202A
+  52-100 %, a block decision 13 leaves unbuilt). Options: (a) as built, 0-100 %; (b) the sheet's limits.
+* **PIC-322203's anti-closure kick.** A 3 s BAL to 40 % when DEV < 0 and OUTP < 2 % (pp. 36-37). (a) not built; (b) built.
+* **TIC-328012 over FIC-329402.** AC4 cascades them (pp. 166-167); the model runs FIC-329402 in CAS with no remote set
+  point (V1). TIC-328012's MV is TDY-328012, a computed value not read.
+* **TIC-328008's computed MV** (p. 123) and its sign against decision 160's water mol% PV; **LIC-328505 into
+  FIC-328406's E1** (pp. 117-118), FIC-328406 in MAN in the model. Read the remaining routing before options are put.
+* **No PIDCON machinery** on V1's `Controller` (FFIC-321404A / B, SIC-321950 / 951, LIC-322501) or the steam network's
+  classes (PIC-329204 / 205 / 207, LIC-329502 to 504); PIC-329204's trip-21.2 E1 at 10 bar g and PIC-329207's start-up
+  mode not audited. Class 124 applies once the machinery exists.
+
+**Next step.** The process engineer's options on the first three; the routing reads for the rest.
 
 ---
 

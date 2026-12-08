@@ -24,6 +24,9 @@ page images: PC24.2.1 p. 97 (PIC-324202), PC24.2.2 p. 98 (LIC-323507), PC24.2.3 
 PC24.2.4 p. 100 (PIC-324203), PC29.2.2 p. 147 (PIC-329203), PC29.2.19 p. 174 (PIC-329212), PC29.4.3
 p. 179 (TIC-324001), PC29.4.4 p. 181 (TIC-324002), PC35.2.1 p. 249 (LIC-324501), PC35.2.2 p. 252
 (PIC-335201), PC35.2.13 p. 266 (FIC-335405A). Every one of the eleven is TRACKA 1, TRACKB 2, DERIV 0.
+Session 155 adds 24 blocks of units 322, 323, 328 and 329, each page named beside its entry; every
+one is TRACKA 1, TRACKB 2, DERIV 0, and its CLAMP input is held off on the sheet (D=1 on the inverted
+input).
 """
 
 from __future__ import annotations
@@ -67,4 +70,36 @@ PIDCON_LOOPS = MappingProxyType({
     "PIC-329212": PidconSettings(speed1=6.0, speed2=6.0, speed4=6.0),
     "FIC-335405": PidconSettings(speed1=0.1 * UF85_PER_HCHO, speed2=0.1 * UF85_PER_HCHO,
                                  speed4=10.0),
+    # Session 155 (As-Built Part CLXVII), decision 325's class: the blocks of units 322, 323, 328
+    # and 329 read on the AC4 page images whose structure the model already builds. Each PV is in
+    # its block's engineering unit (m3/h, %, C, bar) or in bar a against the block's bar g, a rate
+    # in either. PIC-323202 is block B, PC23.3.1 (p. 89), the vent the model drives (decision 13).
+    # SIC-323901 / 902 (PC23.2.9-10, pp. 85-86) are held on V1's loop: their sheet enables E1 off by
+    # default (E1ENBL D=0) where the model runs SIC-323901 in CAS under LIC-323502, and their CLAMP is
+    # 323P001A / B's stop, which the model does not stop; as PIDCON slaves they part the seed from
+    # V1's law past decision 230's bound (As-Built §CLXVII), so they wait on the process engineer.
+    "PIC-322201": PidconSettings(speed1=28.0, speed4=28.0),           # PC22.2.1, p. 34
+    "LIC-322502": PidconSettings(speed1=100.0, speed4=100.0),         # PC22.2.4, p. 39
+    "PIC-323202": PidconSettings(speed1=100.0, speed4=100.0),         # PC23.3.1, p. 89
+    "PIC-323203": PidconSettings(speed1=5.0, speed4=5.0),             # PC23.2.2, p. 78
+    "FIC-323401": PidconSettings(speed1=4.0, speed4=4.0),             # PC23.2.3, p. 79
+    "FIC-323402": PidconSettings(speed1=3.3, speed4=3.3),             # PC23.2.4, p. 80
+    "LIC-323501": PidconSettings(speed1=100.0, speed4=100.0),         # PC23.2.5, p. 81
+    "LIC-323502": PidconSettings(speed1=100.0, speed4=100.0),         # PC23.2.6, p. 82
+    "LIC-323503": PidconSettings(speed1=100.0, speed4=100.0),         # PC23.2.7, p. 83
+    "LIC-323505": PidconSettings(speed1=100.0, speed4=100.0),         # PC23.2.8, p. 84
+    "FIC-323418": PidconSettings(speed1=3.3, speed4=3.3),             # PC23.2.11, p. 87
+    "TIC-323012": PidconSettings(speed1=160.0, speed4=160.0),         # PC29.2.8, p. 160
+    "TIC-323007": PidconSettings(speed1=160.0, speed4=160.0),         # PC29.4.2, p. 177
+    "PIC-329202": PidconSettings(speed1=6.0, speed2=6.0, speed4=6.0), # PC29.2.1, p. 146
+    "PIC-329208": PidconSettings(speed1=6.0, speed2=6.0, speed4=6.0), # PC29.2.9, p. 161
+    "PIC-328202": PidconSettings(speed1=10.0, speed4=10.0),           # PC28.2.1, p. 112
+    "PIC-328203": PidconSettings(speed1=40.0, speed4=40.0),           # PC28.2.2, p. 113
+    "FIC-328402": PidconSettings(speed1=120.0, speed4=120.0),         # PC28.2.3, p. 114
+    "FIC-328405": PidconSettings(speed1=2.3, speed4=2.3),             # PC28.2.5, p. 116
+    "LIC-328501": PidconSettings(speed1=100.0, speed4=100.0),         # PC28.2.7, p. 119
+    "LIC-328503": PidconSettings(speed1=100.0, speed4=100.0),         # PC28.2.8, p. 120
+    "LIC-328504": PidconSettings(speed1=100.0, speed4=100.0),         # PC28.2.9, p. 121
+    "TIC-328002": PidconSettings(speed1=200.0, speed4=200.0),         # PC28.4.2, p. 124
+    "LIC-329505": PidconSettings(speed1=100.0, speed4=100.0),         # PC29.2.17, p. 172
 })

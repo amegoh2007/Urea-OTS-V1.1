@@ -486,7 +486,7 @@ class RectifyingColumn:
         cp_col = stream_cp(self.w.get("Urea", 0.0), self.t_c, CP_C003_DES)
 
         # ----- 323E002: TIC-323007 -> PIC-329202 -> the steam chest ---------------------
-        tic_op = tic.step(self.t_c, dt)
+        tic_op = tic.step(self.t_c, dt, balance=pic.balance_out())   # BALIN, AC4 p. 177
         pic_op = pic.step(self.chest_p_bara, dt, cas_sp=tic_op)
         # The header responds in a second, but the column liquid moves on its own
         # residence time, so the heater sees the header through that lag, not the 1 s one.

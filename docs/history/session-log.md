@@ -5504,3 +5504,13 @@ pinned in `test_process_data_audit.py`. STRIP_BOT_DES_KGH's comment now cites PF
 value is V1's anchor and unchanged. Tier 2, units 321 to 323 and 329: TT-323005 and TT-323010 are V1's labels on the
 wrong lines, confirmed on Book2; on 2026-12-07 the process engineer chose to rebind them and draw TT-323014
 (decision 328, §CLXVI.5). Part CLXVI; `Tests and Reports\reports\Session_154_process_data_audit`.
+
+### Session 155 — 2026-12-07 to 08: the AC4 loops of units 321 to 329 (B-163 row 1)
+
+About 45 AC4 PIDCON blocks of units 321, 322, 323, 328 and 329 read on the page images; every action agrees with the
+model; HIC-322203 confirmed as PIC-322203's low output limit. Decided class 124 applied: 24 more loops on PIDCON
+(35 in all), TIC-323012 and TIC-323007 balancing to their PIDCON slaves (class 125). SIC-323901 / 902 held on V1's
+loop: as PIDCON slaves they parted the seed past decision 230's bound. Pin moves attributed to the steam cascades'
+slaves and re-pinned; the full suite with phase7 passed before the build; after it, two last pins re-pinned the same way. Findings not built (output
+limits, PIC-322203's kick, TIC-328012 over FIC-329402, TIC-328008's MV, the Controller-class loops): B-164. No new
+decision. Part CLXVII; `Tests and Reports\reports\Session_155_ac4_loops`.

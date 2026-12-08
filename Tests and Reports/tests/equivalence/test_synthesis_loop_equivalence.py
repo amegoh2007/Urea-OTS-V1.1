@@ -862,7 +862,7 @@ def test_the_tempered_water_lost(v1):
         if k == 5:
             plant.loops["322E003"][0].p329p006a = s.P329P006A = False
     hist, _, s = run_both(v1, 1200, act)
-    assert s.p_syn == pytest.approx(141.0390, abs=1e-4)
+    assert s.p_syn == pytest.approx(141.0391, abs=1e-4)
 
 
 def test_the_ratio_raised(v1):
@@ -927,7 +927,7 @@ def test_v1s_trip_22_2_and_the_port_without_it_decided_divergence(v1):
     assert not sched.plant.units["320K002"].xv_322902_open
     assert hist[-1][1]["321"].flow_total_th == 0.0
     # 154.4542 before decision 325.
-    assert hist[-1][1]["PT-329201"].p_syn_bara == pytest.approx(154.4555, abs=1e-4)
+    assert hist[-1][1]["PT-329201"].p_syn_bara == pytest.approx(154.4543, abs=1e-4)
 
 
 # --------------------------------------------------------------------------------------
