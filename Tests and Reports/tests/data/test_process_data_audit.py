@@ -286,7 +286,11 @@ POSITIONS = {
     "TT-329007": ("DESORB_328.D001.TT_329007", "250-WR1-329157, WR from 328E004 (329 p. 169)", 169),
     "FT-335401": ("EVAP_324.E003.FT_335401", "80-US12-335114, US to 335R001A / B (335 p. 31)", 31),
     "TIC-328002": ("DESORB_328.D001.TIC_328002.pv", "100-ACA5-328022, 328P002A / B suction (328 p. 63)", 63),
+    # PIC-328202's tap is on 328C002's AW feed (3.5 bar a); `Mapping of Desorber Hydrolyzer unit.md`:
+    # it "indicates and controls pressure in 328C002", the state the loop reads.
     "PIC-328202": ("DESORB_328.D001.PIC_328202.pv", "100-AW4-328066, AW to 328C002, 3.5 bar a (328 p. 49)", 49),
+    # FT-328401 on 328P002's discharge; the same mapping puts it on stream 776 to 323E003.
+    "FT-328401": ("DESORB_328.D001.flow776_m3h", "80-ACA3-328023, 328P002A / B discharge (328 p. 20)", 20),
     "LT-328507": ("ABSORB_328.D003.LT_328507_open_loop", "328D003, the NH3 water tank (328 p. 47)", 47),
     # V1's binds (overlays.js), kept: each stage is one pressure node, so the sibling's key holds
     # the same value (PT-324201 on 324F001, p. 26; PT-324204 on 324F003, p. 31).

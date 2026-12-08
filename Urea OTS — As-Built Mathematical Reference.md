@@ -32396,10 +32396,15 @@ kilograms are those products times the vessel's bore, whose dimensions are B-163
 ## CLXVIII.3 The tier 2 positions of units 324, 328 and 335 (B-163's row 2)
 
 Session 154's packet-group sweep (§CLXVI.4) flagged 50 tags whose engine group is not the equipment the loop
-summary's service line names; 13 of unit 323's had been read. The other 37 (FFIC-335406, FIC-324401, FIC-328402 /
+summary's service line names; 13 of unit 323's had been read (its "34" counted the remainder less three it had
+read in passing). The other 37 (FFIC-335406, FIC-324401, FIC-328402 /
 404 / 405 / 406, FIC-335405, FT-335401, HIC- and HV-329605 / 606 / 335602, LIC- and LV-324501, LT-328507, PIC-324202
 / 203, PIC-328202, PIC-329202 / 208, PIC-335201, PT-324201 to 204, PY-324201, TIC-324001 / 002, TIC-328002 / 008,
-TT-324001 / 002, TT-328006, TT-329007, XV-322915) were read against the code that publishes each:
+TT-324001 / 002, TT-328006, TT-329007, XV-322915) were read against the code that publishes each
+(`engine/packet/evaporation.py`, `desorption.py`, `recirculation.py`): controllers by `faceplate` or `flow_loop`
+on their loop (FIC-328402 on 735, FIC-328405 on 793, FIC-328406 on 741), PY-324201 AC4's soft sensor on stage 1,
+HIC / HV the operator's outputs (HV-335602 the header's stroke), XV-322915 the trip valve's state. TIC-328008's
+output is FIC-328404's set point in kg/h (1 675, PFD 775), the cascade's; its MV is B-164's.
 
 * Every one reads the state of the line its summary names. The flag is the packet's grouping only: a stage, a
   column or a header files the loops it carries (324E003's group holds unit 335's header loops; 323D002's and
@@ -32410,7 +32415,18 @@ TT-324001 / 002, TT-328006, TT-329007, XV-322915) were read against the code tha
   80-US12-335114 to 335R001A / B (335 p. 31); TIC-328002 on 100-ACA5-328022, 328P002A / B's suction, the drum's
   liquor (328 p. 63); PIC-328202 on 100-AW4-328066, AW to 328C002, 3.5 bar a normal, 0-10 bar g (328 p. 49), the
   model's 3.5 bar a; LT-328507 on 328D003 (328 p. 47); PT-324201 on 324F001 (324 p. 26); PT-324204 on 324F003
-  (324 p. 31). All pinned in `test_process_data_audit.py` (`POSITIONS`).
+  (324 p. 31); FT-328401 on 80-ACA3-328023, 328P002's discharge (328 p. 20), which `Mapping of Desorber Hydrolyzer
+  unit.md` puts on 776 to 323E003, the model's bind (the sheet's 10.9 m3/h normal is not the PFD's 7.6). PIC-328202's
+  tap is on 328C002's AW feed, and the same mapping has it "indicates and controls pressure in 328C002", the column
+  pressure the loop reads. All pinned in `test_process_data_audit.py` (`POSITIONS`).
+* The sweeps session 154 ran on units 321-323 and 329, run here on 324, 328 and 335: `screens.py` (60 screen binds,
+  42 on keys not named for the tag, every one the tag's loop's PV or OP, or a stream key: FT-328401, TT-328013 on
+  747 (mapping), TT-328015 on 328D003's compartment II) and every T, P, L tag in a packet key. TT-328004 / 005 /
+  007 / 008 / 009 / 010 / 011 / 012, AI-328701 and AY-324701 read their summary's line (328 pp. 65-75), each at
+  its PFD temperature (TT-328007 743's 139 C, TT-328010 738's 114 C, TT-328011 748's 188 C).
+* Observation, open (B-163): PT-328203 is on the MP steam into 328C003, 80-STMH2-329302, 16.5 bar a normal
+  (328 p. 51; PFD 911, 16.6 bar a), where the model's PIC-328203 reads the lumped hydrolyser at 16.8 bar a (V1's
+  `R328_C003_P_BARA`); PFD 748, the top, is 14.7 bar a and 747, the bottom, 16.6. Within 0.3 bar at design.
 * Observation, kept: each evaporation stage is one pressure node (V1's "shared rounded PFD manifold",
   `main.py` 10923), so PT-324201 and PT-324202 (324F001, 324E002) publish one value, as do PT-324203 and PT-324204
   (324E005, 324F003). The PFD gives 0.3 and 0.1 bar a, which cannot part them; Book2 logs PT-324201 only (median
@@ -32419,4 +32435,4 @@ TT-324001 / 002, TT-328006, TT-329007, XV-322915) were read against the code tha
 
 ## CLXVIII.4 Suite
 
-`test_process_data_audit.py`: 92 passed. No model value changed.
+`test_process_data_audit.py`: 93 passed. No model value changed.

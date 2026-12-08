@@ -232,11 +232,13 @@ transmitter span, level tap distance (B44) and level density (D09) equals its lo
 two differ by decision (FT-328404's faceplate range; FT-324401's t/h on PFD 317's density); the valve spans are
 valve laws, not ranges; LT-322504's and LT-322501's spans are dimensions, row 1's (§CLXVIII). The tier 2
 positions: units 324, 328 and 335's 37 flagged tags read their summaries' lines; the flags are packet grouping
-(§CLXVIII.3). Each stage of 324 is one pressure node, so PT-324201 / 202 and 203 / 204 publish one value (V1's).
+and the session 154 sweeps, run on these units, list nothing else (§CLXVIII.3). Each stage of 324 is one pressure
+node, so PT-324201 / 202 and 203 / 204 publish one value (V1's).
 
 **Open observation.** The rebound TT-323005 reads 74 C, the lumped 323D001 node at PFD 321's temperature; the plant's
 reads 92.8 C (Book2 median, 87.3 to 142.5). A gas temperature apart from the node would be a new mechanism: measure
-both sides before it goes to the process engineer.
+both sides before it goes to the process engineer. PT-328203 sits on 328C003's MP steam inlet (16.5 bar a); the model's
+PIC-328203 reads the lumped vessel at V1's 16.8 bar a, the PFD's top 14.7 (§CLXVIII.3): the same question.
 
 **Not reached, in order.**
 1. The datasheet dimensions behind each vessel's holdup and volume constants, unit by unit; the PFD data held in
