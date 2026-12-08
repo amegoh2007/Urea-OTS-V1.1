@@ -32348,3 +32348,45 @@ holdup 0.0237 to 0.0239 kg, 323C003's 0.02204 to 0.01929, 328C002's flows 2.151e
 Before the build: the full suite with phase7, exit 0. After it, with the pins of §CLXVII.3 but the two of
 `test_synthesis_loop_equivalence.py`: 2 failed, those two, each restored with the steam cascades on V1's loop; re-pinned,
 the two pass and the layering grep is clean.
+
+# Part CLXVIII — Session 156: B-163's spans read on the loop summaries' images
+
+## CLXVIII.1 What was read
+
+Row 1 of B-163: the span constants whose loop-summary page gave no D07 range in the OCR text (§CLXVI.2's 34 CHECK and
+four no-summary rows, less the ten §CLXVI read). Each was rendered from Uhde's UD-MR-3xx-EC-0001 rev 01 and read on
+the image (`Tests and Reports\reports\Session_156_spans`). A level loop's D07 is 0-100 %; what its span in metres is,
+is line B44, the transmitter's nozzle distance, and what turns it into kilograms is line D09, the density.
+
+| Constant | Module | Page | Document | Code |
+|---|---|---|---|---|
+| PT-329202 | `unit_323c003` | 329 p. 100 | 0-6 bar g | 6.0 |
+| TT-324002 | `unit_324` | 324 p. 39 | 0-160 C | 160.0 |
+| FT-323418 | `unit_323e011` | 323 p. 29 | 0-10 m3/h | 10.0 |
+| FT-324401 | `unit_323d002` | 324 p. 11 | 0-110 m3/h | 110.0 |
+| ST-323901 | `unit_323e003` | 323 p. 138 | 0-145 rpm | 145.0 |
+| SI-321950 | `unit_321` | 321 p. 70 | 0-180 rpm | 180.0 |
+| LT-322502 | `unit_322c001` | 322 p. 68 | B44 800 mm | 0.800 m |
+| LT-323501 | `unit_323c003` | 323 p. 65 | B44 2 000 mm | 2.000 m |
+| LT-323502 | `unit_323e003` | 323 p. 67 | B44 1 910 mm | 1.910 m |
+| LT-323503 | `unit_323e011` | 323 p. 68 | B44 1 310 mm, D09 1 065 kg/m3 | 1.310 m, 1 065 |
+| LT-323505 | `unit_323` | 323 p. 71 | B44 2 900 mm | 2.900 m |
+| LT-328501 | `unit_328d001` | 328 p. 39 | B44 1 510 mm | 1.510 m |
+| LT-328503 | `unit_328c002` | 328 p. 41 | B44 1 200 mm, D09 923.0 kg/m3 | 1.200 m, 923.0 |
+| LT-328504 | `unit_328c003` | 328 p. 43 | B44 1 000 mm, D09 908 kg/m3 | 1.000 m, 908.0 |
+| LT-328505 | `unit_328c004` | 328 p. 45 | B44 1 000 mm, D09 923 kg/m3 | 1.000 m, 923.0 |
+
+Every row equals its document; all are pinned in `test_process_data_audit.py` (`SPANS`, `LEVEL_SPANS`). The spans in
+kilograms are those products times the vessel's bore, whose dimensions are row 2's.
+
+## CLXVIII.2 Graded, not instrument ranges
+
+* `LV_324501_SPAN_KGH` and `LV_329505_SPAN_KGH` are valve laws (design flow over the design opening), not a
+  transmitter's range; LY-324501's 885 mbar is G00-DZ-0012's, already sourced (§CXL.1).
+* `FT_324401_SPAN_TH` converts the sheet's 110 m3/h on PFD 317's 1 151 kg/m3, not the sheet's 1 174.0; the code
+  says why (the sheet's density does not reproduce its own 80.5 m3/h from the PFD's mass flow). Graded documented.
+* FT-328404's 0-8.0 m3/h stays decided (§CLXVI).
+
+## CLXVIII.3 Suite
+
+`test_process_data_audit.py`: 83 passed. No model value changed.

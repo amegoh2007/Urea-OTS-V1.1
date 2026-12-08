@@ -221,31 +221,31 @@ and FIC-324401's set point to 150 t/h where AC4 scales onto FT-324401's 0-110 m3
 pin to the bit. Next step: read AIC-324701's PIDCON page in UD-MR-G00-FF-0004.
 ### B-163 — The process-data audit's rows not yet reached
 
-*Raised 2026-12-06, session 154 (As-Built Parts CLXVI, CLXVII; reports `Session_154_process_data_audit`,
-`Session_155_ac4_loops`).* The audit covers five items: equipment role, equipment data, indicator span and
-position, lags and residence, and loops. Its method is §CLXVI.1.
+*Raised 2026-12-06, session 154 (As-Built Parts CLXVI to CLXVIII; reports `Session_154_process_data_audit`,
+`Session_155_ac4_loops`, `Session_156_spans`).* The audit covers five items: equipment role, equipment data,
+indicator span and position, lags and residence, and loops. Its method is §CLXVI.1.
 
 **Established.** TT-323005, TT-323010 and TT-323014 read their own lines (decision 328, §CLXVI.5). Row 1, units 321
 to 329: about 45 AC4 PIDCON blocks read on the images; every action matches; 24 loops built as PIDCON (§CLXVII);
-what differs is B-164. HIC-322203 is PIC-322203's external low limit, as modelled (§CLXVII.1).
+what differs is B-164. HIC-322203 is PIC-322203's external low limit, as modelled (§CLXVII.1). The spans: every
+transmitter span, level tap distance (B44) and level density (D09) equals its loop summary's image and is pinned;
+the valve spans are valve laws, not ranges (§CLXVIII).
 
 **Open observation.** The rebound TT-323005 reads 74 C, the lumped 323D001 node at PFD 321's temperature; the plant's
 reads 92.8 C (Book2 median, 87.3 to 142.5). A gas temperature apart from the node would be a new mechanism: measure
 both sides before it goes to the process engineer.
 
 **Not reached, in order.**
-1. The 24 span constants whose OCR text gives no D07 line: levels in m or kg, the valve spans, PT-329202's sheet
-   (PDF p. 101 is the valve's) and TT-324002. Render each against its page.
-2. The datasheet dimensions behind each vessel's holdup and volume constants, unit by unit; the PFD data held in
+1. The datasheet dimensions behind each vessel's holdup and volume constants, unit by unit; the PFD data held in
    dicts and dataclasses (compositions, `VACUUM_CONDENSERS`). HS-335201A / B have no loop-summary page.
-3. The tier 2 position check for units 324, 328 and 335, among them the 34 packet-group differences not read.
-4. Equipment role: each unit module's docstring against the PFD's from / to lines and `References\<tag>*.md`.
-5. The eight display lags of `data/indicator_lags.py` (V1 only): a step in `References\DCS Trends` for each.
+2. The tier 2 position check for units 324, 328 and 335, among them the 34 packet-group differences not read.
+3. Equipment role: each unit module's docstring against the PFD's from / to lines and `References\<tag>*.md`.
+4. The eight display lags of `data/indicator_lags.py` (V1 only): a step in `References\DCS Trends` for each.
 
 **Acceptance.** Each row is graded, and a disagreement is either decided or raised. A row that equals its document is
 added to `test_process_data_audit.py`.
 
-**Next step.** Row 1 (the spans), then row 3.
+**Next step.** Row 2 (the tier 2 positions), then row 1.
 
 ### B-164 — The AC4 loop findings session 155 did not build
 

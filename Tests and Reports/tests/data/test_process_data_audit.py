@@ -14,7 +14,9 @@ document named beside it.
    the gain per cent of span, the code's gain is the table's times 100 over the transmitter span.
 2. **Spans (audit item 3).** The transmitter ranges that the decision-10 gains are divided by,
    against Uhde's instrument loop summaries UD-MR-3xx-EC-0001 rev 01, line D07, read on the page
-   image (the PDF page is given).
+   image (the PDF page is given). Since session 156 also the level transmitters' tap distances,
+   line B44, which their spans in metres are, and the densities of line D09 that turn a span in
+   metres into one in kilograms.
 3. **Residence times (audit item 4).** 322R001's liquid residence from its datasheet span over
    PFD 207's volume flow, and 328C003's hour, the licensor's "nearly one hour".
 4. **Indicator positions (audit item 3, decision 328).** TT-323005, TT-323010 and TT-323014 bind
@@ -33,6 +35,8 @@ from ureasim.data import (
     unit_322e001,
     unit_322r001,
     unit_323,
+    unit_323c003,
+    unit_323d002,
     unit_323e003,
     unit_323e011,
     unit_324,
@@ -197,6 +201,13 @@ SPANS = [
     ("PT_323203_SPAN_BAR", unit_323e011, "UD-MR-323-EC-0001", 88, 0.0, 1.0),
     ("FT_328405_SPAN_M3H", unit_328d003, "UD-MR-328-EC-0001", 25, 0.0, 2.3),
     ("FT_329409_SPAN_M3H", unit_329_ccw, "UD-MR-329-EC-0001", 18, 0.0, 500.0),
+    # Session 156 (As-Built Part CLXVIII), read on the page image.
+    ("PT_329202_SPAN_BAR", unit_323c003, "UD-MR-329-EC-0001", 100, 0.0, 6.0),
+    ("TT_324002_SPAN_C", unit_324, "UD-MR-324-EC-0001", 39, 0.0, 160.0),
+    ("FT_323418_SPAN_M3H", unit_323e011, "UD-MR-323-EC-0001", 29, 0.0, 10.0),
+    ("FT_324401_SPAN_M3H", unit_323d002, "UD-MR-324-EC-0001", 11, 0.0, 110.0),
+    ("ST_323901_SPAN_RPM", unit_323e003, "UD-MR-323-EC-0001", 138, 0.0, 145.0),
+    ("SI_321950_SPAN_RPM", unit_321, "UD-MR-321-EC-0001", 70, 0.0, 180.0),
 ]
 
 
@@ -205,6 +216,31 @@ SPANS = [
 def test_span_is_the_loop_summary_range(name, module, doc, page, lo, hi) -> None:
     """The span the loop's gain is divided by is the transmitter's calibrated range."""
     assert getattr(module, name) == pytest.approx(hi - lo, rel=1e-12), (doc, page)
+
+
+#: Level transmitters (session 156): (span constant [m], density constant [kg/m3] or None, module,
+#: document, PDF page, line B44's nozzle distance [mm], line D09's density [kg/m3] or None).
+LEVEL_SPANS = [
+    ("LT_322502_SPAN_M", None, unit_322c001, "UD-MR-322-EC-0001", 68, 800.0, None),
+    ("LT_323501_SPAN_M", None, unit_323c003, "UD-MR-323-EC-0001", 65, 2000.0, None),
+    ("LT_323502_SPAN_M", None, unit_323e003, "UD-MR-323-EC-0001", 67, 1910.0, None),
+    ("LT_323503_SPAN_M", "LT_323503_RHO_KGM3", unit_323e011, "UD-MR-323-EC-0001", 68, 1310.0, 1065.0),
+    ("LT_323505_SPAN_M", None, unit_323, "UD-MR-323-EC-0001", 71, 2900.0, None),
+    ("LT_328501_SPAN_M", None, unit_328d001, "UD-MR-328-EC-0001", 39, 1510.0, None),
+    ("LT_328503_SPAN_M", "LT_328503_RHO_KGM3", unit_328c002, "UD-MR-328-EC-0001", 41, 1200.0, 923.0),
+    ("LT_328504_SPAN_M", "LT_328504_RHO_KGM3", unit_328c003, "UD-MR-328-EC-0001", 43, 1000.0, 908.0),
+    ("LT_328505_SPAN_M", "LT_328505_RHO_KGM3", unit_328c004, "UD-MR-328-EC-0001", 45, 1000.0, 923.0),
+]
+
+
+@pytest.mark.parametrize("name, rho, module, doc, page, b44_mm, d09", LEVEL_SPANS,
+                         ids=[s[0] for s in LEVEL_SPANS])
+def test_level_span_is_the_tap_distance(name, rho, module, doc, page, b44_mm, d09) -> None:
+    """A level loop's 0-100 % spans its transmitter's taps: the span in metres is line B44's
+    nozzle distance, and the density that makes it kilograms is line D09's."""
+    assert getattr(module, name) == pytest.approx(b44_mm / 1000.0, rel=1e-12), (doc, page)
+    if rho is not None:
+        assert getattr(module, rho) == d09, (doc, page)
 
 
 def test_fic_328404_keeps_its_faceplate_range() -> None:

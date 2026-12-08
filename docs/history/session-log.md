@@ -5514,3 +5514,11 @@ loop: as PIDCON slaves they parted the seed past decision 230's bound. Pin moves
 slaves and re-pinned; the full suite with phase7 passed before the build; after it, two last pins re-pinned the same way. Findings not built (output
 limits, PIC-322203's kick, TIC-328012 over FIC-329402, TIC-328008's MV, the Controller-class loops): B-164. No new
 decision. Part CLXVII; `Tests and Reports\reports\Session_155_ac4_loops`.
+
+### Session 156 — 2026-12-08: B-163's spans
+
+B-163's row 1 closed. The span constants session 154 left unread were rendered from Uhde's loop summaries and read on
+the images: six transmitter ranges (PT-329202, TT-324002, FT-323418, FT-324401, ST-323901, SI-321950) and nine level
+spans, each the transmitter's nozzle distance (line B44), with four densities (line D09). Every one equals the code;
+all are pinned in `test_process_data_audit.py`. The valve spans are valve laws, not ranges. No model value changed,
+no decision. Part CLXVIII; `Tests and Reports\reports\Session_156_spans`.
