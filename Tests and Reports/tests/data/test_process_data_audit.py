@@ -289,6 +289,14 @@ DIMENSIONS = [
     ("E011_TUBE_L_M", unit_323e011, "UD-AU-323-EC-0010", 2, 5.900),       # line 35, eff.
     ("E011_N_TUBES", unit_323e011, "UD-AU-323-EC-0010", 2, 382),          # line 34
     ("E011_TUBE_OD_M", unit_323e011, "UD-AU-323-EC-0010", 2, 0.025),      # line 36
+    ("F001_VOL_M3", unit_324, "UD-AU-324-DZ-0006-001", 1, 70.5),         # nominal volume, body
+    ("D001_ID_M", unit_329_network, "UD-AU-322-EC-0009", 2, 3.470),       # 322D001A / B
+    ("D001_CYL_M", unit_329_network, "UD-AU-322-EC-0009", 2, 5.300),
+    ("D005_ID_M", unit_329_network, "329D005 Datasheet", 2, 1.760),
+    ("D005_LEN_M", unit_329_network, "329D005 Datasheet", 2, 5.000),
+    ("D005_CAP_M3", unit_329_network, "UD-AU-329-DZ-0001-015", 9, 13.80),  # 13 835 l, new
+    ("D009_ID_M", unit_329_network, "329D009 datasheet", 2, 1.776),
+    ("D009_LEN_M", unit_329_network, "329D009 datasheet", 2, 2.600),
     ("V_R001_M3", unit_322_loop, "UD-AU-322-DZ-0006-003, read in session 40", 0, 185.4),  # no page
 ]
 

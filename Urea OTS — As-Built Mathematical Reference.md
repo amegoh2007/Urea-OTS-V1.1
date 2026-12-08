@@ -32474,9 +32474,19 @@ Read on the datasheet's page image (`References\Datasheets`):
   `References/323D002.md` and V1 only: neither its datasheet's nor its general assembly's text (UD-AU-323-TL-0001)
   prints a volume; the drawing is still to be read on the image.
 
-All read values pinned in `test_process_data_audit.py` (`DIMENSIONS`). Not yet walked: units 321, 324 and 329;
+* **Unit 324**: 324F001's 70.5 m3, the assembly drawing's nominal volume, body (the coil's 0.083 apart), read on the
+  image (UD-AU-324-DZ-0006-001 rev 00, the design table); 324F003's 10.7 m3 was read on its image before, and
+  324E006's 0.542 m3 shell is its name plate (B-66): cited. Stage 1's and stage 2's holdups, the condensate pots
+  and the vacuum train run on residence times (`F003_M_TAU_S`, `E001_COND_TAU_S`), V1's.
+* **Unit 329**: 322D001A / B, I.D. 3 470 by 5 300 mm and 919.36 kg/m3 (UD-AU-322-EC-0009, p. 2); 329D005, 1 760 by
+  5 000 mm (its DDS, p. 2), and 13.80 m3, the vendor's capacity new, 13 835 l (UD-AU-329-DZ-0001-015 p. 9), where the
+  DDS prints 13.00 nominal; 329D009, 1 776 by 2 600 mm (its DDS, p. 2). 329D009's 8 m3, 329D001's 50 m3 and the
+  drums' tap offsets are their name plates and GAs as V1 read them, cited.
+* **Unit 321** holds no vessel dimension: its pumps and drums are not volume nodes.
+
+All read values pinned in `test_process_data_audit.py` (`DIMENSIONS`). Dimensions done but 323D002's compartments;
 then the PFD values held in dicts and dataclasses, and HS-335201A / B.
 
 ## CLXVIII.5 Suite
 
-`test_process_data_audit.py`: 126 passed. No model value changed.
+`test_process_data_audit.py`: 134 passed. No model value changed.
