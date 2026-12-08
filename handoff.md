@@ -229,7 +229,8 @@ indicator span and position, lags and residence, and loops. Its method is §CLXV
 to 329: about 45 AC4 PIDCON blocks read on the images; every action matches; 24 loops built as PIDCON (§CLXVII);
 what differs is B-164. HIC-322203 is PIC-322203's external low limit, as modelled (§CLXVII.1). The spans: every
 transmitter span, level tap distance (B44) and level density (D09) equals its loop summary's image and is pinned;
-the valve spans are valve laws, not ranges (§CLXVIII).
+two differ by decision (FT-328404's faceplate range; FT-324401's t/h on PFD 317's density); the valve spans are
+valve laws, not ranges; LT-322504's and LT-322501's spans are dimensions, row 1's (§CLXVIII).
 
 **Open observation.** The rebound TT-323005 reads 74 C, the lumped 323D001 node at PFD 321's temperature; the plant's
 reads 92.8 C (Book2 median, 87.3 to 142.5). A gas temperature apart from the node would be a new mechanism: measure

@@ -32366,6 +32366,7 @@ is line B44, the transmitter's nozzle distance, and what turns it into kilograms
 | FT-324401 | `unit_323d002` | 324 p. 11 | 0-110 m3/h | 110.0 |
 | ST-323901 | `unit_323e003` | 323 p. 138 | 0-145 rpm | 145.0 |
 | SI-321950 | `unit_321` | 321 p. 70 | 0-180 rpm | 180.0 |
+| FY-321404 | `unit_321` | 321 p. 8 | 0-4 Ratio | 4.0 |
 | LT-322502 | `unit_322c001` | 322 p. 68 | B44 800 mm | 0.800 m |
 | LT-323501 | `unit_323c003` | 323 p. 65 | B44 2 000 mm | 2.000 m |
 | LT-323502 | `unit_323e003` | 323 p. 67 | B44 1 910 mm | 1.910 m |
@@ -32382,11 +32383,16 @@ kilograms are those products times the vessel's bore, whose dimensions are row 2
 ## CLXVIII.2 Graded, not instrument ranges
 
 * `LV_324501_SPAN_KGH` and `LV_329505_SPAN_KGH` are valve laws (design flow over the design opening), not a
-  transmitter's range; LY-324501's 885 mbar is G00-DZ-0012's, already sourced (§CXL.1).
+  transmitter's range. LY-324501's 885 mbar is AC4 PC35.2.1's divisor (p. 248, §CXLI.6), sourced in the code.
+* Scope: the sweep matched constants named tag-number-SPAN-unit. Of the other span names, FY-321404's ratio is read
+  here; AI-329701's 0-30 uS/cm is decided (decision 103's class); LT-322504's 1.5 m (322R001's datasheet), LT-322501's
+  band (322E001's bundle, a radar with no B44 on its summary, p. 65), and the kilograms per span built on vessel
+  bores (`C001_M_SPAN_KG`, `V_SPAN_M3`, `MSPAN_50x_KG`) are dimensions, B-163's row 1.
+* FIC-323418's SPEED1 / SPEED4 3.3 (session 155) re-read on AC4 p. 87: as printed, D=3.300000E+00.
 * `FT_324401_SPAN_TH` converts the sheet's 110 m3/h on PFD 317's 1 151 kg/m3, not the sheet's 1 174.0; the code
   says why (the sheet's density does not reproduce its own 80.5 m3/h from the PFD's mass flow). Graded documented.
 * FT-328404's 0-8.0 m3/h stays decided (§CLXVI).
 
 ## CLXVIII.3 Suite
 
-`test_process_data_audit.py`: 83 passed. No model value changed.
+`test_process_data_audit.py`: 84 passed. No model value changed.
