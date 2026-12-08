@@ -32499,8 +32499,37 @@ Read on the datasheet's page image (`References\Datasheets`):
 * **Unit 321** holds no vessel dimension: its pumps and drums are not volume nodes.
 
 All read values pinned in `test_process_data_audit.py` (`DIMENSIONS`). Dimensions done; 323D002's 80 / 300 m3 raised.
-Next, the PFD values held in dicts and dataclasses, and HS-335201A / B.
 
 ## CLXVIII.5 Suite
 
-`test_process_data_audit.py`: 137 passed. No model value changed.
+`test_process_data_audit.py`: 196 passed. No model value changed.
+
+## CLXVIII.6 The PFD values held in dicts and dataclasses, and HS-335201A / B (B-163's row 1)
+
+Every composition literal in `ureasim/data` (a dict of component keys, 62 found by script,
+`Session_156_spans\pfd_dicts`) was compared with the 1750 MTPD stream table's component rows, as printed: liquid rows
+mass per cent, vapour rows mole per cent. 50 cite a stream and equal it, as printed or normalised (52 rows pinned,
+a dict two modules hold counted in each): 738, 775, 743,
+747, 755, 319, 331, 317, 208, 314, 341, 702, 703, 708, 308 (twice), 204, 718B, 776, 734, 401, 402, 786, 697; the
+registry's 18 rows (`console_packet.STREAM_PCT`) and the vacuum train's eight (`PFD_324_MOL_PCT`); 737, 748 and 750
+convert from the printed mole per cent. Three name no stream and are found by value: the CO2 feed is PFD 107, the
+ammonia motive PFD 113 to 116, and the reactor off-gas, 963.76 kmol/h, PFD 203's 963.85 mol per cent. 322R001's
+overflow (`OVERFLOW_DES_KMOLH`) is PFD 207: 8 427.1 kmol/h and 226 178 kg/h against 8 426.28 and 226 151, and its mass
+per cent equals the row. The rest are not stream values: split fractions (`FRAC_TOP_DES`, `FRAC_GAS_DES`), atom
+counts, V1's recycle tear.
+* PFD 208 prints 0.02 % N2 and 0.005 % O2 dissolved; the liquor model carries no inerts and the literal leaves them out.
+* PFD 739 prints NH3 and urea at 1 ppm and no CO2; `W_S739` carries CO2 at 1 ppm too, V1's literal, its comment giving
+  the reason (the stripping factor back-solve).
+* **The registry's "744" row is PFD 743's composition** (0.11 / 98.50 / 0.63 / 0.76 %), V1's (`main.py` 3875), where
+  PFD 744 prints 3.81 / 91.13 / 4.17 / 0.89, 755's. Its flow (31 478 kg/h) and state (44 C, 1.0 bar a, 1002 kg/m3) are
+  744's. Only the stream inspector reads it: S0744 shows 198 kg/h of NH3 where the PFD carries 1 313. A V1 slip, not a
+  decided class: raised under B-163, not changed.
+
+`VACUUM_CONDENSERS`: each condenser's inlet, condensate and vent flows and temperatures equal PFD 703 / 709 / 714 /
+717, 719 / 720 / 721 / 759 and 706 / 712 / 715 / 722; its cooling water, PFD 1014 to 1021 (1 591, 415, 208 and 23 t/h,
+30 C in, 40 / 34 / 35 / 35 C out); its geometry, the datasheets' lines 25, 34, 35, 42 and 36 read on the images
+(`324E00x Datasheet.pdf`, p. 2; 324E006 / 007's 2 mm wall is on the image only). All pinned.
+
+HS-335201A / B are DCS-software keyswitches, so no loop summary prints them. UD-MR-324-FF-0002 p. 2 and the Trip 35
+master (§CXVI.4, §CXXIII.6) put A on trip 35.4, LV-324501A and PIC-335201's clamp, and B on trip 35.1, LV-324501B and
+LIC-324501's clamp. The overview's two override elements send and latch accordingly (pinned). Row 1 is done.

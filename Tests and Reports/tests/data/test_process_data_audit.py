@@ -31,12 +31,17 @@ import math
 import pytest
 
 from ureasim.data import (
+    console_packet,
+    desorption_train,
+    unit_320,
     unit_321,
     unit_322_loop,
     unit_322c001,
     unit_322e001,
     unit_322e001_bundle,
     unit_322e006,
+    unit_322e003,
+    unit_322f001,
     unit_322r001,
     unit_323,
     unit_323c003,
@@ -45,6 +50,7 @@ from ureasim.data import (
     unit_323e003,
     unit_323e011,
     unit_324,
+    unit_324_train,
     unit_328c002,
     unit_328c003,
     unit_328c004,
@@ -385,3 +391,130 @@ def test_indicator_binds_the_state_on_its_line(tag: str) -> None:
              if e.get("tag") == tag]
     assert binds and set(binds) == {POSITIONS[tag][0]}
 
+
+# --------------------------------------------------------------------------------------------
+# 5. The PFD values held in dicts and dataclasses (session 156, B-163's row 1), against the 1750
+#    MTPD stream table as printed: liquid rows mass per cent, vapour rows mole per cent.
+# --------------------------------------------------------------------------------------------
+
+#: (module, constant, key or None, PFD stream, the stream's component rows as printed [%]).
+#: 743's row is not pinned under 744: `console_packet.STREAM_PCT["744"]` carries PFD 743's
+#: composition, V1's registry row (As-Built §CLXVIII.6), raised under B-163.
+COMPOSITIONS = [
+    (desorption_train, 'W_S738', None, '738', {'CO2': 3.71, 'H2O': 90.24, 'NH3': 5.23, 'Urea': 0.82}),
+    (desorption_train, 'W_S775', None, '775', {'CO2': 23.63, 'H2O': 47.1, 'NH3': 29.2, 'Urea': 0.07}),
+    (desorption_train, 'W_S743', None, '743', {'CO2': 0.11, 'H2O': 98.5, 'NH3': 0.63, 'Urea': 0.76}),
+    (desorption_train, 'W_S747', None, '747', {'CO2': 0.02, 'H2O': 99.02, 'NH3': 0.97}),
+    (unit_322c001, 'W_S755', None, '755', {'CO2': 3.81, 'H2O': 91.13, 'NH3': 4.17, 'Urea': 0.89}),
+    (unit_323, 'W_S319_TAB', None, '319', {'Biuret': 0.37, 'CO2': 0.66, 'H2O': 26.35, 'NH3': 0.88, 'Urea': 71.74}),
+    (unit_323, 'W_S331', None, '331', {'Biuret': 0.41, 'H2O': 55.0, 'HCHO': 0.23, 'Urea': 44.37}),
+    (unit_323, 'W_S317', None, '317', {'Biuret': 0.42, 'CO2': 0.02, 'H2O': 19.47, 'HCHO': 0.00797, 'NH3': 0.08, 'Urea': 80.0}),
+    (unit_323c003, 'S208_MASS_PCT', None, '208', {'Biuret': 0.24, 'CO2': 10.28, 'H2O': 25.68, 'N2': 0.02, 'NH3': 7.92, 'O2': 0.00498, 'Urea': 55.85}),
+    (unit_323c003, 'W_S314_TAB', None, '314', {'Biuret': 0.36, 'CO2': 1.05, 'H2O': 27.72, 'NH3': 2.13, 'Urea': 68.74}),
+    (unit_323c005, 'PFD_341_MOL_PCT', None, '341', {'CO2': 1.17, 'H2O': 8.21, 'N2': 68.04, 'NH3': 5.05, 'O2': 17.53}),
+    (unit_323c005, 'PFD_702_MOL_PCT', None, '702', {'CO2': 0.14, 'H2O': 6.35, 'N2': 3.3, 'NH3': 89.4, 'O2': 0.81}),
+    (unit_323c005, 'PFD_703_MOL_PCT', None, '703', {'CO2': 1.47, 'H2O': 93.78, 'N2': 0.08, 'NH3': 4.45, 'O2': 0.02, 'Urea': 0.2}),
+    (unit_323c005, 'PFD_708_MOL_PCT', None, '708', {'CO2': 0.46, 'H2O': 91.45, 'N2': 4.68, 'NH3': 2.17, 'O2': 1.24}),
+    (unit_322e003, 'WASH_MASSPCT', None, '308', {'CO2': 38.49, 'H2O': 30.83, 'NH3': 30.61, 'Urea': 0.07}),
+    (unit_322e003, 'OFFGAS_MOLPCT', None, '204', {'CH4': 5.93, 'CO2': 2.22, 'H2': 3.14, 'H2O': 0.26, 'N2': 68.81, 'NH3': 8.26, 'O2': 11.39}),
+    (unit_323e003, 'W_308', None, '308', {'CO2': 38.49, 'H2O': 30.83, 'NH3': 30.61, 'Urea': 0.07}),
+    (unit_323e003, 'W_718B', None, '718B', {'CO2': 17.38, 'H2O': 57.24, 'NH3': 25.21, 'Urea': 0.18}),
+    (unit_323e003, 'W_776', None, '776', {'CO2': 23.63, 'H2O': 47.1, 'NH3': 29.21, 'Urea': 0.06}),
+    (unit_323e003, 'W_734', None, '734', {'CO2': 3.71, 'H2O': 90.24, 'NH3': 5.23, 'Urea': 0.82}),
+    (unit_324, 'W_S401_TAB', None, '401', {'Biuret': 0.69, 'H2O': 4.97, 'HCHO': 0.00948, 'NH3': 0.03, 'Urea': 94.31}),
+    (unit_324, 'W_S402_TAB', None, '402', {'Biuret': 0.85, 'H2O': 1.39, 'HCHO': 0.0099, 'NH3': 0.04, 'Urea': 97.71}),
+    (unit_328d001, 'W786_DES', None, '786', {'CO2': 0.61, 'H2O': 6.31, 'NH3': 93.08}),
+    (unit_335, 'W_697', None, '697', {'H2O': 15.0, 'HCHO': 60.0, 'Urea': 25.0}),
+    (unit_322f001, 'MOTIVE_MASS_PCT', None, '113', {'CH4': 0.15, 'H2': 0.01, 'H2O': 0.08, 'N2': 0.04, 'NH3': 99.67}),
+    (unit_320, 'CO2_FEED_MOLFRAC', None, '107', {'CO2': 95.24, 'H2O': 0.61, 'N2': 3.55, 'O2': 0.6}),
+    (console_packet, 'STREAM_PCT', '341', '341', {'CO2': 1.17, 'H2O': 8.21, 'N2': 68.04, 'NH3': 5.05, 'O2': 17.53}),
+    (console_packet, 'STREAM_PCT', '343', '343', {'CO2': 3.71, 'H2O': 90.24, 'NH3': 5.23, 'Urea': 0.82}),
+    (console_packet, 'STREAM_PCT', '702', '702', {'CO2': 0.14, 'H2O': 6.35, 'N2': 3.3, 'NH3': 89.4, 'O2': 0.81}),
+    (console_packet, 'STREAM_PCT', '703', '703', {'CO2': 1.47, 'H2O': 93.78, 'N2': 0.08, 'NH3': 4.45, 'O2': 0.02, 'Urea': 0.2}),
+    (console_packet, 'STREAM_PCT', '705', '705', {'CO2': 0.82, 'H2O': 96.77, 'N2': 0.07, 'NH3': 2.07, 'O2': 0.02, 'Urea': 0.25}),
+    (console_packet, 'STREAM_PCT', '708', '708', {'CO2': 0.46, 'H2O': 91.45, 'N2': 4.68, 'NH3': 2.17, 'O2': 1.24}),
+    (console_packet, 'STREAM_PCT', '709', '709', {'CO2': 3.54, 'H2O': 87.58, 'N2': 0.33, 'NH3': 7.48, 'O2': 0.09, 'Urea': 0.98}),
+    (console_packet, 'STREAM_PCT', '714', '714', {'CO2': 3.88, 'H2O': 87.98, 'N2': 0.61, 'NH3': 7.37, 'O2': 0.16}),
+    (console_packet, 'STREAM_PCT', '717', '717', {'CO2': 2.22, 'H2O': 89.93, 'N2': 5.05, 'NH3': 1.49, 'O2': 1.34}),
+    (console_packet, 'STREAM_PCT', '719', '719', {'CO2': 3.5, 'H2O': 91.75, 'NH3': 4.08, 'Urea': 0.66}),
+    (console_packet, 'STREAM_PCT', '720', '720', {'CO2': 3.92, 'H2O': 88.73, 'NH3': 3.68, 'Urea': 3.68}),
+    (console_packet, 'STREAM_PCT', '721', '721', {'CO2': 8.54, 'H2O': 84.87, 'NH3': 6.59}),
+    (console_packet, 'STREAM_PCT', '755', '755', {'CO2': 3.81, 'H2O': 91.13, 'NH3': 4.17, 'Urea': 0.89}),
+    (console_packet, 'STREAM_PCT', '756', '756', {'CO2': 3.79, 'H2O': 91.18, 'NH3': 4.2, 'Urea': 0.84}),
+    (console_packet, 'STREAM_PCT', '759', '759', {'CO2': 2.27, 'H2O': 96.31, 'NH3': 1.42}),
+    (console_packet, 'STREAM_PCT', '783', '783', {'N2': 79.06, 'O2': 20.94}),
+    (console_packet, 'STREAM_PCT', '784', '784', {'N2': 79.06, 'O2': 20.94}),
+    (console_packet, 'STREAM_PCT', '797', '797', {'CH4': 6.47, 'CO2': 0.05, 'H2': 3.43, 'H2O': 2.28, 'N2': 75.15, 'NH3': 0.18, 'O2': 12.44}),
+    (unit_324_train, 'PFD_324_MOL_PCT', '703', '703', {'CO2': 1.47, 'H2O': 93.78, 'N2': 0.08, 'NH3': 4.45, 'O2': 0.02, 'Urea': 0.2}),
+    (unit_324_train, 'PFD_324_MOL_PCT', '706', '706', {'CO2': 3.81, 'H2O': 29.39, 'N2': 38.64, 'NH3': 17.91, 'O2': 10.26}),
+    (unit_324_train, 'PFD_324_MOL_PCT', '709', '709', {'CO2': 3.54, 'H2O': 87.58, 'N2': 0.33, 'NH3': 7.48, 'O2': 0.09, 'Urea': 0.98}),
+    (unit_324_train, 'PFD_324_MOL_PCT', '712', '712', {'CO2': 13.59, 'H2O': 57.87, 'N2': 2.14, 'NH3': 25.84, 'O2': 0.57}),
+    (unit_324_train, 'PFD_324_MOL_PCT', '714', '714', {'CO2': 3.88, 'H2O': 87.98, 'N2': 0.61, 'NH3': 7.37, 'O2': 0.16}),
+    (unit_324_train, 'PFD_324_MOL_PCT', '715', '715', {'CO2': 17.22, 'H2O': 21.22, 'N2': 39.48, 'NH3': 11.63, 'O2': 10.45}),
+    (unit_324_train, 'PFD_324_MOL_PCT', '717', '717', {'CO2': 2.22, 'H2O': 89.93, 'N2': 5.05, 'NH3': 1.49, 'O2': 1.34}),
+    (unit_324_train, 'PFD_324_MOL_PCT', '722', '722', {'CO2': 14.33, 'H2O': 15.15, 'N2': 54.44, 'NH3': 1.66, 'O2': 14.42}),
+]
+
+
+@pytest.mark.parametrize("module, name, key, stream, printed", COMPOSITIONS,
+                         ids=[f"{c[1]}[{c[2]}]" if c[2] else c[1] for c in COMPOSITIONS])
+def test_composition_is_the_pfds(module, name, key, stream, printed) -> None:
+    """A composition literal is its PFD row: as printed, or normalised to fractions."""
+    got = getattr(module, name)
+    got = dict(got[key] if key is not None else got)
+    got = {k: v for k, v in got.items() if v}
+    # The liquor model carries no inerts: a liquor row's dissolved N2 / O2 (208's 0.02 / 0.005 %)
+    # is left out of the literal, the rest as printed.
+    printed = {k: v for k, v in printed.items() if k in got or k not in ("N2", "O2", "CH4", "H2")}
+    assert set(got) == set(printed), stream
+    total = sum(printed.values())
+    scale = 1.0 / total if abs(sum(got.values()) - 1.0) < 1e-6 else 1.0
+    for k, v in printed.items():
+        assert got[k] == pytest.approx(v * scale, rel=1e-9), (stream, k)
+
+
+def test_the_reactor_vectors_are_pfd_207_and_203() -> None:
+    """322R001's overflow is PFD 207 (8 426.28 kmol/h, 226 151 kg/h) and its off-gas PFD 203
+    (963.85 kmol/h), within the PFD's own rounding."""
+    mw = {"Urea": 60.056, "Biuret": 103.081, "NH3": 17.0304, "CO2": 44.0098, "H2O": 18.0152,
+          "N2": 28.0134, "O2": 31.9988, "CH4": 16.043, "H2": 2.0158}
+    ov = unit_322r001.OVERFLOW_DES_KMOLH
+    assert sum(ov.values()) == pytest.approx(8426.28, rel=2e-4)
+    assert sum(n * mw[k] for k, n in ov.items()) == pytest.approx(226151.0, rel=2e-4)
+    assert sum(unit_322r001.OFFGAS_DES_KMOLH.values()) == pytest.approx(963.85, rel=2e-4)
+
+
+#: 324E002 / 005 / 006 / 007 at design: (inlet, condensate, vent [kg/h], hot in, hot out [C], the
+#: PFD streams 703 / 709 / 714 / 717, 719 / 720 / 721 / 759, 706 / 712 / 715 / 722; cooling water
+#: [kg/h], in, out [C], PFD 1014 to 1021), then the datasheet's lines 25, 34, 35, 42 and 36
+#: (`References/Datasheets/324E00x Datasheet.pdf`, p. 2, read on the image).
+VACUUM_CONDENSERS = {
+    "324E002": (26840.0, 26768.0, 72.0, 116.0, 45.0, 1_591_000.0, 30.0, 40.0,
+                1079.0, 2329, 5900.0, 1850.0, 25.0, 1.6),
+    "324E005": (3342.0, 2758.0, 584.0, 140.0, 40.0, 415_000.0, 30.0, 34.0,
+                187.0, 486, 4900.0, 925.0, 25.0, 1.6),
+    "324E006": (1804.0, 1763.0, 41.0, 104.0, 41.0, 208_000.0, 30.0, 35.0,
+                56.5, 250, 3600.0, 550.0, 20.0, 2.0),
+    "324E007": (221.0, 190.0, 31.0, 120.0, 55.0, 23_000.0, 30.0, 35.0,
+                11.0, 70, 2500.0, 324.0, 20.0, 2.0),
+}
+
+
+@pytest.mark.parametrize("tag", sorted(VACUUM_CONDENSERS))
+def test_vacuum_condenser_is_its_pfd_and_datasheet(tag) -> None:
+    r = unit_324_train.VACUUM_CONDENSERS[tag]
+    got = (r.inlet_kgh, r.condensate_kgh, r.vent_kgh, r.hot_in_c, r.hot_out_c, r.cw_flow_kgh,
+           r.cw_in_c, r.cw_out_c, r.area_m2, r.tube_count, r.tube_length_mm, r.shell_id_mm,
+           r.tube_od_mm, r.tube_wall_mm)
+    assert got == VACUUM_CONDENSERS[tag]
+
+
+@pytest.mark.parametrize("tag, latch", [("HS-335201A", "35_4"), ("HS-335201B", "35_1")])
+def test_hs_335201_overrides_the_trip_its_documents_name(tag, latch) -> None:
+    """HS-335201A / B are DCS-software keyswitches with no loop-summary page. UD-MR-324-FF-0002
+    p. 2 and the Trip 35 master (As-Built §CXVI.4, §CXXIII.6): A overrides trip 35.4 on
+    LV-324501A and PIC-335201's clamp, B trip 35.1 on LV-324501B and LIC-324501's."""
+    from ureasim.data import screen_layout
+    els = [e for els in screen_layout.OVERLAYS.values() for e in els if e.get("tag") == tag]
+    assert els and all(e["cmd"] == tag and e["latch"] == latch for e in els)
+    assert all(f"LV-324501{tag[-1]}" in e["note"] for e in els)

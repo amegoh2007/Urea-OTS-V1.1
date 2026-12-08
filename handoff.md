@@ -241,17 +241,17 @@ both sides before it goes to the process engineer. PT-328203 sits on 328C003's M
 PIC-328203 reads the lumped vessel at V1's 16.8 bar a, the PFD's top 14.7 (§CLXVIII.3): the same question.
 323D002's GA prints 81 / 307 m3 to the 4.95 m design level; the model runs the narrative's and V1's 80 / 300, also
 LIC-323507's span (DP cell, no taps). The swap moves 32 of 43 tank tests (§CLXVIII.4): the process engineer's call.
+The registry's "744" row carries PFD 743's composition (V1's); only the stream inspector reads it (§CLXVIII.6).
+Row 1 is done: compositions, `VACUUM_CONDENSERS` and HS-335201A / B equal their documents (§CLXVIII.6).
 
 **Not reached, in order.**
-1. Vessel dimensions are done (§CLXVIII.4). Next, the PFD data in dicts and dataclasses (compositions,
-   `VACUUM_CONDENSERS`), and HS-335201A / B, which have no loop-summary page.
-2. Equipment role: each unit module's docstring against the PFD's from / to lines and `References\<tag>*.md`.
-3. The eight display lags of `data/indicator_lags.py` (V1 only): a step in `References\DCS Trends` for each.
+1. Equipment role: each unit module's docstring against the PFD's from / to lines and `References\<tag>*.md`.
+2. The eight display lags of `data/indicator_lags.py` (V1 only): a step in `References\DCS Trends` for each.
 
 **Acceptance.** Each row is graded, and a disagreement is either decided or raised. A row that equals its document is
 added to `test_process_data_audit.py`.
 
-**Next step.** Row 1: the PFD data in dicts and dataclasses; 323D002's 81 / 307 to the process engineer.
+**Next step.** Equipment role; 323D002's 81 / 307 and the "744" row to the process engineer.
 
 ### B-164 — The AC4 loop findings session 155 did not build
 
