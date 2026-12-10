@@ -32913,7 +32913,10 @@ Built in `CO2FeedLine._pic_322203`: on trip 21.2's rising edge (the signal PIC-3
 `hold` at 40 %, then AUTO; otherwise the block on the last tick's DEV and OUTP, then V1's step. At the design seed the
 line stands 23.8 bar below the set point with the vent shut, so the block holds and the output stays 0, as V1's.
 Measured, a trip from the seed: 40 % for 10 s, then the integral closes the vent in about 4 s and the block holds it
-shut; V1's side stays shut. `data.unit_320.PIC_322203_BAL_S`, `_BALREF_PCT`, `_EINTBLK_OP_PCT`; `ac4_pc22_2_2=False`
+shut; V1's side stays shut. On the plant (the loop put at 155.5 bar a, 21.2 latched on tick 49, XV-322902 shut): the
+blocked line vents from 146.8608 to 145.7019 bar a in the 10 s and stands at 145.5031 after a minute, V1's at
+146.8608; PT-329201 reads 154.4549 bar a on both sides (`test_pic_322203_relieves_the_line_on_21_2_decided_divergence`).
+V1's side drops any block AC4's side left (`int_blocked` cleared each tick). `data.unit_320.PIC_322203_BAL_S`, `_BALREF_PCT`, `_EINTBLK_OP_PCT`; `ac4_pc22_2_2=False`
 is V1's.
 
 ## CLXX.4 External output limits
@@ -32941,8 +32944,10 @@ latch, FIC-328406's mode), so a restore fires neither. The six shipped exercises
 
 Every move below was attributed by running the test with part of the decision undone (a pytest plugin on
 `configure_pidcon`'s maps and `SecondDesorber.eintblk`, `Tests and Reports\reports\Session_158_b164_builds`): with
-SIC-323901 / 902 off PIDCON every pin returns but two, and those two (B-103, B-104) return with the output limits off
-as well: PIC-323202B stands on its 5 % floor from 75.9 s in that transient, AC4's limit doing what it is for. No pin
+SIC-323901 / 902 off PIDCON every test returns to its pins but two, B-103 and B-104 (about 15 pins between them):
+there SIC's loops move the full sump's tick (1 401 to 1 404), the tubes' cap (2 177 to 2 191) and all but two
+values, and PIC-323202B's 5 % floor, on which it stands from 75.9 s in that transient, moves the held liquor by
+0.08 kg (2 229.65 to 2 229.73 with SIC alone off) and the tubes by 0.1 kg (8 401.2 to 8 401.1). No pin
 moved for LIC-328505's clear; PIC-322203's harness runs V1's side (`ac4_pc22_2_2=False` in `harness_plant`). Old to
 new, each line marked in its test ("before decision 329"):
 
@@ -32955,3 +32960,10 @@ new, each line marked in its test ("before decision 329"):
 * `test_recirc.py`, a bound: 323D011's flows, decision 233's, 3.3e-4 to 3.4e-4, 323E011's 718A measured 3.312e-4
   (3.292e-4 before). The process engineer restated decision 230's bound only; this one is restated as the same class
   of move and flagged in the session's report.
+
+## CLXX.8 Suite
+
+Before the build, 265 test files passed on 94e4f00 (one process a file). After it, 266 pass on the finished tree:
+264 whole and the two files a shutdown cut short (`test_synthesis_loop_decided_equivalence.py`, `test_recirc.py`) id
+by id, 35 of 35; the plant trip test and the block-drop test added after that run pass on their own. The layering grep prints nothing; `co2_line.py` 414 lines, `second_desorber.py` 598,
+`process_loop.py` 579.

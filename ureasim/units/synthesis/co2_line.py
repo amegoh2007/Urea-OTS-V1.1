@@ -313,6 +313,7 @@ class CO2FeedLine:
             DEV = PV - SP < 0 and OUTP < 2 %, on the last tick's values -> EINTBLK
         """
         if not self.ac4_pc22_2_2:
+            pic.int_blocked = False       # V1's loop: a block left from AC4's side is dropped
             pic.step(pic.pv, dt)
             return
         if trip_21_2 and not self.trip_21_2_prev:

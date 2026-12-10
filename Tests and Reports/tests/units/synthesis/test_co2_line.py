@@ -55,3 +55,14 @@ def test_the_integral_block_holds_the_vent_on_its_proportional_part_near_shut():
     line.step(pic, CO2_DES_KGH / 1000.0, SYN_BARA, DT)
     assert pic.int_blocked and pic.sp > pic.pv
     assert pic.op == max(-PIC_322203_KC * (pic.sp - pic.pv), 0.0) == 0.0
+
+
+def test_turning_ac4s_logic_off_drops_its_integral_block():
+    """A line switched to V1's logic after a tick on AC4's (a restore, a harness) runs V1's loop at
+    once: the block AC4's side left is dropped, not held."""
+    line, pic = CO2FeedLine(), vent_pressure_loop()
+    line.step(pic, CO2_DES_KGH / 1000.0, SYN_BARA, DT)
+    assert pic.int_blocked
+    line.ac4_pc22_2_2 = False
+    line.step(pic, CO2_DES_KGH / 1000.0, SYN_BARA, DT)
+    assert not pic.int_blocked

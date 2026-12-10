@@ -20,6 +20,7 @@ import pytest
 
 from tests.equivalence import test_synthesis_loop_equivalence as h
 from ureasim.core.stream import MW_COMP
+from ureasim.engine.command import faceplates
 from ureasim.data.unit_322_loop import SYN_LOOP_RESID_DES_KGH
 from ureasim.data.unit_322e003 import HOLDUP_MAX_KG, HOLDUP_NLL_KG, LEVEL_NLL_PCT, OVERFLOW_DES_KMOLH
 from ureasim.units.consequence.crystallisation import mushy_flow_factor
@@ -245,6 +246,38 @@ def test_a_trip_shutting_xv_322902_trips_the_co2_boundary_decided_divergence(v1)
     assert sched.plant.operator["320K002-CO2"] == 0.0
     assert not any(r["320K002"].relief_lifted for _, r, _ in hist)
     assert sched.plant.units["320K002"].pressure_bara == pytest.approx(146.8608, abs=1e-4)
+
+
+def test_pic_322203_relieves_the_line_on_21_2_decided_divergence():
+    """Decision 329 (2026-12-10; AC4 PC22.2.2, pp. 35-37): the loop put at 155.5 bar a starves the CO2
+    line and trip 21.2 latches on tick 49. AC4's PIC-322203 then stands in BAL at 40 % for 10 s,
+    venting the blocked line from 146.8608 to 145.7019 bar a; on BAL's end it resumes in AUTO, its
+    integral closes the vent within 4 s and the block holds it shut, the line at 145.5031 bar a. V1's
+    PIC-322203 sits shut below its set point and the line holds 146.8608 bar a. XV-322902 shut, the
+    loop does not see the line: PT-329201 reads 154.4549 bar a on both sides after a minute."""
+    ends = {}
+    for ac4 in (True, False):
+        sched, plant = h.harness_plant()
+        line = plant.units["320K002"]
+        line.ac4_pc22_2_2 = ac4
+        pic = faceplates(plant)["PIC-322203"]
+        ops, bars = [], []
+        for k in range(601):
+            if k == 0:
+                plant.units["PT-329201"].p_syn_bara = 155.5
+            sched.tick()
+            ops.append(pic.op)
+            bars.append(line.pressure_bara)
+        trip = next(k for k in range(601) if ops[k] > 0.0) - 1 if ac4 else None
+        ends[ac4] = (trip, ops, bars, plant.units["PT-329201"].p_syn_bara)
+    trip, ops, bars, p_ac4 = ends[True]
+    assert trip == 49 and all(op == 40.0 for op in ops[50:150]) and 0.0 < ops[150] < 40.0
+    assert ops[189] == 0.0 and ops[600] == 0.0
+    assert bars[149] == pytest.approx(145.7019, abs=1e-4)
+    assert bars[600] == pytest.approx(145.5031, abs=1e-4)
+    _, ops_v1, bars_v1, p_v1 = ends[False]
+    assert max(ops_v1) == 0.0 and bars_v1[600] == pytest.approx(146.8608, abs=1e-4)
+    assert p_ac4 == pytest.approx(154.4549, abs=1e-4) and p_v1 == pytest.approx(154.4549, abs=1e-4)
 
 
 def test_the_vapour_inventory_node_decided_divergence(v1):
@@ -517,7 +550,7 @@ def test_322e001s_full_sump_holds_its_excess_back_decided_divergence(v1):
     """B-103, decided 2026-10-21 (decision 62's class): a full LT-322501 sump's excess held back in the
     tubes above it, against V1's clamp (the transcription's sump, the switch off). LIC-322501 in MAN,
     LV-322501 46.1 -> 10 % at 0.5 s (S2-2.3b): the sump fills at about 100 t/h net and is full at
-    140.1 s (140.2 before decision 301) on both sides. V1 clamps the level at 100 % and deletes what runs in after — and
+    140.4 s on the port's side (140.1 on both sides before decision 329, 140.2 before decision 301). V1 clamps the level at 100 % and deletes what runs in after — and
     PT-329201's vapour balance, which books the sump's gain as liquid, counts the deleted liquor as
     gas: 80 s on, its loop stands at 141.995 (141.997 before decision 170) bar a. The port holds 2 223 kg back in the tubes, books
     it as liquid, and its loop stands at 141.039 (141.041 before decision 243). LI-328505 between its
@@ -555,7 +588,8 @@ def test_322e001s_tubes_standing_full_hold_the_liquor_back_in_the_reactor_decide
     the drain and their unsubmerged share of the design bottoms — and the submerged share derating
     the shell and cooling the bottoms toward the crystallisation floor; against V1's clamp (the
     transcription's sump, the switches off). LIC-322501 in MAN, LV-322501 46.1 -> 10 % at 0.5 s
-    (S5-5a): the sump is full at 140.1 s (140.2 before decision 301) on both sides. From 218.2 s the tubes' take caps HV-322605;
+    (S5-5a): the sump is full at 140.4 s on the port's side (140.1 on both sides before decision 329, 140.2 before
+    decision 301). From 218.2 s the tubes' take caps HV-322605;
     ten minutes on the tubes hold 8 403.2 kg (sigma 0.967), the reactor discharges 26.3 t/h where V1's
     discharges its 226.2: LV-322501's drain at 10 % is this scenario's most sensitive quantity, 12.2 t/h on
     the LPCC's 1.5 mbar (decision 150), and decision 170's steam valves move the LP side by that much
@@ -575,7 +609,8 @@ def test_322e001s_tubes_standing_full_hold_the_liquor_back_in_the_reactor_decide
     (decision 244) moves the means to 26.6 and 32.0 t/h (26 606.1 and 32 036.1 kg/h; 26 610.9 and
     32 045.6 before), the tubes to 8 403.0 kg and V1's side to 146.6709; LI-328504 between its taps
     (decision 246) to 26 608.7 and 32 041.0 kg/h and 8 402.9 kg; decision 251 to 32 042.5 kg/h and V1's
-    side to 146.6715. The reactor ceiling's margin (decision 301) caps it at tick 2 177 and moves the means to
+    side to 146.6715. The reactor ceiling's margin (decision 301) caps it at tick 2 177 (2 191 with SIC-323901 / 902 on PIDCON and
+    PIC-323202B on its 5 % floor, decision 329, the pins below) and moves the means to
     26 615.6 and 32 000.2 kg/h, the tubes to 8 401.1 kg (sigma 0.9669), the levels to 80.337 and 85.956 %, TT-322004
     to 165.63 against 141.56 C, and the loops to 146.6694 (146.6672 before decision 322) and 140.0131 bar a. The ring is 322E001's bottoms
     on the edge of the bubble-point surface, refused on one tick and 907 bar on the next (A-60, closed
