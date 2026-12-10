@@ -32824,3 +32824,35 @@ and the 1 578 and 1 534 arms differ from it, so the patch reaches the code):
 The as-built arm drifts 36.5 to 36.8 % on PV-323202 over the run; the others still fall at 1 800 s. The effect of the
 flow alone is small; the larger question is §CLXIX.5's, that the inerts 797 brings are condensed. A zero arm would
 remove the stand-in for 734 and is not meaningful without a re-anchored closure, which is the process engineer's.
+
+## CLXIX.8 B-164's routing reads (AC4, UD-MR-G00-FF-0004 rev 01)
+
+Read on the page images of `Soft copy\10\UD-MR-G00-FF-0004_FF_01_000.pdf`. The PIDCON pins' meaning is ABB's PIDCON
+user's guide, UD-MR-G00-DZ-0045-007 (`Soft copy\10`), pin list: MANENBL / AUTOENBL only permit the operator to order
+MAN / AUTO; E1FL and MANFL order E1 and MAN (a flash, the mode then persists); EINTBLK blocks **and clears** the
+integration when EINTBE is 1. Nothing here changes a constant.
+
+* **TIC-328008** (p. 123, PIDCON29). The REVACT pin reads F=0 at 400 dpi, written as LIC-328505's on p. 117; session
+  155's register gave 1, a misread, corrected there. MV = 1.8229 TT-328008 - 15.4815 (PT-328202 + 1.01) - 112.33. The
+  order is fixed by Book2: TIC-328008's median 39.98 at PIC-328202's 2.83 bar g (5 280 samples) needs TT-328008 at
+  116.2 C, the 117 C the reference description of 328C001's top gives; the other order needs a negative temperature.
+  The PV rises with temperature at fixed pressure, so with water; REVACT 0 is direct, the model's act -1 on decision
+  160's water mol% PV. **The sign agrees.** Its cascade onto FIC-328404's E3 stays as the register records.
+* **LIC-328505 into FIC-328406** (pp. 117-118). The cascade is decision 27's. LIC-328505 has EINTBE 1 and EINTBLK from
+  the 3 s monoflop on FIC-328406's change-over (PC28.2.6.6): its integral is cleared for 3 s. **Not modelled**; the
+  `second_desorber` docstring, which called the semantics undocumented, now cites the guide.
+* **PIC-329204** (p. 148). Trip 21.2's 2 s monoflop orders E1, EXTREF1 = 10 bar g; E1 persists, so the working set
+  point stays 10 bar g until the operator orders another mode. The model writes the set point to `TRIP_212_SP_BARA`
+  for 2 s and keeps it, in AUTO. **The set point agrees; the mode shown is AUTO, not E1.** `TRIP_212_SP_PULSE_S`
+  lives in `units/steam/header_control.py`, not `ureasim/data` (rule 7).
+* **PIC-329207B** (pp. 155-156, PIDCON47). Gate .1 (all inputs inverted): not START_UP_MODE, not in E1, not TRIP_20_1
+  flashes E1FL, EXTREF1 = PIC_329207_MSP, the master set point. Gate .2: START_UP_MODE and not MAN flashes MANFL.
+  MANENBL 1, AUTOENBL 0, CLAMP = TRIP_20_1, EOHL from sheet 30's blocks .3 to .13, which compare a steam-to-condensate
+  figure (FY-320404, FY-329403, FT-329407) with 29 (ST_TO_COND_SP) and ramp the output high limit down by RAMP_DOWN
+  0.1 while it acts; that arithmetic is not graded. The model sets B's set point to the master and forces AUTO:
+  **outside start-up mode it agrees**; start-up mode, the EOHL ramp and the TRIP_20_1 clamp are not built.
+* **PIC-329207A** (pp. 152-154). START_UP_MODE drives A's MANENBL / AUTOENBL, which govern what the operator may
+  order, not whether A controls. Its integral is blocked when DEV < 0 and OUTP < 2 %; the model clamps A's integral to
+  [0, 100 / KI], a different mechanism. Leg C's sheets (pp. 157-158) are not read.
+* **TIC-328012** (pp. 165-166). PV TDY-328012 = TT-328013 - TT-328012; BALIN from FIC-329402. The model's PV is
+  T - T_746 and its output drives nothing: decision 120 keeps V1's (B-48). p. 167 is not re-read here.

@@ -264,15 +264,15 @@ Each is a mechanism no decided class covers, or a class whose build moved a deci
 * **External output limits not carried.** PIC-323202B 5-100 %, LIC-328501 0-70 %, FIC-328404 0-75 % (and PIC-323202A
   52-100 %, a block decision 13 leaves unbuilt). Options: (a) as built, 0-100 %; (b) the sheet's limits.
 * **PIC-322203's anti-closure kick.** A 3 s BAL to 40 % when DEV < 0 and OUTP < 2 % (pp. 36-37). (a) not built; (b) built.
-* **TIC-328012 over FIC-329402.** AC4 cascades them (pp. 166-167); the model runs FIC-329402 in CAS with no remote set
-  point (V1). TIC-328012's MV is TDY-328012, a computed value not read.
-* **TIC-328008's computed MV** (p. 123) and its sign against decision 160's water mol% PV; **LIC-328505 into
-  FIC-328406's E1** (pp. 117-118), FIC-328406 in MAN in the model. Read the remaining routing before options are put.
+* **LIC-328505's 3 s integral clear** on FIC-328406's change-over (EINTBLK; §CLXIX.8). (a) not built; (b) built.
+* **PIC-329207's start-up mode** (B forced to MAN; outside it B in E1 on the master, as built), B's EOHL ramp and
+  TRIP_20_1 clamp, A's integral block at DEV < 0 and OUTP < 2 % against the model's clamp at 0; PIC-329204's mode shows
+  AUTO where AC4 holds E1 (§CLXIX.8). Leg C (pp. 157-158) and FIC-329402's p. 167 are not read.
 * **No PIDCON machinery** on V1's `Controller` (FFIC-321404A / B, SIC-321950 / 951, LIC-322501) or the steam network's
-  classes (PIC-329204 / 205 / 207, LIC-329502 to 504); PIC-329204's trip-21.2 E1 at 10 bar g and PIC-329207's start-up
-  mode not audited. Class 124 applies once the machinery exists.
+  classes (PIC-329204 / 205 / 207, LIC-329502 to 504). Class 124 applies once the machinery exists.
 
-**Next step.** The process engineer's options on the first three; the routing reads for the rest.
+**Next step.** The process engineer's options on the first five; read pp. 157-158 and 167. TIC-328008's sign and
+TIC-328012 (decision 120) closed in §CLXIX.8.
 
 ---
 

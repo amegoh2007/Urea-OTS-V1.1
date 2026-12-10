@@ -124,8 +124,8 @@ Classes decided on other units, applied here under §5 rule 7:
     ``taps=False`` and ``lic_328505(taps=False)`` are V1's.
 
 The functional diagram also blocks LIC-328505's integration for 3 s after FIC-328406 changes
-over (a monoflop onto EINTBLK); the block's semantics are not documented, and it is not
-modelled.
+over (a monoflop onto EINTBLK). ABB's PIDCON guide (UD-MR-G00-DZ-0045-007) gives EINTBLK as the
+blocking and clearing of the integration; it is not modelled (handoff B-164, As-Built §CLXIX.8).
 
 The boundaries this unit reads, and when
 ----------------------------------------
