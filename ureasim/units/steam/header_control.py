@@ -59,10 +59,8 @@ from ureasim.data.unit_329_network import (
     PV204_OP_DES_PCT,
     PV207B_OP_DES_PCT,
     TRIP_212_SP_BARA,
+    TRIP_212_SP_PULSE_S,
 )
-
-#: How long trip 21.2 loads PIC-329204's set point [s] (sheet 3's MONO 2 s).
-TRIP_212_SP_PULSE_S = 2.0
 
 
 def _clamp(x: float, lo: float, hi: float) -> float:

@@ -32849,7 +32849,7 @@ integration when EINTBE is 1. Nothing here changes a constant.
   0, REVACT F=1. E1 stays after the pulse, so the working set point stays 10 bar g. The model writes the set point to
   `TRIP_212_SP_BARA` for 2 s and keeps it, without changing the mode: **from AUTO it agrees, shown as AUTO, not E1;
   a block left in MAN stays in MAN with its output frozen, where AC4 takes it to E1 and controls.** `TRIP_212_SP_PULSE_S`
-  lives in `units/steam/header_control.py`, not `ureasim/data` (rule 7).
+  moved from `units/steam/header_control.py` to `data/unit_329_network.py` with this source (rule 7), value unchanged.
 * **PIC-329207B** (pp. 155-156, PIDCON47). Gate .1 (all inputs inverted): not START_UP_MODE, not in E1, not TRIP_20_1
   flashes E1FL, EXTREF1 = PIC_329207_MSP, the master set point. Gate .2: START_UP_MODE and not MAN flashes MANFL.
   MANENBL 1, AUTOENBL 0, CLAMP = TRIP_20_1, EOHL from sheet 30's blocks .3 to .13, which form ST_TO_COND_MV from
