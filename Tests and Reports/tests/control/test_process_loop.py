@@ -185,3 +185,18 @@ def test_the_return_from_bal_is_bumpless():
     for _ in range(20):
         master.step(12.0, DT, balance=37.5)
     assert master.step(12.0, DT) == 37.5
+
+
+def test_an_integral_block_leaves_the_proportional_part_alone():
+    """B-164, decision 329: EINTBLK blocks and clears the integral, so the output is act Kc (SP - PV)
+    clamped; it is off by default and then every step is as before."""
+    from ureasim.control.process_loop import ProcessLoop
+    for pidcon in (False, True):
+        loop = ProcessLoop(tag="X", Kc=2.0, Ti=10.0, Td=0.0, act=-1.0, op=50.0, sp=40.0, pv=40.0,
+                           pv1=40.0, pv2=40.0, pidcon=pidcon)
+        loop.int_blocked = True
+        assert loop.step(43.0, 0.1) == 6.0
+        assert loop.step(30.0, 0.1) == 0.0
+        loop.int_blocked = False
+        before = loop.op
+        assert loop.step(45.0, 0.1) > before + 2.0 * 15.0   # P on the move, then the integral

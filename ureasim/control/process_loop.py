@@ -150,6 +150,10 @@ class ProcessLoop:
     wsp: float | None = None
     mode1: str | None = None
     clamped: bool = False
+    #: PIDCON's EINTBLK with EINTBE 1, held by the unit that wires it (B-164): "blocking and
+    #: clearing of the integration function" (ABB PIDCON, UD-MR-G00-DZ-0045-007, terminal 130).
+    #: False, the default, leaves every step as it was.
+    int_blocked: bool = False
 
     def __post_init__(self) -> None:
         if self.mode not in MODES:
@@ -227,7 +231,8 @@ class ProcessLoop:
                 self.dfilt = g_k
 
             du = self.act * self.Kc * (p + i + d)
-            self.op = clamp(self.op + du, self.op_lo, self.op_hi)
+            self.op = (self._p_only(self.sp, pv) if self.int_blocked
+                       else clamp(self.op + du, self.op_lo, self.op_hi))
 
         self.pv2 = pv1
         self.pv1 = pv
@@ -294,13 +299,34 @@ class ProcessLoop:
                 g_k = (self.Tf / (self.Tf + dt)) * g_prev - (td / (self.Tf + dt)) * (pv - pv1)
                 d = g_k - g_prev
                 self.dfilt = g_k
-            self.op = clamp(self.op + self.act * self.Kc * (p + i + d), self.op_lo, self.op_hi)
+            self.op = (self._p_only(new, pv) if self.int_blocked
+                       else clamp(self.op + self.act * self.Kc * (p + i + d), self.op_lo, self.op_hi))
         self.wsp = new
         self.mode1 = self.mode
         self.pv2 = self.pv1
         self.pv1 = pv
         self.pv = pv
         return self.op
+
+    def _p_only(self, sp: float, pv: float) -> float:
+        """The output with the integral blocked and cleared (EINTBLK; B-164).
+
+        Process utility
+        ---------------
+        AC4 clears a controller's integral where it would wind a valve against its seat or carry a
+        stale memory across a change-over: PIC-322203 near shut with the CO2 line below its set
+        point, LIC-328505 for 3 s after FIC-328406 leaves cascade. With the integral at zero the
+        PIDCON is its proportional part alone, G(s) = GAIN (1 + 1 / (s TI) + ...) with the 1 / (s TI)
+        state reset, and the velocity form resumes from that output when the block drops, as the
+        positional form resumes from a zero integral.
+
+        Equation
+        --------
+            OP = clamp(act Kc (SP - PV), OP_lo, OP_hi)      DEV = MV - WSP (ABB PIDCON p. 2-28)
+
+        The D part is left out: both blocks that wire EINTBLK have TD 0 (AC4 pp. 36, 117).
+        """
+        return clamp(self.act * self.Kc * (sp - pv), self.op_lo, self.op_hi)
 
     def balance_out(self) -> float | None:
         """PIDCON's BALOUT with its working set point: the reference a cascade master balances

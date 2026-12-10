@@ -255,24 +255,19 @@ display lags (V1's, 25-240 s) unresolvable: the 5 November traces (4.5 s) log no
 
 ### B-164 — The AC4 loop findings session 155 did not build
 
-*Raised 2026-12-08, session 155 (As-Built §CLXVII.2, §CLXVII.4; register `Session_155_ac4_loops\register_ac4.md`).*
-Each is a mechanism no decided class covers, or a class whose build moved a decided bound. For the process engineer.
+*Raised 2026-12-08, session 155 (As-Built §CLXVII.2, §CLXVII.4; register `Session_155_ac4_loopsegister_ac4.md`).*
+SIC-323901 / 902 on PIDCON, the output limits, PIC-322203's trip balance and LIC-328505's integral clear were built by
+decision 329 (Part CLXX). What remains is for the process engineer.
 
-* **SIC-323901 / 902 held off PIDCON.** As PIDCON slaves under LIC-323502 they part the seed past decision 230's bound
-  (323F010's boil-off 6.023e-3 against 4.5e-3); their sheet has E1ENBL D=0 and a CLAMP on 323P001's stop, which the
-  model does not stop. Options: (a) keep them on V1's loop; (b) build them and restate decision 230's bound.
-* **External output limits not carried.** PIC-323202B 5-100 %, LIC-328501 0-70 %, FIC-328404 0-75 % (and PIC-323202A
-  52-100 %, a block decision 13 leaves unbuilt). Options: (a) as built, 0-100 %; (b) the sheet's limits.
-* **PIC-322203's anti-closure kick.** A 3 s BAL to 40 % when DEV < 0 and OUTP < 2 % (pp. 36-37). (a) not built; (b) built.
-* **LIC-328505's 3 s integral clear** on FIC-328406's change-over (EINTBLK; §CLXIX.8). (a) not built; (b) built.
 * **PIC-329207's start-up mode forcing B to MAN** (MASTER-329207 OFF frees it instead), B's EOHL ramp and TRIP_20_1
-  clamp, A's integral block at DEV < 0 and OUTP < 2 % against the model's clamp at 0; **PIC-329204** taken to E1 by
-  trip 21.2 from any mode, the model's left in MAN if it was (§CLXIX.8). Leg C agrees but for the same integral block.
+  clamp, legs A and C's integral blocks near shut against the model's clamp at 0; **PIC-329204** taken to E1 by
+  trip 21.2 from any mode, the model's left in MAN if it was (§CLXIX.8). (a) as built; (b) built, the integral blocks
+  on decision 329's `int_blocked`.
+* **SIC-323901 runs in CAS** under LIC-323502 where its sheet has E1ENBL D=0 and no E1FL (§CLXX.5): an observation.
 * **No PIDCON machinery** on V1's `Controller` (FFIC-321404A / B, SIC-321950 / 951, LIC-322501) or the steam network's
   classes (PIC-329204 / 205 / 207, LIC-329502 to 504). Class 124 applies once the machinery exists.
 
-**Next step.** The process engineer's options on the first five. All routing is read; TIC-328008's sign and
-TIC-328012 (decisions 27, 120) closed in §CLXIX.8.
+**Next step.** The process engineer's option on PIC-329207 / 329204.
 
 ---
 

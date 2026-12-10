@@ -123,9 +123,10 @@ Classes decided on other units, applied here under §5 rule 7:
     328P007A / B stop at 689 kg, not V1's reading's 144 kg. V1 reads M / M_des x 50;
     ``taps=False`` and ``lic_328505(taps=False)`` are V1's.
 
-The functional diagram also blocks LIC-328505's integration for 3 s after FIC-328406 changes
-over (a monoflop onto EINTBLK). ABB's PIDCON guide (UD-MR-G00-DZ-0045-007) gives EINTBLK as the
-blocking and clearing of the integration; it is not modelled (handoff B-164, As-Built §CLXIX.8).
+The functional diagram blocks and clears LIC-328505's integration for 3 s after FIC-328406 leaves
+cascade (a monoflop on FIC-328406's E1, inverted, onto EINTBLK; ABB's PIDCON guide,
+UD-MR-G00-DZ-0045-007, terminal 130). Built (decision 329, As-Built Part CLXX); ``eintblk=False``
+is V1's.
 
 The boundaries this unit reads, and when
 ----------------------------------------
@@ -206,6 +207,7 @@ from ureasim.data.unit_328c004 import (
     FV_329401_P1_DES_BARA,
     FV_329401_P2_DES_BARA,
     FV_329401_XT,
+    LIC_328505_EINTBLK_S,
     LIC_328505_KC,
     LIC_328505_SP_PCT,
     LIC_328505_TI_S,
@@ -414,6 +416,11 @@ class SecondDesorber:
     p007_stopped: bool = False
     #: LT-328505 between its taps (handoff B-156's fifth unit); False is V1's M / M_des x 50.
     taps: bool = True
+    #: AC4's block and clear of LIC-328505's integral for 3 s after FIC-328406 leaves cascade
+    #: (B-164); False is V1's, no block. The time left on it [s], and FIC-328406's mode last tick.
+    eintblk: bool = True
+    lic_505_block_s: float = 0.0
+    fic_406_cas_prev: bool = False
 
     def level_pct(self) -> float:
         """LI-328505 [%] on the present holdup: between LT-328505's taps, or V1's ratio."""
@@ -472,7 +479,16 @@ class SecondDesorber:
 
         # ----- LIC-328505 -> LV-328505 on its vendor trim (decision 23), or -> FIC-328406 ------
         level = self.level_pct()
+        # AC4 PC28.2.6 .6: FIC-328406 dropping out of E1 fires a 3 s pulse onto LIC-328505's
+        # EINTBLK, so the level controller takes LV-328505 back on its proportional part alone.
+        cas_now = loops.fic_328406.loop.mode == "CAS"
+        if self.eintblk and self.fic_406_cas_prev and not cas_now:
+            self.lic_505_block_s = LIC_328505_EINTBLK_S
+        self.fic_406_cas_prev = cas_now
+        # Half a tick's margin, so the 3 s pulse is exactly 30 ticks of 0.1 s.
+        loops.lic_328505.int_blocked = self.lic_505_block_s > 0.5 * dt
         lic_op = loops.lic_328505.step(level, dt)
+        self.lic_505_block_s = max(self.lic_505_block_s - dt, 0.0)
         l2 = L2_PCT["LT-328505"] if self.l2_stop else None
         self.p007_stopped = low_level_stop(self.p007_stopped, level, l2, L2_HYST_PCT)
         # While FIC-328406 is external its set point is LIC-328505's output on FT-328406's span,

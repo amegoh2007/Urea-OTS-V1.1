@@ -35,7 +35,7 @@ import math
 from dataclasses import dataclass
 from types import MappingProxyType
 
-__all__ = ["PidconSettings", "PIDCON_LOOPS", "UF85_PER_HCHO"]
+__all__ = ["PidconSettings", "PIDCON_LOOPS", "UF85_PER_HCHO", "EXTERNAL_OUTPUT_LIMITS"]
 
 #: UF85 per formaldehyde [-]: FY-335405 is FT-335405 x 1.305 x 0.6 (AC4 PC35.2.13 .10, p. 265), the
 #: formaldehyde in the UF85; the model's FIC-335405 runs on the UF85 itself (decision 160), so a rate
@@ -74,10 +74,10 @@ PIDCON_LOOPS = MappingProxyType({
     # and 329 read on the AC4 page images whose structure the model already builds. Each PV is in
     # its block's engineering unit (m3/h, %, C, bar) or in bar a against the block's bar g, a rate
     # in either. PIC-323202 is block B, PC23.3.1 (p. 89), the vent the model drives (decision 13).
-    # SIC-323901 / 902 (PC23.2.9-10, pp. 85-86) are held on V1's loop: their sheet enables E1 off by
-    # default (E1ENBL D=0) where the model runs SIC-323901 in CAS under LIC-323502, and their CLAMP is
-    # 323P001A / B's stop, which the model does not stop; as PIDCON slaves they part the seed from
-    # V1's law past decision 230's bound (As-Built §CLXVII), so they wait on the process engineer.
+    # SIC-323901 / 902 (PC23.2.9-10, pp. 85-86) run as PIDCON by the process engineer's choice
+    # (2026-12-10, decision 329, handoff B-164), SIC-323901 kept in CAS under LIC-323502 as the model
+    # wires it although the sheet has E1ENBL D=0 and no E1FL; their CLAMP, 323P001A / B's stop, has no
+    # stop in the model to wire. Decision 230's boil-off bound is restated on the result.
     "PIC-322201": PidconSettings(speed1=28.0, speed4=28.0),           # PC22.2.1, p. 34
     "LIC-322502": PidconSettings(speed1=100.0, speed4=100.0),         # PC22.2.4, p. 39
     "PIC-323202": PidconSettings(speed1=100.0, speed4=100.0),         # PC23.3.1, p. 89
@@ -102,4 +102,18 @@ PIDCON_LOOPS = MappingProxyType({
     "LIC-328504": PidconSettings(speed1=100.0, speed4=100.0),         # PC28.2.9, p. 121
     "TIC-328002": PidconSettings(speed1=200.0, speed4=200.0),         # PC28.4.2, p. 124
     "LIC-329505": PidconSettings(speed1=100.0, speed4=100.0),         # PC29.2.17, p. 172
+    "SIC-323901": PidconSettings(speed1=100.0, speed2=100.0, speed4=100.0),  # PC23.2.9, p. 85
+    "SIC-323902": PidconSettings(speed1=100.0, speed2=100.0, speed4=100.0),  # PC23.2.10, p. 86
+})
+
+#: The external output limits AC4 wires (EOLIM 1, EOLL / EOHL) on blocks the model builds, as
+#: (low, high) [%] (decided 2026-12-10, handoff B-164). The PIDCON's MIN-MAX block limits the output
+#: signal after the mode selection, so in every mode (ABB PIDCON pp. 2-34 to 2-35); the engine
+#: applies them as the loop's own output limits. Source: UD-MR-G00-FF-0004 rev 01, read on the page
+#: images: PC23.3.1 p. 89 (PIC-323202, block B), PC28.2.7 p. 119 (LIC-328501), PC28.2.4 p. 115
+#: (FIC-328404). PIC-323202A's 52-100 % (p. 74) is on a block decision 13 leaves unbuilt.
+EXTERNAL_OUTPUT_LIMITS = MappingProxyType({
+    "PIC-323202": (5.0, 100.0),
+    "LIC-328501": (0.0, 70.0),
+    "FIC-328404": (0.0, 75.0),
 })

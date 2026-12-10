@@ -535,3 +535,20 @@ def test_a_save_on_an_empty_or_weak_melt_keeps_ffic_335406_inside_rat_h(w_urea):
     assert station.factor == STATION_FACTOR and station.sp == u335.FFIC_335406_RAT_HI
     Scheduler(schedule, plant).tick()
     assert 0.0 <= station.sp <= u335.FFIC_335406_RAT_HI
+
+
+@pytest.mark.parametrize("path", sorted(SCENARIOS.glob("*.json")), ids=lambda p: p.stem)
+def test_every_shipped_exercise_takes_decision_329s_controls(path):
+    """Saved before decision 329, the six shipped exercises lack the integral block; on load they run
+    the present PIDCON configuration (SIC-323901 / 902 among the 37) and AC4's external output limits,
+    and the new edges start from the plant as saved, so a restore fires no balance and no block."""
+    from ureasim.data.pidcon import EXTERNAL_OUTPUT_LIMITS, PIDCON_LOOPS
+    from ureasim.engine.command import faceplates
+    assert "int_blocked" not in path.read_text(encoding="utf-8")
+    back = snapshot.load(str(path), build_plant()[1])
+    loops = faceplates(back)
+    assert all(loops[t].pidcon for t in PIDCON_LOOPS)
+    assert all((loops[t].op_lo, loops[t].op_hi) == lim for t, lim in EXTERNAL_OUTPUT_LIMITS.items())
+    line = back.units["320K002"]
+    assert line.trip_21_2_prev is bool(back.units["SYN-TRIPS"].trip_21_2) and line.pic_bal_s == 0.0
+    assert back.units["328C004"].lic_505_block_s == 0.0

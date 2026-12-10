@@ -52,9 +52,12 @@ def test_sv32251_and_sv32252_relieve_the_loop_decided_divergence(v1):
     out, res, p_v1 = hist[600]
     pt = res["PT-329201"]
     assert out.m_psv == 0.0 and p_v1 == pytest.approx(159.4509, abs=1e-4)
-    assert pt.relief_lifted and pt.p_syn_bara == pytest.approx(157.8658, abs=1e-4)
-    assert (pt.m_relief_kgh, pt.m_relief_nh3_kgh) == (pytest.approx(209491.7, abs=0.1),
-                                                     pytest.approx(106248.3, abs=0.1))
+    # 157.8658 before decision 329.
+    assert pt.relief_lifted and pt.p_syn_bara == pytest.approx(157.8659, abs=1e-4)
+    # 209491.7 before decision 329.
+    assert (pt.m_relief_kgh, pt.m_relief_nh3_kgh) == (pytest.approx(209491.9, abs=0.1),
+                                                     # 106248.3 before decision 329.
+                                                     pytest.approx(106248.4, abs=0.1))
 
 
 def test_hv_322604_discharges_against_322c001_decided_divergence(v1):
@@ -102,8 +105,10 @@ def test_the_residual_credit_scales_with_the_load_decided_divergence(v1):
     assert pt.resid_credit_kgh == pt.loop_mass_frac * ratio * SYN_LOOP_RESID_DES_KGH
     assert pt.resid_credit_kgh == pytest.approx(1518.9, abs=0.1)
     # 141.5904 before decision 325 (the PIDCON loops' answer to the cut).
-    assert (p_v1, pt.p_syn_bara) == (pytest.approx(141.5905, abs=1e-4),
-                                     pytest.approx(141.6034, abs=1e-4))
+    # 141.5905 before decision 329.
+    assert (p_v1, pt.p_syn_bara) == (pytest.approx(141.5913, abs=1e-4),
+                                     # 141.6034 before decision 329.
+                                     pytest.approx(141.6041, abs=1e-4))
 
 
 def test_the_recondensed_backlog_returns_to_the_sump_decided_divergence(v1):
@@ -130,8 +135,10 @@ def test_the_recondensed_backlog_returns_to_the_sump_decided_divergence(v1):
     rec_kg = sum(r["PT-329201"].m_recond_kgh for _, r, _ in hist[:-1]) * h.DT / 3600.0
     sump = sched.plant.units["322E003"]
     assert rec_kg == pytest.approx(141.59, abs=0.01)
-    assert (s.scrub_holdup_kg, sump.holdup_kg) == (pytest.approx(3631.71, abs=0.01),
-                                                   pytest.approx(3742.69, abs=0.01))
+    # 3631.71 before decision 329.
+    assert (s.scrub_holdup_kg, sump.holdup_kg) == (pytest.approx(3628.57, abs=0.01),
+                                                   # 3742.69 before decision 329.
+                                                   pytest.approx(3739.56, abs=0.01))
 
 
 def test_a_full_sump_holds_its_excess_in_the_scrubber_decided_divergence(v1):
@@ -162,11 +169,14 @@ def test_a_full_sump_holds_its_excess_in_the_scrubber_decided_divergence(v1):
         if k == 300:
             plant.operator["XV-322903"] = s.XV_322903 = True
     hist, sched, s = h.run_both(v1, 900, act, decided=h.ALL - {"B-78"}, check=False)
-    assert hist[299][1]["322E003"].sump.held_kg == pytest.approx(273.97, abs=0.01)
+    # 273.97 before decision 329.
+    assert hist[299][1]["322E003"].sump.held_kg == pytest.approx(274.27, abs=0.01)
     sump = sched.plant.units["322E003"]
     assert sump.held_kg == pytest.approx(0.00, abs=0.01)
-    assert (s.scrub_holdup_kg, sump.holdup_kg) == (pytest.approx(7495.55, abs=0.01),
-                                                   pytest.approx(7605.42, abs=0.01))
+    # 7495.55 before decision 329.
+    assert (s.scrub_holdup_kg, sump.holdup_kg) == (pytest.approx(7494.93, abs=0.01),
+                                                   # 7605.42 before decision 329.
+                                                   pytest.approx(7604.80, abs=0.01))
 
 
 def test_the_forward_pulse_is_drawn_from_the_sump_decided_divergence(v1):
@@ -191,9 +201,11 @@ def test_the_forward_pulse_is_drawn_from_the_sump_decided_divergence(v1):
             plant.operator["HIC-322602"] = s.HIC_322602 = 60.0
     hist, sched, s = h.run_both(v1, 1200, act, decided=h.ALL - {"B-78"}, check=False)
     pulse_kg = sum(r["322R001"].m_fwd_kgh for _, r, _ in hist) * h.DT / 3600.0
-    assert pulse_kg == pytest.approx(671.58, abs=0.01)
+    # 671.58 before decision 329.
+    assert pulse_kg == pytest.approx(671.26, abs=0.01)
     assert (s.scrub_holdup_kg, sched.plant.units["322E003"].holdup_kg) == (
-        pytest.approx(3168.95, abs=0.01), pytest.approx(2697.15, abs=0.01))
+        # 2697.15, 3168.95 before decision 329.
+        pytest.approx(3165.81, abs=0.01), pytest.approx(2694.29, abs=0.01))
 
 
 def test_the_mushy_zone_holds_back_into_the_sump_decided_divergence():
@@ -251,9 +263,12 @@ def test_the_vapour_inventory_node_decided_divergence(v1):
     hist, sched, s = h.run_both(v1, 1200, act, decided=h.ALL - {"B-77"}, check=False)
     _, res, p_v1 = hist[-1]
     pt = res["PT-329201"]
-    assert (p_v1, pt.p_syn_bara) == (pytest.approx(141.3400, abs=1e-4),
-                                     pytest.approx(140.6789, abs=1e-4))
-    assert sched.plant.units["322R001"].m_liq_kg == pytest.approx(137389.60, abs=0.01)
+    # 141.3400 before decision 329.
+    assert (p_v1, pt.p_syn_bara) == (pytest.approx(141.3354, abs=1e-4),
+                                     # 140.6789 before decision 329.
+                                     pytest.approx(140.6787, abs=1e-4))
+    # 137389.60 before decision 329.
+    assert sched.plant.units["322R001"].m_liq_kg == pytest.approx(137389.25, abs=0.01)
     assert (pt.c_vap_kg_per_bar, pt.c_buf_kg_per_bar) == (pytest.approx(75.19, abs=0.01),
                                                          pytest.approx(2110.84, abs=0.01))
 
@@ -273,8 +288,8 @@ def test_the_trips_as_ac4_executes_them_decided_divergence(v1, case):
     left XV-322902 and XV-322903 open, both at 139.4947 / 139.5184; V1's side moves too, through
     the steam network it shares with the port). With 21.2's three timers off-delays and FY-322403's L2
     at 8 500 Nm3/h (decisions 249 and 250): after 321P002B's fault AC4 holds 21.2 for its 5 min, so a
-    minute on no flag is lost, the valves stand open and both sides stand at 139.3156 (139.3157 before session 155's steam cascades on PIDCON, 139.3108 before decision 301) bar a; the CO2
-    cut trips 21.2 5 s after the feed falls below its L2, 139.6995 / 139.8327 (139.6998 before session 155's steam cascades on PIDCON; 139.5237 / 140.8033 before
+    minute on no flag is lost, the valves stand open and both sides stand at 139.3158 (139.3156 before decision 329, 139.3157 before session 155's steam cascades on PIDCON, 139.3108 before decision 301) bar a; the CO2
+    cut trips 21.2 5 s after the feed falls below its L2, 139.6995 / 139.8328 (139.8327 before decision 329; 139.6998 before session 155's steam cascades on PIDCON; 139.5237 / 140.8033 before
     decision 301) bar a (139.5247 before the
     separators' ejectors broke on the plant's bracket, decision 251).)"""
     def act(k, plant, s):
@@ -301,8 +316,8 @@ def test_the_trips_as_ac4_executes_them_decided_divergence(v1, case):
     assert ends[True][1:5] == (False, False, not lost, not lost)
     assert ends[False][6:8] == (True, True)
     assert ends[True][6:] == (not lost,) * 4
-    assert (ends[False][5], ends[True][5]) == {"fault": (139.3156, 139.3156),
-                                               "co2": (139.6995, 139.8327)}[case]
+    assert (ends[False][5], ends[True][5]) == {"fault": (139.3158, 139.3158),
+                                               "co2": (139.6995, 139.8328)}[case]
 
 
 def _the_loop_at_130_7(k, plant, s):
@@ -323,8 +338,10 @@ def test_the_loop_condenses_no_more_than_its_bubble_point_decided_divergence(v1)
     first, last = hist[0][1]["322E002"].holdup, res["322E002"].holdup
     assert first.sat_frac == pytest.approx(0.8464, abs=1e-4) and last.sat_frac == 1.0
     # 121.812 before decisions 324 and 325 (the PIDCON loops' answer to the transient).
-    assert last.condenser.p_bub_bara == pytest.approx(121.876, abs=1e-3)
-    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(130.4297, abs=1e-4),
+    # 121.876 before decision 329.
+    assert last.condenser.p_bub_bara == pytest.approx(121.874, abs=1e-3)
+    # 130.4297 before decision 329.
+    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(130.4292, abs=1e-4),
                                                    pytest.approx(130.5031, abs=1e-4))
 
 
@@ -344,7 +361,8 @@ def test_the_reactor_liquor_stands_at_its_bubble_point_decided_divergence(v1):
     assert s.react_T_node[3] > last.t_bub_c
     assert max(last.t_nodes_c) <= last.t_bub_c + 1e-9
     assert last.t_nodes_c[3] == pytest.approx(180.067, abs=1e-3)
-    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(130.5113, abs=1e-4),
+    # 130.5113 before decision 329.
+    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(130.5110, abs=1e-4),
                                                    pytest.approx(130.5031, abs=1e-4))
 
 
@@ -371,7 +389,8 @@ def test_the_reactor_ceiling_stands_its_margin_above_the_design_top_decided_dive
     assert first.t_nodes_c[3] == pytest.approx(183.0, abs=1e-9)
     assert min(step[1]["322R001"].boil_kgh for step in before) > 29.9
     # 32.1555 before decision 325.
-    assert last.boil_kgh == pytest.approx(32.1531, abs=1e-4)
+    # 32.1531 before decision 329.
+    assert last.boil_kgh == pytest.approx(32.1378, abs=1e-4)
     assert max(last.t_nodes_c) <= last.t_bub_c + 1e-9
 
 
@@ -400,17 +419,23 @@ def test_the_saturation_fraction_solved_on_the_tick_decided_divergence(v1):
     assert res["322E002"].holdup.condenser.liq_kgh == pytest.approx(out.hpcc["liq_kgh"], rel=1e-4)
     (a, ra, _), (b, rb, p_v1) = hist[299], hist[300]
     # 225034.8, 135314.7 and 135323.1 below before decision 325.
-    assert (a.hpcc["liq_kgh"], b.hpcc["liq_kgh"]) == (pytest.approx(3751.6, abs=0.1),
-                                                     pytest.approx(224870.2, abs=0.1))
+    # 3751.6 before decision 329.
+    assert (a.hpcc["liq_kgh"], b.hpcc["liq_kgh"]) == (pytest.approx(3751.1, abs=0.1),
+                                                     # 224870.2 before decision 329.
+                                                     pytest.approx(224886.3, abs=0.1))
     assert (a.hpcc["P_bub"], b.hpcc["P_bub"]) == (pytest.approx(171.82, abs=0.01),
                                                  pytest.approx(220.28, abs=0.01))
     assert p_v1 == pytest.approx(152.5037, abs=1e-4)
     hp = rb["322E002"].holdup
     assert (hp.condenser.liq_kgh, hp.condenser.p_bub_bara, hp.sat_frac) == (
-        pytest.approx(135257.1, abs=0.1), pytest.approx(175.56, abs=0.01),
-        pytest.approx(0.5279, abs=1e-4))
-    assert ra["322E002"].holdup.condenser.liq_kgh == pytest.approx(135265.3, abs=0.1)
-    assert rb["PT-329201"].p_syn_bara == pytest.approx(141.3366, abs=1e-4)
+        # 135257.1, 175.56 before decision 329.
+        pytest.approx(135223.4, abs=0.1), pytest.approx(175.57, abs=0.01),
+        # 0.5279 before decision 329.
+        pytest.approx(0.5277, abs=1e-4))
+    # 135265.3 before decision 329.
+    assert ra["322E002"].holdup.condenser.liq_kgh == pytest.approx(135231.7, abs=0.1)
+    # 141.3366 before decision 329.
+    assert rb["PT-329201"].p_syn_bara == pytest.approx(141.3369, abs=1e-4)
 
 
 def test_322e003s_capacity_on_its_shells_effectiveness_decided_divergence(v1):
@@ -436,7 +461,8 @@ def test_322e003s_capacity_on_its_shells_effectiveness_decided_divergence(v1):
         pytest.approx(0.96947, abs=1e-5), pytest.approx(629.9, abs=0.1),
         pytest.approx(140.7049, abs=1e-4))
     assert (sc.rho_cond, sc.scrubber.uncond_kgh, res["PT-329201"].p_syn_bara) == (
-        pytest.approx(0.99705, abs=1e-5), pytest.approx(112.6, abs=0.1),
+        # 112.6 before decision 329.
+        pytest.approx(0.99705, abs=1e-5), pytest.approx(112.8, abs=0.1),
         pytest.approx(140.7010, abs=1e-4))
     assert sc.ccw.m_ccw_kgh == pytest.approx(296659.0, abs=1.0)
     assert sc.scrubber.q_ccw_kw == pytest.approx(5313.7, abs=0.1)
@@ -508,16 +534,19 @@ def test_322e001s_full_sump_holds_its_excess_back_decided_divergence(v1):
                 lic.mode, lic.op = "MAN", 10.0
     hist, _, _ = h.run_both(v1, 2201, act, decided=h.ALL, check=False)
     full = next(k for k, (_, res, _) in enumerate(hist) if res["322E001"].sump.level_pct >= 100.0)
-    assert full == 1401 and hist[full][0].sump.level_pct == 100.0
+    assert full == 1404 and hist[full][0].sump.level_pct == 100.0
     assert hist[full - 1][1]["PT-329201"].p_syn_bara == hist[full - 1][2]
     out, res, p_v1 = hist[2200]
     sp = res["322E001"].sump
     assert (out.sump.level_pct, out.sump.held_kg) == (100.0, 0.0)
     # 2229.54 before decisions 324 and 325.
-    assert (sp.level_pct, sp.held_kg) == (100.0, pytest.approx(2229.73, abs=0.01))
+    # 2229.73 before decision 329.
+    assert (sp.level_pct, sp.held_kg) == (100.0, pytest.approx(2214.55, abs=0.01))
     # 142.0010 and 141.0457 before decisions 324 and 325.
-    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(142.0017, abs=1e-4),
-                                                   pytest.approx(141.0458, abs=1e-4))
+    # 142.0017 before decision 329.
+    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(142.0058, abs=1e-4),
+                                                   # 141.0458 before decision 329.
+                                                   pytest.approx(141.0476, abs=1e-4))
 
 
 def test_322e001s_tubes_standing_full_hold_the_liquor_back_in_the_reactor_decided_divergence(v1):
@@ -560,9 +589,9 @@ def test_322e001s_tubes_standing_full_hold_the_liquor_back_in_the_reactor_decide
                 lic.mode, lic.op = "MAN", 10.0
     hist, _, s = h.run_both(v1, 6001, act, decided=h.ALL, check=False)
     full = next(k for k, (_, res, _) in enumerate(hist) if res["322E001"].sump.level_pct >= 100.0)
-    assert full == 1401 and hist[full][0].sump.level_pct == 100.0
+    assert full == 1404 and hist[full][0].sump.level_pct == 100.0
     capped = next(k for k, (_, res, _) in enumerate(hist) if res["322R001"].m_out_kgh < 226000.0)
-    assert capped == 2177
+    assert capped == 2191   # 2177 before decision 329
     assert all(res["322E001"].sump.backup_kgh == 0.0 for _, res, _ in hist)
     out, res, p_v1 = hist[6000]
     sp, st, rr = res["322E001"].sump, res["322E001"].stripper, res["322R001"]
@@ -570,16 +599,24 @@ def test_322e001s_tubes_standing_full_hold_the_liquor_back_in_the_reactor_decide
     held, take, m_out = (sum(f(r) for r in pair) / 2.0 for f in (
         lambda r: r["322E001"].sump.held_kg, lambda r: r["322E001"].sump.take_kgh,
         lambda r: r["322R001"].m_out_kgh))
-    assert (out.sump.held_kg, held) == (0.0, pytest.approx(8401.1, abs=0.1))
+    # 8401.1 before decision 329.
+    assert (out.sump.held_kg, held) == (0.0, pytest.approx(8400.8, abs=0.1))
     assert st.submerged_frac == pytest.approx(0.9669, abs=1e-4)
     # 26615.6, 32000.2, 146.6694 and 140.0131 before decisions 324 and 325.
-    assert (take, m_out) == (pytest.approx(26616.6, abs=1.0), pytest.approx(31999.2, abs=1.0))
-    assert (s.react_level_pct, rr.level_pct) == (pytest.approx(80.338, abs=1e-3),
-                                                 pytest.approx(85.956, abs=1e-3))
-    assert (out.sump.tt_322004_c, sp.tt_322004_c) == (pytest.approx(165.63, abs=0.01),
-                                                      pytest.approx(141.57, abs=0.01))
-    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(146.6715, abs=1e-4),
-                                                   pytest.approx(140.0132, abs=1e-4))
+    # 26616.6, 31999.2 before decision 329.
+    assert (take, m_out) == (pytest.approx(26670, abs=1.0), pytest.approx(32130, abs=1.0))
+    # 80.338 before decision 329.
+    assert (s.react_level_pct, rr.level_pct) == (pytest.approx(80.313, abs=1e-3),
+                                                 # 85.956 before decision 329.
+                                                 pytest.approx(85.909, abs=1e-3))
+    # 165.63 before decision 329.
+    assert (out.sump.tt_322004_c, sp.tt_322004_c) == (pytest.approx(165.69, abs=0.01),
+                                                      # 141.57 before decision 329.
+                                                      pytest.approx(141.59, abs=0.01))
+    # 146.6715 before decision 329.
+    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(146.6532, abs=1e-4),
+                                                   # 140.0132 before decision 329.
+                                                   pytest.approx(140.0038, abs=1e-4))
 
 
 def _mean(hist, value, first: int, last: int) -> float:
@@ -622,9 +659,12 @@ def test_the_melts_bubble_pressure_rises_below_its_azeotrope_decided_divergence(
     c = res["322E002"].holdup
     assert (c.condenser.melt_nc, out.hpcc["L_hpcc"]) == (pytest.approx(2.5329, abs=1e-4),
                                                          pytest.approx(2.5201, abs=1e-4))
-    assert (c.condenser.p_bub_bara, out.hpcc["P_bub"]) == (pytest.approx(172.333, abs=1e-3),
-                                                           pytest.approx(134.236, abs=1e-3))
-    assert c.sat_frac == pytest.approx(0.58634, abs=1e-5)
+    # 172.333 before decision 329.
+    assert (c.condenser.p_bub_bara, out.hpcc["P_bub"]) == (pytest.approx(172.329, abs=1e-3),
+                                                           # 134.236 before decision 329.
+                                                           pytest.approx(134.238, abs=1e-3))
+    # 0.58634 before decision 329.
+    assert c.sat_frac == pytest.approx(0.58639, abs=1e-5)
 
     def liq(row):
         return row[1]["322E002"].holdup.condenser.liq_th
@@ -639,13 +679,15 @@ def test_the_melts_bubble_pressure_rises_below_its_azeotrope_decided_divergence(
         return row[2]
 
     assert (_mean(hist, liq, 501, 1500), _mean(hist, liq_v1, 501, 1500)) == (
-        pytest.approx(44.78, abs=0.1), pytest.approx(204.81, abs=0.05))
+        # 204.81 before decision 329.
+        pytest.approx(44.78, abs=0.1), pytest.approx(204.72, abs=0.05))
     assert (_mean(hist, p, 901, 1100), _mean(hist, p_v1, 901, 1100)) == (
         pytest.approx(147.410, abs=0.005), pytest.approx(140.9736, abs=5e-4))
     over = next(k for k, row in enumerate(hist) if p(row) >= 154.0)
     assert 1800 < over <= 2000
     # 154.967 before decisions 324 and 325.
-    assert max(p(row) for row in hist) == pytest.approx(155.000, abs=0.01)
+    # 155.000 before decision 329.
+    assert max(p(row) for row in hist) == pytest.approx(154.97, abs=0.01)
     assert _mean(hist, p, 1801, 2000) == pytest.approx(154.21, abs=0.03)
     assert max(p_v1(row) for row in hist) < 141.7
 
@@ -673,16 +715,24 @@ def test_323d001s_liquor_reaches_322e003_as_it_is_decided_divergence(v1):
                                   "op": 100.0}, None)
     hist, _, _ = h.run_both(v1, 2401, act, decided=h.ALL, check=False)
     out, res, p_v1 = hist[2400]
-    assert res["323E003"].w_308["H2O"] == pytest.approx(0.33447, abs=1e-5)
+    # 0.33447 before decision 329.
+    assert res["323E003"].w_308["H2O"] == pytest.approx(0.33454, abs=1e-5)
     rr = res["322R001"].reaction
-    assert (out.react["W_feed"], rr.w_feed) == (pytest.approx(0.40104, abs=1e-5),
-                                                pytest.approx(0.41318, abs=1e-5))
+    # 0.40104 before decision 329.
+    assert (out.react["W_feed"], rr.w_feed) == (pytest.approx(0.40144, abs=1e-5),
+                                                # 0.41318 before decision 329.
+                                                pytest.approx(0.41364, abs=1e-5))
     assert (out.scrub["T_overflow"], res["322E003"].scrubber.t_overflow_c) == (
-        pytest.approx(164.215, abs=1e-3), pytest.approx(163.625, abs=1e-3))
-    assert (out.react["X_conv"], rr.x_conv) == (pytest.approx(0.53942, abs=1e-5),
-                                                pytest.approx(0.53751, abs=1e-5))
-    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(140.7126, abs=1e-4),
-                                                   pytest.approx(140.7215, abs=1e-4))
+        # 163.625, 164.215 before decision 329.
+        pytest.approx(164.059, abs=1e-3), pytest.approx(163.438, abs=1e-3))
+    # 0.53942 before decision 329.
+    assert (out.react["X_conv"], rr.x_conv) == (pytest.approx(0.53922, abs=1e-5),
+                                                # 0.53751 before decision 329.
+                                                pytest.approx(0.53728, abs=1e-5))
+    # 140.7126 before decision 329.
+    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(140.7157, abs=1e-4),
+                                                   # 140.7215 before decision 329.
+                                                   pytest.approx(140.7246, abs=1e-4))
 
 
 def test_308s_composition_reaches_322e003_a_line_residence_late_decided_divergence():
@@ -719,14 +769,21 @@ def test_308s_composition_reaches_322e003_a_line_residence_late_decided_divergen
     assert hist[0][0] == hist[0][1]
     t0, w0 = hist[5][1][0], hist[5][1][1]
     tear, line = hist[255]
-    assert (t0 - tear[0], t0 - line[0]) == (pytest.approx(0.0439, abs=1e-4),
-                                            pytest.approx(0.0026, abs=1e-4))
-    assert (tear[1] - w0, line[1] - w0) == (pytest.approx(0.00102, abs=1e-5),
-                                            pytest.approx(0.00004, abs=1e-5))
+    # 0.0439 before decision 329.
+    assert (t0 - tear[0], t0 - line[0]) == (pytest.approx(0.0553, abs=1e-4),
+                                            # 0.0026 before decision 329.
+                                            pytest.approx(0.0102, abs=1e-4))
+    # 0.00102 before decision 329.
+    assert (tear[1] - w0, line[1] - w0) == (pytest.approx(0.00111, abs=1e-5),
+                                            # 0.00004 before decision 329.
+                                            pytest.approx(0.00012, abs=1e-5))
     tear, line = hist[600]
-    assert (tear[0], line[0]) == (pytest.approx(164.9028, abs=1e-4),
-                                  pytest.approx(164.9239, abs=1e-4))
-    assert (tear[1], line[1]) == (pytest.approx(0.40094, abs=1e-5), pytest.approx(0.39983, abs=1e-5))
+    # 164.9028 before decision 329.
+    assert (tear[0], line[0]) == (pytest.approx(164.8599, abs=1e-4),
+                                  # 164.9239 before decision 329.
+                                  pytest.approx(164.8844, abs=1e-4))
+    # 0.39983, 0.40094 before decision 329.
+    assert (tear[1], line[1]) == (pytest.approx(0.40112, abs=1e-5), pytest.approx(0.40003, abs=1e-5))
 
 
 def test_the_reactors_pt_on_its_feed_lines_design_drop_decided_divergence():

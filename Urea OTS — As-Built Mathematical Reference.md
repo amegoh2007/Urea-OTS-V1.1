@@ -32333,7 +32333,8 @@ holdup 0.0237 to 0.0239 kg, 323C003's 0.02204 to 0.01929, 328C002's flows 2.151e
 
 * External output limits the model does not carry: PIC-323202B 5-100 % (p. 89), PIC-323202A 52-100 % (p. 74, block
   not built), LIC-328501 0-70 % (p. 119), FIC-328404 0-75 % (p. 115).
-* PIC-322203 (pp. 36-37): a 3 s BAL pulse when DEV < 0 and OUTP < 2 %, BALREF 40 %, an anti-closure kick.
+* PIC-322203 (pp. 36-37): misread here; read at 400 dpi in §CLXX.3 (trip 21.2's 10 s BAL at 40 %, and the
+  integral block at DEV < 0 with OUTP < 2 %).
 * TIC-328012 is the master of FIC-329402 (E1, BALIN; pp. 166-167); the model's FIC-329402 is in CAS with no remote set
   point (V1). TIC-328012's MV is TDY-328012, a computed value.
 * TIC-328008's MV is computed from TT-328008 x 1.8229 and (PT-328202 + 1.01) x 15.4815 less 112.33 (p. 123); its sign
@@ -32870,3 +32871,87 @@ integration when EINTBE is 1. Nothing here changes a constant.
   T - T_746 and its output drives nothing. P. 167: FIC-329402's EXTREF1 = TIC-328012's OUTP / 100 x MAX, E1ENBL 1,
   BALOUT to TIC-328012's BALIN, the cascade decision 27 measured to run away on V1's PV and decision 120 signed off
   as V1 (B-48). **Closed on those decisions.**
+
+# Part CLXX — Session 158: B-164's four AC4 mechanisms built (decision 329)
+
+The process engineer's choices on B-164 (2026-12-10): SIC-323901 / 902 on PIDCON with decision 230's bound restated,
+AC4's external output limits, PIC-322203's trip balance and integral block, LIC-328505's 3 s integral clear. Every
+sheet below is UD-MR-G00-FF-0004 rev 01 (AC4), read on its page image; the PIDCON pins are ABB's PIDCON guide
+UD-MR-G00-DZ-0045-007 (`Soft copy\10`). Before the build, every input that matters was re-read at 300-400 dpi:
+three of the four monoflops in question have an inverted input.
+
+## CLXX.1 The integral block (EINTBLK)
+
+ABB: EINTBLK with EINTBE 1 is the "blocking and clearing of the integration function" (terminal 130, "resetting to
+zero"); the controller is G(s) = GAIN (1 + 1 / (s TI) + s TD / (1 + s TF)) and DEV = MV - WSP (p. 2-28). With the
+integral at zero the positional PIDCON is its proportional part. The model's loops are in velocity form, so the block
+is rendered as the output that part gives, and the velocity form resumes from it when the block drops:
+
+    OP = clamp(act Kc (SP - PV), OP_lo, OP_hi)        while EINTBLK
+
+`ProcessLoop.int_blocked`, False by default (every step as before), held by the unit that wires it. The D part is left
+out: both blocks that wire EINTBLK have TD 0 (pp. 36, 117).
+
+## CLXX.2 LIC-328505 (pp. 117-118)
+
+PC28.2.6 .6 is a MONO, TP 3 s, whose input, FIC-328406's E1, is inverted: the pulse fires when FIC-328406 leaves
+cascade, and drives LIC-328505's EINTBLK (EINTBE D=1). LIC-328505 then takes LV-328505 back on its proportional part
+for 30 ticks of 0.1 s. Measured from the design seed, FIC-328406 in CAS for 60 s and then MAN: 42.05 % for 30 ticks
+(Kc 1.45 times the 29 % deviation) and its integral from there; V1's side (`eintblk=False`) holds the 100 % its
+integral reached. `data.unit_328c004.LIC_328505_EINTBLK_S`; `units.desorption.second_desorber`.
+
+## CLXX.3 PIC-322203 (pp. 35-37), session 155's register corrected
+
+Session 155's register gave "a 3 s BAL pulse when DEV < 0 and OUTP < 2 %". The sheets read otherwise:
+
+* PC22.2.2 .2 (p. 35): a MONO, TP 10 s, on TRIP_21_2_FLAG1 inverted, into BALIN; BALREF 40 % (p. 36).
+* .4 (p. 37): a MONO, TP 3 s, on the block's BAL inverted, into AUTOFL: BAL's end returns the controller in AUTO.
+* .5 to .7 (p. 37): DEV < 0 and OUTP < 2 % into EINTBLK (EINTBE D=1).
+* .3 (p. 35): a MOVE of a constant 1 onto HIC-322203's MAN, nothing to build.
+
+Built in `CO2FeedLine._pic_322203`: on trip 21.2's rising edge (the signal PIC-329204's monoflop reads), 100 ticks of
+`hold` at 40 %, then AUTO; otherwise the block on the last tick's DEV and OUTP, then V1's step. At the design seed the
+line stands 23.8 bar below the set point with the vent shut, so the block holds and the output stays 0, as V1's.
+Measured, a trip from the seed: 40 % for 10 s, then the integral closes the vent in about 4 s and the block holds it
+shut; V1's side stays shut. `data.unit_320.PIC_322203_BAL_S`, `_BALREF_PCT`, `_EINTBLK_OP_PCT`; `ac4_pc22_2_2=False`
+is V1's.
+
+## CLXX.4 External output limits
+
+`data.pidcon.EXTERNAL_OUTPUT_LIMITS`: PIC-323202 (block B) 5-100 % (p. 89), LIC-328501 0-70 % (p. 119), FIC-328404
+0-75 % (p. 115), applied by `configure_pidcon` on the engine's plant only. The MIN-MAX block limits the output after the
+mode selection, so in every mode (ABB pp. 2-34 to 2-35). The design outputs, 36.4, 29.4 and 56.7 %, lie inside them.
+
+## CLXX.5 SIC-323901 / 902 on PIDCON; decision 230's bound
+
+Pages 85-86: PIDCON23 / 24, REVACT 1, SPEED1, 2, 3 and 4 100, E1ENBL D=0 and no E1FL terminal, CLAMP on
+CTRL_A / B_CLAMP_NOT inverted, EOLIM 1 (0-100 %) on 901 and 0 on 902. Both join `PIDCON_LOOPS` (37 loops);
+SIC-323901 stays in CAS under LIC-323502, as the model wires it, though nothing on the sheet orders E1 (an observation,
+not built). Measured on the finished tree, the seed's parting from V1's law at 600 s (`test_recirc.py`): 1.92e-5 on the
+flows (bound 6e-5) and 6.0231e-3 on 323F010's boil-off, session 155's 6.023e-3. The boil-off bound is restated at
+6.1e-3.
+
+## CLXX.6 Saves
+
+`data.retired_state.ADDED_ATTRIBUTES` gains the new fields. A save lacking `int_blocked` predates the decision: on load
+it runs `configure_pidcon` (the 37 loops and the limits), and the two edges start from the plant as saved (trip 21.2's
+latch, FIC-328406's mode), so a restore fires neither. The six shipped exercises load so.
+
+## CLXX.7 Pins moved
+
+Every move below was attributed by running the test with part of the decision undone (a pytest plugin on
+`configure_pidcon`'s maps and `SecondDesorber.eintblk`, `Tests and Reports\reports\Session_158_b164_builds`): with
+SIC-323901 / 902 off PIDCON every pin returns but two, and those two (B-103, B-104) return with the output limits off
+as well: PIC-323202B stands on its 5 % floor from 75.9 s in that transient, AC4's limit doing what it is for. No pin
+moved for LIC-328505's clear; PIC-322203's harness runs V1's side (`ac4_pc22_2_2=False` in `harness_plant`). Old to
+new, each line marked in its test ("before decision 329"):
+
+* `test_synthesis_loop_decided_equivalence.py`: 0.0439 to 0.0552936; 0.0026 to 0.0101609; 0.00102 to 0.00110843; 4e-05 to 0.000124048; 164.9028 to 164.86; 164.9239 to 164.884; 0.40094 to 0.401123; 0.39983 to 0.400025; 2229.73 to 2214.55; 142.0017 to 142.006; 141.0458 to 141.048; 112.6 to 112.783; 0.33447 to 0.334538; 0.40104 to 0.401442; 0.41318 to 0.413641; 164.215 to 164.059; 163.625 to 163.438; 0.53942 to 0.53922; 0.53751 to 0.537284; 140.7126 to 140.716; 140.7215 to 140.725; 32.1531 to 32.1378; 157.8658 to 157.866; 209491.7 to 209492; 106248.3 to 106248; 273.97 to 274.274; 7495.55 to 7494.93; 7605.42 to 7604.8; 3751.6 to 3751.1; 224870.2 to 224886; 135257.1 to 135223; 175.56 to 175.572; 0.5279 to 0.527749; 135265.3 to 135232; 141.3366 to 141.337; 141.5905 to 141.591; 141.6034 to 141.604; 671.58 to 671.265; 3168.95 to 3165.81; 2697.15 to 2694.29; 141.34 to 141.335; 140.6789 to 140.679; 137389.6 to 137389; 3631.71 to 3628.57; 3742.69 to 3739.56; 121.876 to 121.874; 130.4297 to 130.429; 130.5113 to 130.511; 172.333 to 172.329; 134.236 to 134.238; 0.58634 to 0.586395; 204.81 to 204.716; 155.0 to 154.973; 8401.1 to 8400.77; 26616.6 to 26669.8; 31999.2 to 32129.9; 80.338 to 80.3128; 85.956 to 85.9085; 165.63 to 165.689; 141.57 to 141.593; 146.6715 to 146.653; 140.0132 to 140.004.
+* `test_recirc.py`: 2.385e-05 to 2.39679e-05; 1.754e-06 to 2.03346e-07; 2.154e-05 to 2.15507e-05; 1.36e-05 to 1.2933e-05; 1.99e-05 to 1.92024e-05; 0.0239 to 0.0167533; 9.29e-05 to 0.000102237; 5.138e-05 to 5.1145e-05; 0.01929 to 0.0191379; -0.0257 to -0.0241165; -0.0845 to -0.0847569.
+* `test_dynamic_audit.py`: -317.974 to -317.945.
+* `test_synthesis_loop_equivalence.py`: 141.0391 to 141.0389 (329P006A lost); 154.4543 to 154.4556 (22.2's divergence).
+* `test_synthesis_loop_decided_equivalence.py`, exact: the sump full at tick 1 401 to 1 404 (B-103, B-104); the tubes'
+  cap at tick 2 177 to 2 191 (B-104); trips 139.3156 to 139.3158 (fault) and 139.8327 to 139.8328 (CO2).
+* `test_recirc.py`, a bound: 323D011's flows, decision 233's, 3.3e-4 to 3.4e-4, 323E011's 718A measured 3.312e-4
+  (3.292e-4 before). The process engineer restated decision 230's bound only; this one is restated as the same class
+  of move and flagged in the session's report.

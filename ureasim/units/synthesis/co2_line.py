@@ -105,6 +105,9 @@ from ureasim.data.unit_320 import (
     CO2_VENT_P_BARA,
     CO2_VENT_T_DES_K,
     FEED_CO2_LINE_KG,
+    PIC_322203_BAL_S,
+    PIC_322203_BALREF_PCT,
+    PIC_322203_EINTBLK_OP_PCT,
     PIC_322203_KC,
     PIC_322203_SP_HI_BARA,
     PIC_322203_SP_LO_BARA,
@@ -284,9 +287,48 @@ class CO2FeedLine:
     line_state: dict = field(default_factory=dict)
     #: SV32064, the line's certified relief (B-83).
     sv_32064: GasReliefValve = field(default_factory=sv_32064)
+    #: AC4's PC22.2.2 logic on PIC-322203 (B-164): trip 21.2's 10 s balance at 40 % and the
+    #: integral block near shut; False is V1's, neither. The trip on the tick before, and the
+    #: balance's time left [s].
+    ac4_pc22_2_2: bool = True
+    trip_21_2_prev: bool = False
+    pic_bal_s: float = 0.0
+
+    def _pic_322203(self, pic: ProcessLoop, trip_21_2: bool, dt: float) -> None:
+        """PIC-322203's tick, with AC4 PC22.2.2's trip balance and integral block (B-164).
+
+        Process utility
+        ---------------
+        When trip 21.2 takes the CO2 away the line vent is opened to 40 % for 10 s, so the line
+        is relieved to the LP safe header at once instead of waiting on a controller sitting shut,
+        and the controller then resumes in AUTO from that opening. While the line sits below its
+        set point with the vent within 2 % of shut, the integral is blocked and cleared, so it
+        does not wind the valve on its seat and the vent answers the next rise on its
+        proportional part.
+
+        Logic (AC4 pp. 35-37)
+        -----
+            trip 21.2 rising        -> BAL for 10 s, OUTP = BALREF 40 %
+            BAL falling             -> AUTOFL: mode AUTO
+            DEV = PV - SP < 0 and OUTP < 2 %, on the last tick's values -> EINTBLK
+        """
+        if not self.ac4_pc22_2_2:
+            pic.step(pic.pv, dt)
+            return
+        if trip_21_2 and not self.trip_21_2_prev:
+            self.pic_bal_s = PIC_322203_BAL_S
+        self.trip_21_2_prev = trip_21_2
+        if self.pic_bal_s > 0.5 * dt:     # half a tick's margin: the pulse is 100 ticks
+            pic.hold(pic.pv, PIC_322203_BALREF_PCT, dt)
+            self.pic_bal_s = max(self.pic_bal_s - dt, 0.0)
+            if self.pic_bal_s <= 0.5 * dt:
+                pic.set_mode("AUTO")
+            return
+        pic.int_blocked = pic.pv - pic.sp < 0.0 and pic.op < PIC_322203_EINTBLK_OP_PCT
+        pic.step(pic.pv, dt)
 
     def step(self, pic: ProcessLoop, raw_demand_th: float,
-             syn_bara: float, dt: float) -> CO2LineResult:
+             syn_bara: float, dt: float, trip_21_2: bool = False) -> CO2LineResult:
         """Advance the vent loop, the boundary feed and the node by one tick.
 
         The order is the plant's own and is not interchangeable. In particular the two branch
@@ -299,7 +341,7 @@ class CO2FeedLine:
         # ----- PV-322203 effective opening ------------------------------------------------
         # The greater of the operator's hand-station minimum and the controller's output, so
         # HIC-322203 can force a vent open but cannot force one shut.
-        pic.step(pic.pv, dt)
+        self._pic_322203(pic, trip_21_2, dt)
         vent_opening = clamp(max(self.hic_min_pct, pic.op), 0.0, 100.0)
         feed_factor = 1.0 if self.xv_322902_open else 0.0
 

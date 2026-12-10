@@ -46,7 +46,7 @@ from ureasim.engine.plant import (
     synthesis_loop,
 )
 from ureasim.control.process_loop import ProcessLoop
-from ureasim.data.pidcon import PIDCON_LOOPS
+from ureasim.data.pidcon import EXTERNAL_OUTPUT_LIMITS, PIDCON_LOOPS
 from ureasim.engine.plant.boundary import boundary_values, operator_seeds
 from ureasim.engine.plant.evaporation import DOSING, MOTIVE, TRAIN, TRIPS_35
 from ureasim.engine.plant.steam import USERS
@@ -136,3 +136,9 @@ def configure_pidcon(plant: PlantState) -> None:
             raise ValueError(f"{tag}: no ProcessLoop of that tag on the plant to run as PIDCON")
         loop.pidcon = True
         loop.speed1, loop.speed2, loop.speed4 = cfg.speed1, cfg.speed2, cfg.speed4
+    # AC4's external output limits (B-164): on the engine's plant only, as the ramps.
+    for tag, (lo, hi) in EXTERNAL_OUTPUT_LIMITS.items():
+        loop = found.get(tag)
+        if not isinstance(loop, ProcessLoop):
+            raise ValueError(f"{tag}: no ProcessLoop of that tag on the plant to limit")
+        loop.op_lo, loop.op_hi = lo, hi

@@ -163,7 +163,8 @@ def test_the_loop_books_what_its_holdups_hold(disturbed):
     for tag, booked in disturbed.booked.items():
         change = disturbed.end[tag] - disturbed.start[tag]
         assert booked == pytest.approx(change, abs=1.0e-6), tag
-    assert disturbed.end["322E001"] - disturbed.start["322E001"] == pytest.approx(-317.974,
+    # -317.974 before decision 329.
+    assert disturbed.end["322E001"] - disturbed.start["322E001"] == pytest.approx(-317.945,
                                                                                     abs=1e-3)
 
 

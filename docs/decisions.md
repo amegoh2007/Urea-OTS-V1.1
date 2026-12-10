@@ -1881,3 +1881,14 @@ decision on an item.
      TIC-323012's PV. A display change only: no state, equation or loop changed. Book2 agrees on TT-323014 (108.3 C
      against 106) and TT-323010 (43.6 against 43); the plant's TT-323005 reads 92.8 C against PFD 321's 74 (B-163).
      As-Built §CLXVI.5.
+329. **B-164's four AC4 mechanisms are built** (2026-12-10, session 158; the process engineer's choices on B-164).
+     (1) SIC-323901 / 902 run as PIDCON (AC4 pp. 85-86, SPEED1 / 2 / 4 100), SIC-323901 kept in CAS under LIC-323502
+     although the sheet has E1ENBL D=0 and no E1FL; decision 230's boil-off bound is restated at 6.1e-3, 323F010's
+     measured 6.023e-3, and decision 233's flow bound on 323D011 at 3.4e-4, 323E011's 718A measured 3.312e-4
+     (the second restated as the same move, not chosen by name). (2) AC4's external output limits: PIC-323202B 5-100 %, LIC-328501 0-70 %, FIC-328404 0-75 %
+     (pp. 89, 119, 115), in every mode, on the engine's plant. (3) PIC-322203 (pp. 35-37, read at 400 dpi, correcting
+     session 155's register): trip 21.2 puts it in BAL at 40 % for 10 s, BAL's end orders AUTO, and DEV < 0 with
+     OUTP < 2 % blocks and clears its integral. (4) LIC-328505's integral is blocked and cleared for 3 s when
+     FIC-328406 leaves cascade (p. 118, the MONO's input inverted). EINTBLK is rendered as the proportional part alone,
+     act Kc (SP - PV) (ABB PIDCON, "blocking and clearing of the integration"). V1's sides: `eintblk=False`,
+     `ac4_pc22_2_2=False`; a save made before it runs the present PIDCON configuration. As-Built Part CLXX.

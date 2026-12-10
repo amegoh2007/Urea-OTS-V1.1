@@ -17,9 +17,9 @@ from ureasim.units.evaporation.second_evaporator_loops import lic_324501
 
 
 def test_the_listed_loops_run_as_pidcon_on_the_plant_and_no_other():
-    """Decision 325's eleven and session 155's 24 (As-Built Part CLXVII)."""
+    """Decision 325's eleven, session 155's 24 (As-Built Part CLXVII) and SIC-323901 / 902 (decision 329)."""
     loops = faceplates(build_plant()[1])
-    assert len(PIDCON_LOOPS) == 35
+    assert len(PIDCON_LOOPS) == 37
     for tag, cfg in PIDCON_LOOPS.items():
         loop = loops[tag]
         assert loop.pidcon and (loop.speed1, loop.speed2, loop.speed4) == (cfg.speed1, cfg.speed2,
@@ -73,3 +73,17 @@ def test_the_three_masters_balance_to_their_slaves_out_of_cascade():
     sched.tick()
     for _, slave in pairs:
         assert abs(loops[slave].sp - before[slave]) < 1e-3 * max(1.0, abs(before[slave]))
+
+
+def test_ac4s_external_output_limits_bind_on_the_plant_only():
+    """B-164, decision 329: PIC-323202B 5-100 % (p. 89), LIC-328501 0-70 % (p. 119), FIC-328404
+    0-75 % (p. 115); a unit built alone keeps 0-100 %. Each design output lies inside its limits."""
+    from ureasim.data.pidcon import EXTERNAL_OUTPUT_LIMITS
+    loops = faceplates(build_plant()[1])
+    assert dict(EXTERNAL_OUTPUT_LIMITS) == {"PIC-323202": (5.0, 100.0), "LIC-328501": (0.0, 70.0),
+                                            "FIC-328404": (0.0, 75.0)}
+    for tag, (lo, hi) in EXTERNAL_OUTPUT_LIMITS.items():
+        loop = loops[tag]
+        assert (loop.op_lo, loop.op_hi) == (lo, hi) and lo <= loop.op <= hi
+        loop.set_op(hi + 10.0)
+        assert loop.op == hi

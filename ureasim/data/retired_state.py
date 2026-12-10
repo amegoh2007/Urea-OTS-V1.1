@@ -67,10 +67,13 @@ ADDED_UNITS = ("335-TRIPS",)
 #: above its floor it is the level a save holds, so nothing is restated; a save of a drained
 #: separator reads the floor on load, and a 335P001 stop it holds is released if the floor stands
 #: above L2 and its hysteresis), and decision 325 (the eleven PIDCON loops, 2026-12-05: a save
-#: takes the present model's PIDCON settings at the same path).
+#: takes the present model's PIDCON settings at the same path), and decision 329 (B-164's integral
+#: blocks and PIC-322203's trip balance, 2026-12-10: the engine then runs the present PIDCON
+#: configuration and output limits, and takes the trip and FIC-328406's mode as they stand).
 ADDED_ATTRIBUTES = MappingProxyType({
     "ureasim.control.process_loop:ProcessLoop": ("pidcon", "speed1", "speed2", "speed4", "wsp",
-                                                 "mode1", "clamped"),
+                                                 "mode1", "clamped", "int_blocked"),
+    "ureasim.units.synthesis.co2_line:CO2FeedLine": ("ac4_pc22_2_2", "trip_21_2_prev", "pic_bal_s"),
     "ureasim.units.evaporation.second_evaporator:SecondEvaporatorLoops": ("header",),
     "ureasim.units.evaporation.second_evaporator:SecondEvaporator": ("ac4_header", "header",
                                                                      "l2_stop", "p001_stopped",
@@ -78,7 +81,9 @@ ADDED_ATTRIBUTES = MappingProxyType({
     "ureasim.units.finishing.melt_header:MeltHeader": ("lv_a_position_pct",),
     "ureasim.units.desorption.reflux_drum:RefluxDrum": ("l2_stop", "p002_stopped"),
     "ureasim.units.desorption.first_desorber:FirstDesorber": ("l2_stop", "p006_stopped", "taps"),
-    "ureasim.units.desorption.second_desorber:SecondDesorber": ("l2_stop", "p007_stopped", "taps"),
+    "ureasim.units.desorption.second_desorber:SecondDesorber": ("l2_stop", "p007_stopped", "taps",
+                                                                "eintblk", "lic_505_block_s",
+                                                                "fic_406_cas_prev"),
     "ureasim.units.desorption.hydrolyser:Hydrolyser": ("taps",),
     "ureasim.units.recirc.lp_carbamate_condenser:LpCarbamateCondenser": ("taps",),
     "ureasim.units.recirc.flash_condenser:FlashCondenser": ("taps",),

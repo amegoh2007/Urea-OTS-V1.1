@@ -5541,3 +5541,12 @@ opened. B-163's three observations measured: 323D001's plant pressure (4.5-5.2 b
 328C003 stands 1.3-2.1 bar above its documents; 797's 1 758 kg/h stands in for 734, its flow moving little. B-164's routing read (§CLXIX.8): TIC-328008's sign agrees;
 LIC-328505's 3 s integral clear and PIC-329207's start-up mode raised. No constant changed, no decision. Part CLXIX;
 `Tests and Reports\reports\Session_157_display_lags`.
+
+### Session 158 — 2026-12-10: B-164's four AC4 mechanisms built
+
+Decision 329, the process engineer's choices on B-164. Built: `ProcessLoop.int_blocked` (EINTBLK as the proportional
+part alone); LIC-328505's integral cleared for 3 s when FIC-328406 leaves cascade; PIC-322203's trip-21.2 BAL at 40 %
+for 10 s, AUTO after, and its integral block at DEV < 0 with OUTP < 2 %; AC4's output limits on PIC-323202B,
+LIC-328501 and FIC-328404; SIC-323901 / 902 on PIDCON, 323F010's boil-off parting 6.023e-3, the bound restated at
+6.1e-3, 323D011's at 3.4e-4; 74 pins moved, each attributed (§CLXX.7). Session 155's PIC-322203 reading corrected at 400 dpi (pp. 35-37). Saves made before it run the present
+configuration. Part CLXX; `Tests and Reports\reports\Session_158_b164_builds`.
