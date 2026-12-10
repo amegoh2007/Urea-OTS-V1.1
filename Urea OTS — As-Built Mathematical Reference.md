@@ -32860,7 +32860,12 @@ integration when EINTBE is 1. Nothing here changes a constant.
   forcing, the EOHL ramp and the TRIP_20_1 clamp.
 * **PIC-329207A** (pp. 152-154). START_UP_MODE drives A's MANENBL / AUTOENBL, which govern what the operator may
   order, not whether A controls. Its integral is blocked when DEV < 0 and OUTP < 2 %; the model clamps A's integral to
-  [0, 100 / KI], a different mechanism. Pages 157-158 are not read.
+  [0, 100 / KI], a different mechanism.
+* **PIC-329207C** (pp. 157-159, PIDCON57). Gate .1: not START_UP_MODE and not in E1 flashes E1FL (no trip input);
+  EXTREF1 = PIC_329207_MSP - 0.1; MANENBL / AUTOENBL from START_UP_MODE; REVACT F=1. EINTBE 1, EINTBLK from blocks
+  .12 to .14: DEV > 0 and OUTP < 2 % block and clear the integral. The model, MASTER-329207 ON, sets C's set point to
+  the master less `DB_LP_BAR` 0.1 in AUTO with error SP - PV, act +1: **set point and action agree**. Its integral is
+  clamped to [0, 100 / KI], not blocked and cleared, A's difference again; nothing forces C's mode in start-up mode.
 * **TIC-328012** (pp. 165-166). PV TDY-328012 = TT-328013 - TT-328012; BALIN from FIC-329402. The model's PV is
   T - T_746 and its output drives nothing. P. 167: FIC-329402's EXTREF1 = TIC-328012's OUTP / 100 x MAX, E1ENBL 1,
   BALOUT to TIC-328012's BALIN, the cascade decision 27 measured to run away on V1's PV and decision 120 signed off
