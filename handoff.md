@@ -265,14 +265,14 @@ Each is a mechanism no decided class covers, or a class whose build moved a deci
   52-100 %, a block decision 13 leaves unbuilt). Options: (a) as built, 0-100 %; (b) the sheet's limits.
 * **PIC-322203's anti-closure kick.** A 3 s BAL to 40 % when DEV < 0 and OUTP < 2 % (pp. 36-37). (a) not built; (b) built.
 * **LIC-328505's 3 s integral clear** on FIC-328406's change-over (EINTBLK; §CLXIX.8). (a) not built; (b) built.
-* **PIC-329207's start-up mode** (B forced to MAN; outside it B in E1 on the master, as built), B's EOHL ramp and
-  TRIP_20_1 clamp, A's integral block at DEV < 0 and OUTP < 2 % against the model's clamp at 0; PIC-329204's mode shows
-  AUTO where AC4 holds E1 (§CLXIX.8). Leg C (pp. 157-158) and FIC-329402's p. 167 are not read.
+* **PIC-329207's start-up mode forcing B to MAN** (MASTER-329207 OFF frees it instead), B's EOHL ramp and TRIP_20_1
+  clamp, A's integral block at DEV < 0 and OUTP < 2 % against the model's clamp at 0; **PIC-329204** taken to E1 by
+  trip 21.2 from any mode, the model's left in MAN if it was (§CLXIX.8). Pages 157-158 are not read.
 * **No PIDCON machinery** on V1's `Controller` (FFIC-321404A / B, SIC-321950 / 951, LIC-322501) or the steam network's
   classes (PIC-329204 / 205 / 207, LIC-329502 to 504). Class 124 applies once the machinery exists.
 
-**Next step.** The process engineer's options on the first five; read pp. 157-158 and 167. TIC-328008's sign and
-TIC-328012 (decision 120) closed in §CLXIX.8.
+**Next step.** The process engineer's options on the first five; read pp. 157-158. TIC-328008's sign and
+TIC-328012 (decisions 27, 120) closed in §CLXIX.8.
 
 ---
 

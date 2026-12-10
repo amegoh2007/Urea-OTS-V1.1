@@ -5538,7 +5538,6 @@ load scatters 0 to 2 400 s. No time constant is identifiable, and no document pr
 322Y001's sample loop; V1's "sample dead time" is built as a first-order lag, raised. Data gap 18 and checklist row 32
 opened. B-163's three observations measured: 323D001's plant pressure (4.5-5.2 bar a) explains most of TT-323005's
 19 K on the model's dew point; the engine reaches 4.1 bar a only with hot tempered water (the water or inerts, raised);
-328C003 stands 1.3-2.1 bar above its documents;
-797's 1 758 kg/h stands in for 734, its flow moving little. B-164's routing read (§CLXIX.8): TIC-328008's sign agrees;
+328C003 stands 1.3-2.1 bar above its documents; 797's 1 758 kg/h stands in for 734, its flow moving little. B-164's routing read (§CLXIX.8): TIC-328008's sign agrees;
 LIC-328505's 3 s integral clear and PIC-329207's start-up mode raised. No constant changed, no decision. Part CLXIX;
 `Tests and Reports\reports\Session_157_display_lags`.
