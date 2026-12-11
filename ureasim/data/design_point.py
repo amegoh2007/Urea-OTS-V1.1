@@ -68,7 +68,11 @@ C10_T_DES = 99.0
 # its provenance in the arithmetic rather than in a comment alone.
 
 #: Design bottom-solution flow out of the HP stripper 322E001 [kg/h].
-#: Source: PFD stream 313 / the model design bottom. V1 `STRIP_BOT_DES_KGH`.
+#: Source: V1 `STRIP_BOT_DES_KGH`, "the model design bottom". The stripper bottoms are PFD 208,
+#: which prints 130 582 kg/h; V1's anchor stands 100 kg/h (0.077 %) below it, and V1 itself takes
+#: the splits over 130 582 (`R323_PHI_V305` below; V1 `main.py` 1250). Ported as V1 anchors it
+#: (CLAUDE.md §5 rule 2); the earlier citation of PFD 313, the letdown liquor at 113 505 kg/h,
+#: was wrong (As-Built §CLXVI.3).
 STRIP_BOT_DES_KGH = 130482.0
 
 #: Vapour split to the LP carbamate condenser at the top of 323C003 [-]: stream 305 over

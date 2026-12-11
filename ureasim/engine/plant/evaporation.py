@@ -25,7 +25,7 @@ from __future__ import annotations
 from ureasim.control.granulation_trips import Unit35TripInputs, Unit35Trips
 from ureasim.core.numeric import clamp
 from ureasim.data.faceplates import GRANULATION_HEADERS_TAG
-from ureasim.data.unit_324 import P2_DES_KGH
+from ureasim.data.unit_324 import E003_T_DES_C, F003_P_DES_BARA, MELT_A_UREA_WATER_K, P2_DES_KGH
 from ureasim.data.operator_commands import TRIP_35_HAND_SWITCHES
 from ureasim.data.unit_335 import (
     HEADER_P_DES_BARG,
@@ -35,6 +35,7 @@ from ureasim.data.unit_335 import (
     LVSL_324501A_PCT,
     PIC_335201_CLAMPREF_PCT,
     TRIP_35_4_P002_TD_S,
+    ay_324701_ac4_pct,
 )
 from ureasim.engine.schedule import Boundary, DeclaredTear, Operator, Result, State, Step
 from ureasim.units.evaporation import ejector_map as em
@@ -44,6 +45,7 @@ from ureasim.units.evaporation import vacuum_train as vt
 from ureasim.units.evaporation.melt_route import selector_drain
 from ureasim.units.finishing import melt_header as mh
 from ureasim.units.finishing import uf85_dosing as uf
+from ureasim.thermo.urea_melt import melt_concentration_pct
 
 __all__ = ["MOTIVE", "TRAIN", "DOSING", "TRIPS_35", "PUMP_PAIR", "units", "steps", "tears"]
 
@@ -164,21 +166,85 @@ def _324e003(plant, a, dt):
         trips=a["trips_35"])
 
 
+def ay_324701_pct(w_melt: float, t_c: float, p_bara: float, ac4: bool = True) -> float:
+    """AY-324701, the software function of PT-324204 and TIC-324002 [wt %], the one the console
+    shows and FFIC-335406's base is taken on (decision 327): AC4's own formula (decision 332), or
+    with ``ac4`` False V1's soft sensor, anchored on the PFD's urea strength."""
+    if ac4:
+        return ay_324701_ac4_pct(t_c, p_bara)
+    return melt_concentration_pct(w_melt, E003_T_DES_C, F003_P_DES_BARA, t_c, p_bara,
+                                  a_urea_water_k=MELT_A_UREA_WATER_K)
+
+
+def adopt_ay_basis(plant) -> None:
+    """Carry FFIC-335406's ratio from a save made on V1's soft sensor onto AC4's AY-324701
+    (decision 332).
+
+    Process utility
+    ---------------
+    The station's set point and reading were taken on a base about 0.9 % lower; read on AC4's
+    they would ask for that much more formaldehyde. Each is multiplied by the soft sensor over
+    AC4's AY on the saved stage 2, so the pumps deliver on the first tick what the save
+    delivered; the set point is held inside the faceplate's RAT limits. A stage 2 on which
+    either reads no urea leaves the station as saved.
+    """
+    station = plant.loops[DOSING][0]
+    unit = plant.units["324E003"]
+    soft = ay_324701_pct(unit.w["Urea"], unit.t_c, unit.p_bara, ac4=False)
+    ac4 = ay_324701_pct(unit.w["Urea"], unit.t_c, unit.p_bara, ac4=True)
+    if soft <= 0.0 or ac4 <= 0.0:
+        return
+    scale = min(soft, 100.0) / min(ac4, 100.0)
+    station.sp = clamp(station.sp * scale, station.sp_lo, station.sp_hi)
+    station.pv *= scale
+
+
+def adopt_ratio_basis(plant) -> None:
+    """Carry FFIC-335406's ratio from a save made on UF85 per melt onto formaldehyde per urea
+    (decision 327).
+
+    Process utility
+    ---------------
+    The station's ratio set point and reading were saved on the old basis; read on AC4's they would
+    ask for about 1.6 times the UF85 and clamp at RAT H. Each is multiplied by the formaldehyde share
+    over the melt's urea strength, AY-324701 on the saved stage 2, so the pumps deliver on the first
+    tick what the save delivered.
+
+    Equation: RAT_new = RAT_old . 0.6 / (AY-324701 / 100), the factor 1 / (1000 . 0.6). The set point
+    is held inside the faceplate's RAT limits, which a weak or empty melt's scale would exceed (the
+    soft sensor floors AY at 1e-7 %, so the division is always defined).
+    """
+    station = plant.loops[DOSING][0]
+    unit = plant.units["324E003"]
+    ay = ay_324701_pct(unit.w["Urea"], unit.t_c, unit.p_bara, getattr(unit, "ac4_ay", True))
+    scale = uf.UF85_HCHO_FRACTION * 100.0 / min(max(ay, 1e-7), 100.0)
+    station.sp = clamp(station.sp * scale, station.sp_lo, station.sp_hi)
+    station.pv *= scale
+    station.factor = uf.STATION_FACTOR
+
+
 def _uf85(plant, a, dt):
     # 335P002A and B both stopped stop the dosing (decision 227), or held by trip 35.3 (decision 228).
     return uf.uf85_split_step(*plant.loops[DOSING], a["route"],
-                              not (a["p002_running"] and a["p002_permit"]), dt)
+                              not (a["p002_running"] and a["p002_permit"]), dt,
+                              ay_pct=ay_324701_pct(a["w_melt"], a["t_c"], a["p_bara"],
+                                                   plant.units["324E003"].ac4_ay))
 
 
 def _trips_35(plant, a, dt):
     # The run feedback: a pair runs on its command unless AC4 holds it (LY-324501's L2 stop on
     # 335P001, decision 217; 35.3 on 335P002, this unit's own interlock of the tick before).
     trips = plant.units[TRIPS_35]
-    return trips.step(Unit35TripInputs(
+    actions = trips.step(Unit35TripInputs(
         p001_running=bool(a["p001_on"]) and not a["p001_stopped"],
         p002_running=bool(a["p002_on"]) and trips.actions.p002_permit,
         lvsl_324501a=a["lv_a_pct"] <= LVSL_324501A_PCT,
         **{f"hs_{t.lower()}": bool(a[f"hs_{t}"]) for t in TRIP_35_HAND_SWITCHES}), dt)
+    if actions.hv_335602_open:
+        # AC4 PC35.5.9: the SW-C's output, 100 % while HVY-335602 is de-energised, is written back
+        # to HIC-335602, so the hand station stands at 100 % when the flag heals (decision 325).
+        plant.operator["HIC-335602"] = 100.0
+    return actions
 
 
 def _train(plant, a, dt):
@@ -215,6 +281,8 @@ def steps() -> dict:
             "trips_35": State(TRIPS_35, "actions")}, _324e003),
         DOSING: Step(DOSING, "UF85 dosing, FFIC-335406 and FIC-335405", "335", 30, {
             "route": Result(e003, "route"), "p002_running": Operator("335P002"),
+            "w_melt": Result(e003, "w_melt"), "t_c": Result(e003, "t_c"),
+            "p_bara": Result(e003, "p_bara"),
             "p002_permit": State(TRIPS_35, "actions.p002_permit")}, _uf85),
         TRIPS_35: Step(TRIPS_35, "granulator feed trips 35.1, 35.3 and 35.4", "335", 34, {
             "p001_on": Operator(PUMP_PAIR), "p001_stopped": State(e003, "p001_stopped"),

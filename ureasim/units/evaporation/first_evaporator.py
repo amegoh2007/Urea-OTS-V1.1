@@ -405,7 +405,7 @@ class FirstEvaporator:
                                              if k != "Urea"))
 
         # ----- 324E001: TIC-324001 -> PIC-329203 -> the steam chest ---------------------
-        tic_op = loops.tic.step(self.t_c, dt)
+        tic_op = loops.tic.step(self.t_c, dt, balance=loops.pic.balance_out())
         pic_op = loops.pic.step(self.chest_p_bara, dt, cas_sp=tic_op)
         # The header moves in a second; the melt on its own 180 s residence (V1 THERMO-3).
         p_lp_lagged = first_order_lag(self.lag_state, P_LP_LAG_KEY, p_lp_bara, F001_M_TAU_S, dt)

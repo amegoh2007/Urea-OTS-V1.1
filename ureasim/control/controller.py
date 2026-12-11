@@ -43,7 +43,9 @@ Two properties matter for a training simulator and both come from this structure
     step on a real faceplate look gentle and a load disturbance look sharp — the distinction
     a trainee is being taught to read.
 
-Neither is a modelling preference. Both are what the installed DCS does.
+Both are V1's. The plant's own controller, ABB's PIDCON, puts P on the deviation and tracks the set
+point in MAN (decision 325); the engine-unit loops that run as PIDCON are
+:class:`~.process_loop.ProcessLoop` with ``pidcon=True``, and this class stays V1's.
 """
 
 from __future__ import annotations

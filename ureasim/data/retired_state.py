@@ -63,17 +63,33 @@ ADDED_UNITS = ("335-TRIPS",)
 #: and decision 219 (LI-323502 between its taps, 2026-11-16) and decisions 233 and 241 (LI-323503 and
 #: LI-323501 between their taps, 2026-11-16, decision 243, LI-328503, 2026-11-17, decision
 #: 244, LI-328505, 2026-11-17, and decision 246, LI-328504, 2026-11-17; the engine then restates
-#: each controller on the tap reading).
+#: each controller on the tap reading), and decision 252 (LY-324501 on AC4's formula, 2026-11-18;
+#: above its floor it is the level a save holds, so nothing is restated; a save of a drained
+#: separator reads the floor on load, and a 335P001 stop it holds is released if the floor stands
+#: above L2 and its hysteresis), and decision 325 (the eleven PIDCON loops, 2026-12-05: a save
+#: takes the present model's PIDCON settings at the same path), and decision 329 (B-164's integral
+#: blocks and PIC-322203's trip balance, 2026-12-10: the engine then runs the present PIDCON
+#: configuration and output limits, and takes the trip and FIC-328406's mode as they stand), and
+#: decision 332 (AY-324701 on AC4's formula, 2026-12-11: the engine restates FFIC-335406's ratio), and
+#: decision 333 (PIC-329204's E1 on trip 21.2 and the PIC-329207 trio on AC4 PC29.2, 2026-12-11).
 ADDED_ATTRIBUTES = MappingProxyType({
+    "ureasim.control.process_loop:ProcessLoop": ("pidcon", "speed1", "speed2", "speed4", "wsp",
+                                                 "mode1", "clamped", "int_blocked"),
+    "ureasim.units.synthesis.co2_line:CO2FeedLine": ("ac4_pc22_2_2", "trip_21_2_prev", "pic_bal_s"),
     "ureasim.units.evaporation.second_evaporator:SecondEvaporatorLoops": ("header",),
     "ureasim.units.evaporation.second_evaporator:SecondEvaporator": ("ac4_header", "header",
-                                                                     "l2_stop", "p001_stopped"),
+                                                                     "l2_stop", "p001_stopped",
+                                                                     "ac4_ly", "ac4_ay"),
     "ureasim.units.finishing.melt_header:MeltHeader": ("lv_a_position_pct",),
     "ureasim.units.desorption.reflux_drum:RefluxDrum": ("l2_stop", "p002_stopped"),
     "ureasim.units.desorption.first_desorber:FirstDesorber": ("l2_stop", "p006_stopped", "taps"),
-    "ureasim.units.desorption.second_desorber:SecondDesorber": ("l2_stop", "p007_stopped", "taps"),
+    "ureasim.units.desorption.second_desorber:SecondDesorber": ("l2_stop", "p007_stopped", "taps",
+                                                                "eintblk", "lic_505_block_s",
+                                                                "fic_406_cas_prev"),
     "ureasim.units.desorption.hydrolyser:Hydrolyser": ("taps",),
     "ureasim.units.recirc.lp_carbamate_condenser:LpCarbamateCondenser": ("taps",),
     "ureasim.units.recirc.flash_condenser:FlashCondenser": ("taps",),
     "ureasim.units.recirc.rectifying_column:RectifyingColumn": ("taps",),
+    "ureasim.units.steam.header_control:Pic329204": ("ac4_e1",),
+    "ureasim.units.steam.header_control:Pic329207": ("ac4_pc29_2",),
 })

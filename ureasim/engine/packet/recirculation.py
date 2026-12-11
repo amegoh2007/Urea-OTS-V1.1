@@ -8,6 +8,10 @@ B-39), 734, 791 and 793. A level is
 the port's (the transmitter between its taps, decision 33), not V1's mass over a full vessel.
 323C005's inflows are the recycle tears the tick read (V1's ``m756_prev`` and its kin).
 
+Two leaves are renamed (decision 328): V1's ``F004.TT_323005`` is ``F004.TT_323014`` and its
+``F010.TT_323010`` is ``F010.T_C``. The plant's TT-323005, 323D001's gas outlet, is published
+under ``LPCC_3232.E003``; its TT-323010, PFD 756, under ``ABSORB_328.C001``.
+
 Source: V1 ``backend/main.py`` 10601-10728.
 """
 
@@ -39,7 +43,7 @@ def recirc(t: Tick) -> dict:
             "LIC_323501": faceplate(t.loop("LIC-323501")),
         },
         "F004": {
-            "TT_323005": round(f4.t_c, 1),
+            "TT_323014": round(f4.t_c, 1),
             "P_bara": round(f4.p_bara, 2),
             "LI_323505": round(f4.level_pct, 1),
             "v701_th": th(f4.m_701_kgh),
@@ -48,7 +52,7 @@ def recirc(t: Tick) -> dict:
             "LIC_323505": faceplate(t.loop("LIC-323505")),
         },
         "F010": {
-            "TT_323010": round(f10.t_c, 1),
+            "T_C": round(f10.t_c, 1),
             "P_bara": round(f10.p_bara, 3),
             "HV_323605": round(t.operator["HIC-323605"], 1),
             "LI_323F010": round(f10.level_pct, 1),
@@ -91,6 +95,8 @@ def lpcc(t: Tick) -> dict:
     return {
         "E003": {
             "TT_323006": round(e3.t_c, 1),
+            # 323D001's gas outlet to PV-323202 (PFD 321) leaves the lumped node at its temperature.
+            "TT_323005": round(e3.t_c, 1),
             "P_bara": round(e3.p_bara, 2),
             "LI_323502": round(e3.level_pct, 1),
             "in305_th": th(t.r("323C003").m_305_kgh),

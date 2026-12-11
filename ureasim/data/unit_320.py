@@ -102,6 +102,15 @@ PIC_322203_KC = 1.0
 #: replaced. Source: V1 `main.py` PIC_322203_TI.
 PIC_322203_TI = 2.0
 
+#: PIC-322203's trip-21.2 balance and its integral block (decided 2026-12-10, handoff B-164), AC4
+#: PC22.2.2 (UD-MR-G00-FF-0004 rev 01, PDF pp. 35-37): trip 21.2's flag lost fires a MONO, TP 10 s
+#: (.2, inverted input), onto BALIN with BALREF 40 %; BAL's end fires a MONO, TP 3 s (.4, inverted
+#: input), onto AUTOFL, so the controller returns in AUTO; DEV < 0 with OUTP < 2 % (.5 to .7) holds
+#: EINTBLK with EINTBE 1. [s, %, %]
+PIC_322203_BAL_S = 10.0
+PIC_322203_BALREF_PCT = 40.0
+PIC_322203_EINTBLK_OP_PCT = 2.0
+
 #: PIC-322203 set-point span [bar a]. The operator cannot enter a set point outside it, and
 #: the bumpless set-point-to-PV transfer on entering AUTO is clamped to it as well. Source:
 #: V1 `main.py` `handle_cmd`, the "pic_set" branch, which clamps both paths to [120, 175].
@@ -189,7 +198,8 @@ __all__ = [
     "CO2_K_SUCT_P_BARA", "CO2_K_GAMMA",
     "CO2_VENT_P_BARA", "CO2_VENT_T_DES_K", "CO2_VENT_MW_DES", "PV_322203_CHAR",
     "PV_322203_OP_DES_PCT",
-    "PIC_322203_KC", "PIC_322203_TI", "PIC_322203_SP_LO_BARA", "PIC_322203_SP_HI_BARA",
+    "PIC_322203_KC", "PIC_322203_TI", "PIC_322203_BAL_S", "PIC_322203_BALREF_PCT",
+    "PIC_322203_EINTBLK_OP_PCT", "PIC_322203_SP_LO_BARA", "PIC_322203_SP_HI_BARA",
     "SYN_P_DES_BARA", "SYN_P_MECH_DESIGN_BARG", "SYN_PSV_SET_BARA",
     "CO2_DP_HP_DES", "CO2_CHECK_CRACK_BAR",
     "FEED_CO2_LINE_KG", "CO2_LINE_RHO_DES", "CO2_LINE_V_M3",

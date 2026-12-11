@@ -2,9 +2,10 @@
 selector (screen 324-1B) and the four-condenser vacuum train.
 
 Each block is V1's dictionary, key for key and rounding for rounding, read off the port's unit-324
-results and loops (`ureasim.engine.plant.evaporation`). PY-324201 and AY-324701 are V1's soft
-sensor, the stage's anchored equilibrium at its live temperature and vacuum
-(`ureasim.thermo.urea_melt.melt_concentration_pct`, on the stage's refitted parameter, B-58).
+results and loops (`ureasim.engine.plant.evaporation`). PY-324201 is V1's soft sensor, the
+stage's anchored equilibrium at its live temperature and vacuum
+(`ureasim.thermo.urea_melt.melt_concentration_pct`, on the stage's refitted parameter, B-58);
+AY-324701 is AC4's PC29.4.4 on TT-324002 and PT-324204, urea and biuret (decision 332).
 
 LV-324501's selector, its closure and the UF85 fields are unit 335's dosing step's (decided
 2026-10-16, decision 123: the dosing runs live on route A, where V1's call forces its interlock), so
@@ -20,9 +21,7 @@ from __future__ import annotations
 
 from ureasim.data.unit_324 import (
     E001_T_DES_C,
-    E003_T_DES_C,
     F001_P_DES_BARA,
-    F003_P_DES_BARA,
     MELT_A_UREA_WATER_K,
     LV_324501_RHO_KGM3,
     PIC_335201_RELIEF_BARG,
@@ -168,8 +167,8 @@ def evap(t: Tick) -> dict:
             "LVB_relief_barg": PIC_335201_RELIEF_BARG,
             "recycle_selected": bool(e3.recycle_selected),
             "urea_pct": round(e3.w_melt * 100.0, 1),
-            "AY_324701": round(_soft_sensor(e3.w_melt, E003_T_DES_C, F003_P_DES_BARA, e3.t_c,
-                                            e3.p_bara), 1),
+            # The AY-324701 FFIC-335406's base was taken on this tick (decision 327).
+            "AY_324701": round(uf85.ay_324701_pct, 1),
             "product_th": th(route.forward_kgh),
             "uf85_kgh": round(route.uf85_kgh, 1),
             "uf85_m3h": round(route.uf85_kgh / PFD_697_RHO_KGM3, 2),

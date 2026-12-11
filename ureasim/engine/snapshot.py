@@ -304,8 +304,11 @@ def adopt_added_state(plant: PlantState, reference: PlantState) -> None:
     handed to the engine's adopter, a header saved before LV-324501A had a positioner opens the
     valve at the stroke that passes the save's drain (decisions 236 and 238), and LIC-323503,
     LIC-323501, LIC-328503, LIC-328504 and LIC-328505 saved on V1's reading are restated between
-    their taps (decisions 233, 241, 243, 244 and 246). A save
-    holding all of it is left as it is.
+    their taps (decisions 233, 241, 243, 244 and 246); FFIC-335406's ratio saved on UF85 per melt is
+    carried onto formaldehyde per urea (decision 327), and one saved on V1's soft AY-324701 onto AC4's
+    (decision 332); a save made before B-164's integral block
+    runs the present PIDCON configuration, its ramps and AC4's external output limits (decision
+    329). A save holding all of it is left as it is.
     """
     retired = {k: plant.boundary.pop(k) for k in RETIRED_BOUNDARY if k in plant.boundary}
     for key in ADDED_OPERATOR:
@@ -317,9 +320,33 @@ def adopt_added_state(plant: PlantState, reference: PlantState) -> None:
     unit = plant.units.get("324E003")
     header = _attributes(unit).get("header") if unit is not None else None
     lacks_position = header is not None and "lv_a_position_pct" not in _attributes(header)
+    lacks_ay = unit is not None and "ac4_ay" not in _attributes(unit)
     lacks_taps = tuple(u for u in ("323E011", "323C003", "328C002", "328C003", "328C004")
                        if u in plant.units and "taps" not in _attributes(plant.units[u]))
+    from ureasim.units.finishing.uf85_dosing import KG_PER_T
+    dosing = plant.loops.get("335")
+    old_ratio = (dosing is not None and getattr(dosing[0], "tag", None) == "FFIC-335406"
+                 and getattr(dosing[0], "factor", None) == 1.0 / KG_PER_T)
+    from ureasim.engine.command import faceplates
+    lacks_eintblk = any("int_blocked" not in _attributes(loop) for loop in faceplates(plant).values()
+                        if type(loop).__name__ == "ProcessLoop")
     _fill_added(plant, reference, set())
+    if lacks_eintblk:
+        from ureasim.engine.plant import configure_pidcon
+        configure_pidcon(plant)
+        # The edges the new logic watches start from the plant as saved, so a restore fires none.
+        line, trips = plant.units.get("320K002"), plant.units.get("SYN-TRIPS")
+        if line is not None and trips is not None:
+            line.trip_21_2_prev = bool(trips.trip_21_2)
+        c004, fic = plant.units.get("328C004"), faceplates(plant).get("FIC-328406")
+        if c004 is not None and fic is not None:
+            c004.fic_406_cas_prev = getattr(fic, "loop", fic).mode == "CAS"
+    if old_ratio:
+        from ureasim.engine.plant.evaporation import adopt_ratio_basis
+        adopt_ratio_basis(plant)
+    elif lacks_ay and dosing is not None and getattr(dosing[0], "tag", None) == "FFIC-335406":
+        from ureasim.engine.plant.evaporation import adopt_ay_basis
+        adopt_ay_basis(plant)
     if lacks_taps:
         from ureasim.engine.plant.recirc import adopt_tap_reading
         adopt_tap_reading(plant, lacks_taps)

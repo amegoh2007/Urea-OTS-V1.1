@@ -148,7 +148,8 @@ def _320k002(plant, a, dt):
         # ... and the boundary's demand to zero, which the instructor restores once the flag is
         # back (handoff B-88, decided 2026-10-09, decision 83's class).
         plant.operator["320K002-CO2"] = demand_th = 0.0
-    return line.step(*plant.loops["320K002"], demand_th, a["p_syn_bara"], dt)
+    return line.step(*plant.loops["320K002"], demand_th, a["p_syn_bara"], dt,
+                     trip_21_2=a["trip_21_2"])
 
 
 def _321(plant, a, dt):

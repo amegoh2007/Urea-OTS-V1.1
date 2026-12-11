@@ -259,7 +259,7 @@ class FlashTankResult:
 class FlashTank:
     """323F004: the drum's state and its step."""
 
-    #: Liquid holdup [kg], temperature (TT-323005) [deg C], pressure [bar a] and composition.
+    #: Liquid holdup [kg], temperature (TT-323014) [deg C], pressure [bar a] and composition.
     m_kg: float = F004_M_DES_KG
     t_c: float = F004_T_SP_C
     p_bara: float = F004_P_BARA

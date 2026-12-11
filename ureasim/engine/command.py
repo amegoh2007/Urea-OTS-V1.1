@@ -221,6 +221,17 @@ def _operator(tag: str, key: str, lo: float, hi: float, label: str | None = None
     return handler
 
 
+def _hic335602_set(plant: PlantState, cmd: Mapping, r) -> str:
+    """HIC-335602, HV-335602's hand station, refused while trip 35.4 de-energises HVY-335602: AC4
+    PC35.5.9 writes the station's value to 100 % and withdraws its MAN enable until the flag heals
+    or HS-335602 overrides it (decision 325)."""
+    trips = plant.units.get("335-TRIPS")
+    if trips is not None and trips.actions.hv_335602_open:
+        raise _Refused("HIC-335602 is held at 100 % by trip 35.4 (AC4 PC35.5.9): restore the flag "
+                       "or turn HS-335602 first")
+    return _operator("HIC-335602", "op", 0.0, 100.0)(plant, cmd, r)
+
+
 def _co2_demand(plant: PlantState, value: float) -> None:
     """Write the CO2 asked of 320K002, refused above zero while 21.2's flag is lost, which shuts
     XV-322902 and takes the demand to zero (B-88; decided 2026-10-16, decision 83's class). The
@@ -468,6 +479,8 @@ def _r323_ctrl_set(plant: PlantState, cmd: Mapping, _r) -> str:
     loop = faceplates(plant).get(tag)
     if loop is None:
         raise _Refused(f"{tag} is not on this model")
+    if getattr(loop, "clamped", False):
+        raise _Refused(f"{tag} is clamped by its trip (MAN CL): the operator cannot move it")
     mode = str(cmd.get("mode", loop.mode)).upper()
     if mode not in FACEPLATE_MODES[tag]:
         raise _Refused(f"{tag} offers {', '.join(FACEPLATE_MODES[tag])}, not {mode}")
@@ -515,7 +528,7 @@ PLANT_COMMANDS: dict = {
     "tic_set": _tic_set,
     "r323_ctrl_set": _r323_ctrl_set,
     "granulation_headers": _granulation_headers,
-    "hic335602_set": _operator("HIC-335602", "op", 0.0, 100.0),
+    "hic335602_set": _hic335602_set,
     P002_DELIVERY_COMMAND: _p002_delivery_set,
     "steam_supply_set": _steam_valve(("pic_329204", "op_pct"), "PV-329204"),
     "steam_letdown_set": _steam_valve(("pic_329205", "op_b_pct"), "PV-329205B"),

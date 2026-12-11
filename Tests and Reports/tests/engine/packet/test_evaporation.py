@@ -23,7 +23,8 @@ from tests.engine.packet.conftest import run
 def test_the_stages_and_the_soft_sensors_at_design(design):
     e1, e3 = design.packet["EVAP_324"]["E001"], design.packet["EVAP_324"]["E003"]
     assert e1["PY_324201"] == e1["urea_pct"] == 94.3 and e1["PT_324201"] == 0.33
-    assert e3["AY_324701"] == e3["urea_pct"] == 97.7 and e3["PT_324204"] == 0.131
+    # AY-324701 on AC4's formula, urea and biuret together (decision 332); V1's soft sensor read 97.7.
+    assert e3["AY_324701"] == 98.6 and e3["urea_pct"] == 97.7 and e3["PT_324204"] == 0.131
     assert e1["HIC_329605"] == e1["HV_329605"] == round(design.plant.operator["HIC-329605"], 1)
     assert e1["motive_kgh"] == 390.0 and e1["TIC_324001"]["mode"] == "AUTO"
 
@@ -31,8 +32,8 @@ def test_the_stages_and_the_soft_sensors_at_design(design):
 def test_the_selector_forwards_609_with_its_uf85(design):
     """Decision 123: the design drain's 75.94 t/h and 617.1 kg/h of UF85 at the PFD's ratio go
     forward as 609, 76.56 t/h at 138.62 C, the selector closing to the bit; FFIC-335406, its
-    faceplate's ratio station (decision 160), in AUTO on the PFD's ratio, its output FIC-335405's
-    0.617 t/h, FIC-335405 in CAS at 44.5 %."""
+    faceplate's ratio station (decision 160), in AUTO on the PFD's dose (decision 327's basis), its
+    output FIC-335405's 0.617 t/h, FIC-335405 in CAS at 44.5 %."""
     e3 = design.packet["EVAP_324"]["E003"]
     assert (e3["route"], e3["selector_stream"], e3["UF85_interlocked"]) == ("A", "609", False)
     assert e3["route_mass_residual_kgh"] == 0.0 and e3["route_energy_residual_kw"] == 0.0
@@ -41,8 +42,8 @@ def test_the_selector_forwards_609_with_its_uf85(design):
     assert (e3["selector_feed_th"], e3["selector_feed_T_C"]) == (76.555, 138.62)
     assert (e3["uf85_kgh"], e3["uf85_m3h"]) == (617.1, 0.47)
     assert [e3[k] for k in ("UF85_measured_ratio", "UF85_ratio_command",
-                            "UF85_flow_setpoint_th")] == [0.00812599, 0.00812599, 0.617072]
-    assert e3["FFIC_335406"] == {"pv": 0.0081, "sp": 0.0081, "op": 0.6171, "mode": "AUTO"}
+                            "UF85_flow_setpoint_th")] == [0.00494431, 0.00494431, 0.617072]   # decision 332; 0.00498986 on decision 327's
+    assert e3["FFIC_335406"] == {"pv": 0.0049, "sp": 0.0049, "op": 0.6171, "mode": "AUTO"}   # 0.005 before decision 332, 0.0081 before 327
     assert e3["FIC_335405"] == {"pv": 0.617, "sp": 0.617, "op": 44.5, "mode": "CAS"}
 
 
@@ -76,11 +77,32 @@ def test_the_melt_header_above_e1s_ceiling_recycles_beside_the_forward_melt():
     assert abs(e3["selector_feed_th"] - e3["melt_fwd_th"] - e3["recyc_th"]) <= 0.0105
 
 
+def test_off_pidcon_the_header_valve_step_is_the_i_pd_loops_decided_divergence():
+    """Decision 325's two sides at plant level: with the eleven loops taken off PIDCON the eleventh
+    header valve's step gives the I-PD loops' numbers, 3.4065 bar g at 10 s and LV-324501A 1.3109 %
+    behind PIC-335201 at 0.5 s; on PIDCON (the next test, and `test_snapshot`) 3.4040 and 1.3097."""
+    from ureasim.data.pidcon import PIDCON_LOOPS
+    from ureasim.engine.command import faceplates
+    sch, plant = build_plant()
+    for tag in PIDCON_LOOPS:
+        faceplates(plant)[tag].pidcon = False
+    s = Scheduler(sch, plant)
+    s.tick()
+    plant.operator["GRANULATION-HEADERS"] = 11
+    for k in range(100):
+        s.tick()
+        if k == 4:
+            lag = plant.loops["324E003"][0].header.op - plant.units["324E003"].header.lv_a_position_pct
+    assert lag == pytest.approx(1.3109, abs=1e-4)
+    assert s.results["324E003"].header.p_barg == pytest.approx(3.4065, abs=1e-4)
+
+
 def test_a_header_valve_brought_online_dips_the_header_before_lv_324501a_answers():
     """Decisions 236 and 237 on the whole plant, LIC-324501 live: the eleventh valve brought online at
     the seed drops the header to 3.2475 bar g on the tick (0.928 of 3.5; 3.388 before decision 236)
     and PIC-335201's output kicks 4.11 %; over the next ten seconds the header recovers one way only,
-    to 3.406 bar g, LV-324501A following the output on its positioner and LIC-324501 easing E1 as the
+    to 3.404 bar g (3.4065 before decision 325: PIC-335201 now answers E1's move by its gain, PI on the
+    deviation), LV-324501A following the output on its positioner and LIC-324501 easing E1 as the
     level falls."""
     sch, plant = build_plant()
     s = Scheduler(sch, plant)
@@ -94,7 +116,7 @@ def test_a_header_valve_brought_online_dips_the_header_before_lv_324501a_answers
     assert before.p_barg == 3.5 and after[0].p_barg == pytest.approx(3.2475, abs=1e-4)
     assert after[0].lv_a_pct - before.lv_a_pct == pytest.approx(4.113, abs=1e-3)
     ps = [h.p_barg for h in after]
-    assert all(b >= a for a, b in zip(ps, ps[1:])) and ps[-1] == pytest.approx(3.4065, abs=1e-4)
+    assert all(b >= a for a, b in zip(ps, ps[1:])) and ps[-1] == pytest.approx(3.4040, abs=1e-4)
     assert after[-1].lv_a_position_pct < after[-1].lv_a_pct and after[-1].x_pct < 35.0
 
 

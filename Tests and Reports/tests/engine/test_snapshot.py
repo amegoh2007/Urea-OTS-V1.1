@@ -120,8 +120,9 @@ def test_a_snapshot_from_a_different_model_is_refused_with_the_difference():
 #: The shipped exercises, the intro's LOAD list's fixed half (decision 171).
 SCENARIOS = Path(__file__).resolve().parents[3] / "scenarios"
 #: A shipped exercise's first tick against the header it adopts [bar]: the header solve's own
-#: convergence; measured within 9.7e-11 on all six (As-Built §CXXVI.7).
-PASSING_TICK1_BAR = 1e-9
+#: convergence; measured within 9.7e-11 on all six (As-Built §CXXVI.7). Since decision 325 PIC-335201
+#: answers the first tick's move of E1 by its gain (PI on the deviation): 3.9e-8 at most on the six.
+PASSING_TICK1_BAR = 1e-7
 
 #: The class path a snapshot names for the synthesis trips.
 SYNTHESIS_TRIPS = "ureasim.engine.plant.synthesis_loop:SynthesisTrips"
@@ -272,7 +273,7 @@ def test_a_save_made_before_the_positioner_with_both_pumps_stopped_keeps_its_out
 
 def test_a_save_made_while_lv_324501a_travels_keeps_its_position_and_replays():
     """Decision 236: saved 0.5 s after an eleventh header valve came online, LV-324501A stands
-    1.31 % behind PIC-335201's output; restored, the position and the output come back as saved,
+    1.31 % behind PIC-335201's output (1.3097 since decision 325's PI on the deviation); restored, the position and the output come back as saved,
     and the header then replays the saved plant's to the bit."""
     sch, plant = build_plant()
     s = Scheduler(sch, plant)
@@ -281,7 +282,7 @@ def test_a_save_made_while_lv_324501a_travels_keeps_its_position_and_replays():
     for _ in range(5):
         s.tick()
     saved = (plant.units["324E003"].header.lv_a_position_pct, plant.loops["324E003"][0].header.op)
-    assert saved[1] - saved[0] == pytest.approx(1.3109, abs=1e-4)
+    assert saved[1] - saved[0] == pytest.approx(1.3097, abs=1e-4)
     back = snapshot.loads(snapshot.dumps(plant), build_plant()[1])
     assert (back.units["324E003"].header.lv_a_position_pct,
             back.loops["324E003"][0].header.op) == saved
@@ -320,13 +321,14 @@ def test_a_reference_to_an_object_the_save_does_not_hold_is_refused():
 @pytest.mark.parametrize("path", sorted(SCENARIOS.glob("*.json")), ids=lambda p: p.stem)
 def test_every_shipped_exercise_loads_and_holds_no_retired_state(path):
     """The six shipped exercises carry no trip 22.2 record (cut from them on 2026-11-12) and load on
-    the present model. Saved before decision 212, each lacks 322P002's field-set delivery and loads it
-    from the seed, the PFD's 744; saved before decision 228, each lacks PC35's trips and loads them
-    healthy."""
+    the present model. Saved before decision 212, five lack 322P002's field-set delivery and load it
+    from the seed, the PFD's 744; load105_conversion, re-saved by decision 323 (its motive strokes
+    opened, handoff A-64), carries it at that seed value. Saved before decision 228, each lacks PC35's
+    trips or holds them healthy, and loads them healthy."""
     doc = json.loads(path.read_text(encoding="utf-8"))
     (trips,) = _objects(doc["state"], {})[SYNTHESIS_TRIPS]
     assert "i_22_2" not in trips["a"]
-    assert P002_DELIVERY_TAG not in path.read_text(encoding="utf-8")
+    assert (P002_DELIVERY_TAG in path.read_text(encoding="utf-8")) is (path.stem == "load105_conversion")
     back = snapshot.load(str(path), build_plant()[1])
     assert set(back.units["SYN-TRIPS"].latched) == {"21_2", "21_8", "21_10"}
     assert back.operator[P002_DELIVERY_TAG] == M744_DES_KGH
@@ -499,3 +501,107 @@ def test_a_save_made_on_v1s_lt_328504_reading_restates_lic_328504_between_the_ta
     op = loop.op
     Scheduler(build_plant()[0], back).tick()
     assert loop.op == op
+
+
+@pytest.mark.parametrize("path", sorted(SCENARIOS.glob("*.json")), ids=lambda p: p.stem)
+def test_every_shipped_exercise_carries_ffic_335406_onto_formaldehyde_per_urea(path):
+    """Decision 327: saved on UF85 per melt, each exercise's FFIC-335406 is carried onto AC4's basis
+    on restore, its ratio about 0.0050 inside RAT H, and the pumps deliver on the first tick what the
+    save delivered, within 1e-6."""
+    from ureasim.units.finishing.uf85_dosing import STATION_FACTOR
+    saved = snapshot.decode_state(json.loads(path.read_text(encoding="utf-8"))["state"])
+    pv_saved = saved.loops["335"][1].loop.pv
+    assert saved.loops["335"][0].factor == 1.0 / 1000.0
+    schedule, ref = build_plant()
+    back = snapshot.load(str(path), ref)
+    station = back.loops["335"][0]
+    assert station.factor == STATION_FACTOR and 0.0049 < station.sp < u335.FFIC_335406_RAT_HI
+    Scheduler(schedule, back).tick()
+    assert back.loops["335"][1].loop.pv == pytest.approx(pv_saved, rel=1e-6)
+
+
+def test_a_save_made_on_v1s_soft_ay_carries_ffic_335406_onto_ac4s_ay():
+    """Decision 332: a save made before AY-324701 ran on AC4's formula lacks 324E003's ``ac4_ay`` and
+    holds FFIC-335406 on the soft sensor's design ratio, 0.004990. On load the set point and reading
+    are scaled by the soft sensor over AC4's AY on the saved stage 2, to 0.0049438. A save keeps
+    stage 2's holdup, 0.97700 urea, not the last tick's melt, 0.97710, on which the dosing step read the
+    soft sensor; so the flow set point FFIC-335406 hands FIC-335405 on the first tick is 9.5e-5 below
+    what the save, run on, hands it (0.06 kg/h of UF85 on 617), measured, not closed."""
+    from ureasim.engine.plant.evaporation import ay_324701_pct
+    schedule, plant = build_plant()
+    station = plant.loops["335"][0]
+    rat_soft = u335.UF_RATIO_DES * u335.UF85_HCHO_FRACTION / u335.E003_W_UREA_DES
+    station.sp = station.pv = rat_soft
+    doc = json.loads(snapshot.dumps(plant))
+    objects = _objects(doc["state"], {})
+    (unit,) = objects["ureasim.units.evaporation.second_evaporator:SecondEvaporator"]
+    del unit["a"]["ac4_ay"]
+    back = snapshot.loads(json.dumps(doc), build_plant()[1])
+    station = back.loops["335"][0]
+    assert back.units["324E003"].ac4_ay is True
+    assert rat_soft == pytest.approx(0.0049899, abs=1e-7)
+    e003 = back.units["324E003"]
+    soft, ac4 = (ay_324701_pct(e003.w["Urea"], e003.t_c, e003.p_bara, ac4) for ac4 in (False, True))
+    assert station.sp == pytest.approx(rat_soft * soft / ac4, rel=1e-12)
+    assert station.sp == pytest.approx(0.0049438, abs=1e-7)
+    plant.units["324E003"].ac4_ay = False          # the save, run on as it was made
+    Scheduler(schedule, plant).tick()
+    Scheduler(schedule, back).tick()
+    saved, carried = plant.loops["335"][1].loop.sp, back.loops["335"][1].loop.sp
+    assert carried / saved - 1.0 == pytest.approx(-9.479e-5, abs=1e-7)
+
+
+@pytest.mark.parametrize("w_urea", [0.0, 0.05])
+def test_a_save_on_an_empty_or_weak_melt_keeps_ffic_335406_inside_rat_h(w_urea):
+    """Decision 327's migration on a stage 2 with no urea or 5 %: the scale 0.6 / (AY / 100) is
+    large, and the carried ratio set point is held at RAT H, the faceplate's limit, and the plant
+    then runs a tick. Run on V1's soft sensor, the AY that reads the melt's urea; AC4's (decision
+    332) reads the separator's temperature and pressure alone."""
+    from ureasim.engine.plant.evaporation import adopt_ratio_basis
+    from ureasim.units.finishing.uf85_dosing import STATION_FACTOR
+    schedule, plant = build_plant()
+    station = plant.loops["335"][0]
+    station.factor, station.sp, station.pv = 1.0 / 1000.0, u335.UF_RATIO_DES, u335.UF_RATIO_DES
+    plant.units["324E003"].w["Urea"] = w_urea
+    plant.units["324E003"].ac4_ay = False
+    adopt_ratio_basis(plant)
+    assert station.factor == STATION_FACTOR and station.sp == u335.FFIC_335406_RAT_HI
+    Scheduler(schedule, plant).tick()
+    assert 0.0 <= station.sp <= u335.FFIC_335406_RAT_HI
+
+
+@pytest.mark.parametrize("t_c, p_bara", [(90.0, 1.0), (30.0, 1.0)])
+def test_a_save_on_a_cold_atmospheric_stage_2_keeps_ffic_335406_inside_rat_h(t_c, p_bara):
+    """Decision 327's migration on AC4's AY (decision 332) with stage 2 broken to atmosphere: at
+    90 C AC4's formula reads -554 % and the base is floored, at 30 C it reads 146.5 % and PC35.2.13's
+    switch takes the whole melt; either way the carried set point stays inside RAT H, and a tick runs."""
+    from ureasim.data.unit_335 import ay_324701_ac4_pct
+    from ureasim.engine.plant.evaporation import adopt_ratio_basis
+    schedule, plant = build_plant()
+    station = plant.loops["335"][0]
+    station.factor, station.sp, station.pv = 1.0 / 1000.0, u335.UF_RATIO_DES, u335.UF_RATIO_DES
+    e003 = plant.units["324E003"]
+    e003.t_c, e003.p_bara = t_c, p_bara
+    assert ay_324701_ac4_pct(t_c, p_bara) == pytest.approx({90.0: -554.475, 30.0: 146.539}[t_c],
+                                                           abs=1e-3)
+    adopt_ratio_basis(plant)
+    assert u335.FFIC_335406_RAT_LO <= station.sp <= u335.FFIC_335406_RAT_HI
+    Scheduler(schedule, plant).tick()
+    assert 0.0 <= station.sp <= u335.FFIC_335406_RAT_HI
+
+
+@pytest.mark.parametrize("path", sorted(SCENARIOS.glob("*.json")), ids=lambda p: p.stem)
+def test_every_shipped_exercise_takes_decision_329s_controls(path):
+    """Saved before decision 329, the six shipped exercises lack the integral block; on load they run
+    the present PIDCON configuration (SIC-323901 / 902 among the 37) and AC4's external output limits,
+    and the new edges start from the plant as saved, so a restore fires no balance and no block."""
+    from ureasim.data.pidcon import EXTERNAL_OUTPUT_LIMITS, PIDCON_LOOPS
+    from ureasim.engine.command import faceplates
+    assert "int_blocked" not in path.read_text(encoding="utf-8")
+    back = snapshot.load(str(path), build_plant()[1])
+    loops = faceplates(back)
+    assert all(loops[t].pidcon for t in PIDCON_LOOPS)
+    assert all((loops[t].op_lo, loops[t].op_hi) == lim for t, lim in EXTERNAL_OUTPUT_LIMITS.items())
+    line = back.units["320K002"]
+    assert line.trip_21_2_prev is bool(back.units["SYN-TRIPS"].trip_21_2) and line.pic_bal_s == 0.0
+    assert back.units["328C004"].lic_505_block_s == 0.0

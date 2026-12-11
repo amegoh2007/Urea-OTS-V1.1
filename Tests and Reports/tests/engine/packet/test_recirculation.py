@@ -30,12 +30,14 @@ def test_the_condensers_at_design(design):
     assert e3["TV_323013A"] + e3["TV_323013B"] == 100.0
     assert e3["SIC_323902"] == {"pv": 0.0, "sp": 0.0, "op": 0.0, "mode": "MAN"}
     assert e3["SIC_323901"]["mode"] == "CAS"
+    # 323D001's gas outlet at the node's temperature, PFD 321's 74 C (decision 328).
+    assert e3["TT_323005"] == e3["TT_323006"] == 74.0
 
 
 def test_the_liquor_train_at_design(design):
     r = design.packet["RECIRC_323"]
     assert r["C003"]["TT_323002"] == 121.0 and r["C003"]["P_bara"] == 4.1
-    assert r["F004"]["TT_323005"] == 106.0 and r["F010"]["TT_323010"] == 99.0
+    assert r["F004"]["TT_323014"] == 106.0 and r["F010"]["T_C"] == 99.0
     assert r["D002"]["urea_pct"] == round(design.results["323D002"].w["Urea"] * 100.0, 2)
     assert r["C003"]["TIC_323007"]["mode"] == "AUTO" and r["F010"]["PIC_329208"]["mode"] == "CAS"
 

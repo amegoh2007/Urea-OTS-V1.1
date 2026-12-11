@@ -76,3 +76,127 @@ def test_a_clamp_holds_the_output_in_any_mode_and_the_loop_resumes_from_it():
     assert (loop.pv, loop.pv1, loop.pv2) == (12.0, 12.0, 12.0)
     loop.set_mode("AUTO")
     assert loop.step(12.0, DT) == pytest.approx(100.0 + 2.0 * DT / 60.0 * (10.0 - 12.0), abs=1e-12)
+
+
+# ======================================================================================
+# The plant DCS's PIDCON (decision 325; `data.pidcon`)
+# ======================================================================================
+
+def _pidcon(**kw) -> ProcessLoop:
+    loop = _loop()
+    loop.pidcon = True
+    for k, v in kw.items():
+        setattr(loop, k, v)
+    return loop
+
+
+def test_with_the_set_point_held_pidcon_is_v1_to_the_bit():
+    """The PI part on the deviation adds the working set point's move, zero while it stands, so a
+    held set point gives V1's ``_ctrl_ipd`` sample for sample (the design pin's condition)."""
+    trace = [10.0 + 0.3 * math.sin(0.05 * k) for k in range(400)]
+    v1, ours = _loop(), _pidcon()
+    assert [ours.step(pv, DT) for pv in trace] == [v1.step(pv, DT) for pv in trace]
+
+
+def test_a_set_point_step_kicks_the_output_by_the_gain_times_the_step():
+    """ABB PIDCON Fig. 2-14: P acts on the deviation, so a 1 bar step moves a 2 %/bar loop 2 % at
+    once (plus its integral step), where V1's I-PD moves it by the integral step alone."""
+    v1, ours = _loop(), _pidcon()
+    for loop in (v1, ours):
+        loop.step(10.0, DT)
+        loop.set_sp(11.0)
+    i_step = 2.0 * DT / 60.0 * 1.0
+    assert v1.step(10.0, DT) == pytest.approx(50.0 + i_step, abs=1e-12)
+    assert ours.step(10.0, DT) == pytest.approx(50.0 + 2.0 * 1.0 + i_step, abs=1e-12)
+
+
+def test_speed1_ramps_the_working_set_point():
+    ours = _pidcon(speed1=0.5)
+    ours.step(10.0, DT)
+    ours.set_sp(11.0)
+    ours.step(10.0, DT)
+    assert ours.wsp == pytest.approx(10.05, abs=1e-12)
+
+
+def test_in_man_the_set_point_tracks_the_pv_and_auto_takes_it_bumplessly():
+    ours = _pidcon()
+    ours.set_mode("MAN")
+    ours.step(12.5, DT)
+    assert ours.sp == 12.5 == ours.wsp
+    ours.set_mode("AUTO")
+    assert ours.step(12.5, DT) == 50.0
+
+
+def test_entering_cas_the_working_set_point_starts_at_the_pv_and_ramps_at_speed2():
+    ours = _pidcon(speed2=1.0)
+    ours.step(10.0, DT)
+    ours.set_mode("CAS")
+    ours.step(10.0, DT, cas_sp=14.0)
+    assert ours.sp == 14.0 and ours.wsp == pytest.approx(10.1, abs=1e-12)
+
+
+def test_a_clamp_ramps_at_speed4_and_leaves_the_loop_in_man():
+    """ABB PIDCON p. 29: the output is forced to the clamp value on a ramp, the mode is MAN CL, and
+    MAN returns when the clamp drops; the output stays at the clamp value."""
+    ours = _pidcon(speed4=10.0)
+    assert ours.step(10.0, DT, hold=100.0) == pytest.approx(51.0, abs=1e-12)
+    assert (ours.mode, ours.clamped) == ("MAN", True)
+    for _ in range(60):
+        ours.step(10.0, DT, hold=100.0)
+    assert ours.op == 100.0
+    assert ours.step(9.0, DT) == 100.0 and (ours.mode, ours.clamped) == ("MAN", False)
+
+
+def test_a_bad_pv_puts_pidcon_in_man():
+    ours = _pidcon()
+    ours.step(math.nan, DT)
+    assert ours.mode == "MAN" and ours.op == 50.0
+
+
+# PIDCON's BAL mode: a cascade master balanced to its slave (decision 326)
+
+def test_off_pidcon_balance_is_ignored_and_balout_is_none():
+    """V1's loop, as every unit harness builds it, integrates whatever its slave does."""
+    a, b = _loop(), _loop()
+    for k in range(50):
+        assert a.step(10.0 + 0.01 * k, DT) == b.step(10.0 + 0.01 * k, DT, balance=99.0)
+    assert _loop().balance_out() is None
+
+
+def test_balout_is_the_working_set_point_out_of_cascade_and_none_in_it():
+    slave = _pidcon(mode="CAS")
+    slave.step(10.0, DT, cas_sp=10.0)
+    assert slave.balance_out() is None
+    slave.mode = "MAN"
+    slave.step(11.0, DT)
+    assert slave.balance_out() == slave.wsp == 11.0
+
+
+def test_in_bal_the_output_follows_balref_and_the_set_point_tracks_the_pv():
+    master = _pidcon(mode="AUTO")
+    for _ in range(100):
+        op = master.step(12.0, DT, balance=37.5)
+    assert op == 37.5 and master.sp == master.wsp == 12.0 and master.mode == "AUTO"
+
+
+def test_the_return_from_bal_is_bumpless():
+    """The PV standing, the first tick after BAL leaves the output where BAL put it."""
+    master = _pidcon(mode="AUTO")
+    for _ in range(20):
+        master.step(12.0, DT, balance=37.5)
+    assert master.step(12.0, DT) == 37.5
+
+
+def test_an_integral_block_leaves_the_proportional_part_alone():
+    """B-164, decision 329: EINTBLK blocks and clears the integral, so the output is act Kc (SP - PV)
+    clamped; it is off by default and then every step is as before."""
+    from ureasim.control.process_loop import ProcessLoop
+    for pidcon in (False, True):
+        loop = ProcessLoop(tag="X", Kc=2.0, Ti=10.0, Td=0.0, act=-1.0, op=50.0, sp=40.0, pv=40.0,
+                           pv1=40.0, pv2=40.0, pidcon=pidcon)
+        loop.int_blocked = True
+        assert loop.step(43.0, 0.1) == 6.0
+        assert loop.step(30.0, 0.1) == 0.0
+        loop.int_blocked = False
+        before = loop.op
+        assert loop.step(45.0, 0.1) > before + 2.0 * 15.0   # P on the move, then the integral

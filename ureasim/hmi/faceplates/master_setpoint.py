@@ -28,7 +28,7 @@ __all__ = ["MasterSetpointFaceplate"]
 
 _ON_NOTE = ("MASTER ON: A=SP+0.1 (vent) / B=SP (turbine) / C=SP-0.1 (BL admit) — "
             "locked to AUTO.")
-_OFF_NOTE = "MASTER OFF: PIC-329207A/B/C independent — set each SP / mode (OP in MAN)."
+_OFF_NOTE = "MASTER OFF (start-up mode): PIC-329207A/C independent, B held in MAN — set each SP / mode (OP in MAN)."
 
 
 def _gauge(v: Any) -> Any:

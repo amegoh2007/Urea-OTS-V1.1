@@ -111,6 +111,8 @@ def absorb(t: Tick) -> dict:
     return {
         "C001": {
             "TT_322015": round(c1.t_ti_322015_c, 1),
+            # PFD 756, 322C001's bottoms to 323C005, leaves at the sump temperature.
+            "TT_323010": round(c1.t_c, 1),
             "P_bara": round(c1.p_bara, 2),
             "LI_322502": round(c1.level_pct, 1),
             "gcb_th": th(c1.m_gas_kgh),

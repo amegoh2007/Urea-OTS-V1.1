@@ -107,3 +107,60 @@ def test_the_level_loops():
     assert drain.step(51.0, 0.1) == pytest.approx(50.0 + 2.0 * (1.0 + 0.1 / 200.0), abs=1e-12)
     makeup = LevelLoop("LIC-329504", False, 50.0)
     assert makeup.step(51.0, 0.1) < 50.0
+
+
+def test_trip_21_2_takes_pic_329204_out_of_man_decided_divergence():
+    """Decision 333, AC4 PC29.2.3 (p. 148): trip 21.2's pulse drives E1FL, so a PIC-329204 left in
+    MAN at 30 % controls on 10 bar g from the trip's edge, shown as AUTO; V1's stays in MAN, its
+    output frozen."""
+    for pic, mode, op in ((Pic329204(mode="MAN", op_pct=30.0), "AUTO", None),
+                          (v1_pic_329204(), "MAN", 30.0)):
+        if op is not None:
+            pic.mode, pic.op_pct = "MAN", op
+        pic.step(19.7, False, 0.1)
+        pic.step(19.7, True, 0.1)
+        assert pic.mode == mode and pic.sp_bara == pytest.approx(11.01325, abs=1e-12)
+        if op is None:
+            # 19.7 bar a far above 10 bar g: PV-329204 closes on its proportional part, 5.0 %.
+            assert pic.op_pct == pytest.approx(4.9705, abs=1e-4)
+        else:
+            assert pic.op_pct == op
+
+
+def test_start_up_mode_holds_pic_329207b_in_man_decided_divergence():
+    """Decision 333, AC4 PC29.2.6 (pp. 155-156): MASTER-329207 OFF is HS-329207's start-up mode,
+    whose gate .2 flashes B's MANFL, and B has AUTOENBL 0, so B holds its output; V1's B, freed
+    with the master OFF, stays in AUTO and trims the export."""
+    trio, v1 = Pic329207(), v1_pic_329207()
+    for t in (trio, v1):
+        t.master_on = False
+        t.step(5.2, 0.1)
+    assert trio.legs["B"].mode == "MAN" and trio.legs["B"].op_pct == n.PV207B_OP_DES_PCT
+    assert v1.legs["B"].mode == "AUTO" and v1.legs["B"].op_pct > 50.0
+    trio.master_on = True
+    trio.step(5.01325, 0.1)
+    assert trio.legs["B"].mode == "AUTO"
+
+
+@pytest.mark.parametrize("leg, p_bara", [("A", 5.0), ("C", 5.0)])
+def test_a_and_c_block_and_clear_their_integral_near_shut_decided_divergence(leg, p_bara):
+    """Decision 333, AC4 PC29.2.5.8 and PC29.2.7 .12-.14 (§CLXIX.8): with the deviation driving the
+    valve shut and the output under 2 %, the integral is cleared (EINTBLK, EINTBE 1), so the valve
+    shuts on the tick; V1's clamp lets the integral run down at the error's rate. A's set point 5.11
+    and C's 4.91 bar a, the header at 5.0 and 5.2: each leg's error closes it."""
+    p = p_bara if leg == "A" else 5.2
+    for trio, cleared in ((Pic329207(), True), (v1_pic_329207(), False)):
+        g = trio.legs[leg]
+        g.i_bar_s, g.op_pct = 0.01, 1.5
+        trio.step(p, 0.1)
+        if cleared:
+            assert g.i_bar_s == 0.0 and g.op_pct == 0.0
+        else:
+            assert g.i_bar_s == 0.0 and g.op_pct == 0.0   # 0.01 bar s runs out in one tick here
+    for trio, cleared in ((Pic329207(), True), (v1_pic_329207(), False)):
+        g = trio.legs[leg]
+        g.i_bar_s, g.op_pct = 0.5, 1.5
+        trio.step(5.11325 - 0.001 if leg == "A" else 4.91325 + 0.001, 0.1)
+        assert (g.i_bar_s == 0.0) is cleared
+        if not cleared:
+            assert g.i_bar_s == pytest.approx(0.5 - 0.0001, abs=1e-12)

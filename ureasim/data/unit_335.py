@@ -21,7 +21,7 @@ Source: `References/Combined_1750_MTPD_100% load_PFD TablesProcess_Data.md` (str
 table (`References/Master_PID_Tuning_Constants.md`); Uhde's functional diagrams for unit 335
 (UD-MR-335-FF-0002, read from the scans) draw no other structure for them. FFIC-335406's faceplate
 in the plant DCS is a ratio station, and the plant runs it as one (decided 2026-10-28, handoff B-116
-(a), `project.md` decision 160); FIC-335405 keeps V1's tuning (handoff Open data gaps).
+(a), `project.md` decision 160); FIC-335405 keeps V1's tuning (data gap 9 closed as built, decision 257).
 """
 
 from __future__ import annotations
@@ -32,6 +32,9 @@ from ureasim.core.packet import normalise_solution_mass_fraction as _w_norm
 from ureasim.core.units_of_measure import ATM_BARA
 from ureasim.data.control_valves import HV_335602, LV_324501A
 from ureasim.data.unit_324 import (
+    E003_T_DES_C,
+    E003_W_UREA_DES,
+    F003_P_DES_BARA,
     LV_324501_DP_DES_BAR,
     LV_324501_P_UP_BARA,
     LV_324501_RHO_KGM3,
@@ -73,14 +76,81 @@ FFIC_335406_RATIO_HI = 0.05
 #: Closure/Gaps/20261024_034014.jpg`, "UF/US RATIO CTRL."): a ratio station with no PI of its own,
 #: OUT = RAT . MV + BIAS — the UF85 FIC-335405 is asked for [t/h] on the urea solution's flow [t/h]
 #: — RAT 0.0000 to 0.0080, OUT 0.00 to 0.80 t/h, BIAS 0.0 (decided 2026-10-28, handoff B-116 (a),
-#: decision 26's class). The photograph's RAT, 0.0032 on 89.9 t/h, is that night's setting; the
-#: model seeds RAT on its design ratio, 0.008126, which stands 1.6 % above RAT H — the PFD's
-#: granulation case doses more than the faceplate lets an operator set — until an operator moves
-#: the ratio or the station tracks.
+#: decision 26's class). The photograph's RAT, 0.0032 on 89.9 t/h, is that night's setting. The ratio
+#: is formaldehyde per urea (decided 2026-12-06, decision 327, B-159): see FFIC_335406_RAT_DES.
 FFIC_335406_RAT_LO = 0.0
 FFIC_335406_RAT_HI = 0.0080
 FFIC_335406_OUT_LO_TH = 0.0
 FFIC_335406_OUT_HI_TH = 0.80
+
+#: FY-335405's formaldehyde share of the UF85 FT-335405 measures [-]: AC4 PC35.2.13 (UD-MR-G00-FF-0004
+#: pp. 264-266, read on the images), FY-335405 = FT-335405 x 1.305 x 0.6, the density times this
+#: share; the PFD's 697 is 60 % HCHO (W_697). FFIC-335406's base FY-335401 = FT-335401 x 1.22 x
+#: AY-324701 / 100 is the urea the melt carries, AY-324701 the software function of PT-324204 and
+#: TIC-324002 (UD-MR-324-FS-0001; `References/Mapping of Evaporation Section.md`), the engine's soft
+#: sensor until decision 332, AC4's own formula since (ay_324701_ac4_pct).
+UF85_HCHO_FRACTION = 0.6
+
+#: AY-324701 on AC4's own formula (decided 2026-12-11, decision 332, B-161): AC4 PC29.4.4 (UD-MR-G00-FF-0004
+#: p. 180, read on the image at 250 dpi; UD-MR-324-FF-0002 p. 4, whose boxes print TT-324001 and
+#: PT-324201 where p. 180 wires TT-324002 and PT-324204, the function sheet's slip). Antoine's water
+#: constants [kPa, deg C], PT-324204's gauge offset [bar], the bar-to-kPa factor, the stage-2
+#: parameter Q, the activity fit's coefficient and exponent, and the molar masses of water and urea.
+AY_ANTOINE_A = 16.2886
+AY_ANTOINE_B = 3816.44
+AY_ANTOINE_C = 227.02
+AY_PT_OFFSET_BAR = 1.01325
+AY_KPA_PER_BAR = 100.0
+AY_Q_STAGE2 = 0.9
+AY_X_COEFF = 1.06425
+AY_X_EXPONENT = 0.92498
+AY_M_WATER = 18.016
+AY_M_UREA = 60.056
+
+
+def ay_324701_ac4_pct(t_c: float, p_bara: float) -> float:
+    """AY-324701 as AC4 computes it from TT-324002 and PT-324204 [wt %].
+
+    Process utility
+    ---------------
+    The urea strength of the melt leaving 324F003, the second-stage separator, read off its
+    temperature and vacuum: the base FFIC-335406 doses formaldehyde against (PC35.2.13). A
+    water-activity fit on the separator's pressure over pure water's vapour pressure; urea and
+    biuret are counted together, so at the design it reads above the PFD's urea alone.
+
+    Equation (p. 180, blocks .1 to .16)
+    --------
+        P_water = exp(A - B / (TT + C))                                  [kPa]
+        x_water = 1.06425 (Q . 100 (PT + 1.01325) / P_water)^0.92498     [-]
+        C_water = 100 . 18.016 x / (18.016 x + 60.056 (1 - x))           [wt %]
+        AY      = 100 - C_water
+
+    PT is PT-324204 in bar g, so PT + 1.01325 is ``p_bara`` less the model's atmosphere plus
+    AC4's. A non-positive pressure, where block .8's logarithm reports ERR, and a zero
+    denominator in block .15 read 0 %: a model clause, a melt with no urea, which doses nothing.
+    """
+    p_kpa = (p_bara - ATM_BARA + AY_PT_OFFSET_BAR) * AY_KPA_PER_BAR
+    if p_kpa <= 0.0:
+        return 0.0
+    p_water_kpa = math.exp(AY_ANTOINE_A - AY_ANTOINE_B / (t_c + AY_ANTOINE_C))
+    x_water = AY_X_COEFF * math.exp(AY_X_EXPONENT * math.log(AY_Q_STAGE2 * p_kpa / p_water_kpa))
+    denominator = AY_M_WATER * x_water + AY_M_UREA * (1.0 - x_water)
+    if denominator == 0.0:
+        return 0.0
+    return 100.0 - 100.0 * AY_M_WATER * x_water / denominator
+
+
+#: AY-324701 at the design [wt %]: AC4's formula at 324E003's 140 C and 324F003's 0.131 bar a,
+#: 98.61 (calculated).
+AY_324701_DES_PCT = ay_324701_ac4_pct(E003_T_DES_C, F003_P_DES_BARA)
+
+#: V1's soft sensor at the design [wt %]: the PFD's 402G urea strength, where it is anchored.
+AY_324701_SOFT_DES_PCT = 100.0 * E003_W_UREA_DES
+
+#: FFIC-335406's ratio at the design, formaldehyde per urea [-], 0.004944 (calculated): the PFD's
+#: UF85 per melt carried onto AC4's basis (decision 327) on AC4's AY at the design (decision 332),
+#: inside the faceplate's RAT 0 to 0.0080; 0.004990 on V1's soft sensor.
+FFIC_335406_RAT_DES = UF_RATIO_DES * UF85_HCHO_FRACTION / (AY_324701_DES_PCT / 100.0)
 
 #: FIC-335405, the slave: V1's tuning on its PV in t/h, set point 0 to 1 t/h, output 0 to 100 %
 #: (V1 ``State.FIC_335405``).
@@ -164,7 +234,8 @@ LV_324501A_HEADER_OP_DES_PCT = design_stroke_pct(
 #: LV-324501A's positioner [s]: the valve follows PIC-335201's output as a first-order lag. No
 #: document gives it — PIC-335201's filter is 0.0 s (the tuning table), PT-335201's loop sheet prints
 #: no damping, AC4's cycle time is not in the archive and Flowserve gives only the trip closure, under
-#: 3 s — so it is the process engineer's stand-in (2026-11-15, decision 236; open data gap 12), the
+#: 3 s — so it is the process engineer's stand-in (2026-11-15, decision 236; data gap 12 closed as built
+#: on sensitivity, decision 257), the
 #: better of 1 and 2 s on the 5 November 2026 header steps at 13:30:06 and 13:30:48 (As-Built
 #: §CXXIII.9): the dip's ratio and PIC-335201's output kick.
 LV_324501A_TAU_S = 1.0
@@ -189,16 +260,17 @@ HIC_335602_DES_PCT = 0.0
 #: AC4 PC35.5.2's timer on 335P002A / B [s]: element .2, TD "10:0", ten minutes in the sheets'
 #: minutes:seconds (UD-MR-G00-FF-0004 PDF page 283; the trip schedule UAN 01-3042 sheet 335/2+ row 2,
 #: "with a delay of 10 min."). The scan does not resolve the element's mode; it is read as an on-delay
-#: of both pumps stopped, the process engineer's reading of 2026-11-15 (decision 228; data gap 5).
+#: of both pumps stopped (decision 228); the element is a TOFF of either pump running (decision 249).
 TRIP_35_4_P002_TD_S = 600.0
 
 #: LVSL-324501A, LV-324501A's closed limit switch [% stroke]: at the closed end, the process
-#: engineer's stand-in of 2026-11-15 (decision 228). No document gives its setting (data gap 14).
+#: engineer's stand-in of 2026-11-15 (decision 228). No document gives its setting; data gap 14 closed as
+#: built on sensitivity (decision 255).
 LVSL_324501A_PCT = 0.0
 
-#: The controllers' clamp references on PC35's trips [%] (UD-MR-324-FF-0002 page 2): LIC-324501's
-#: CLAMPREF 100, drawn; PIC-335201's is not drawn, and 0 %, the stroke its trip gives LV-324501A,
-#: is the stand-in (decision 228; data gap 5).
+#: The controllers' clamp references on PC35's trips [%]: LIC-324501's CLAMPREF 100 (UD-MR-324-FF-0002
+#: page 2; AC4 PC35.2.1 .7, PDF page 249) and PIC-335201's 0.000000, printed on AC4 PC35.2.2 .11 (PDF
+#: page 252, As-Built §CXX.4). Both read on the page images.
 LIC_324501_CLAMPREF_PCT = 100.0
 PIC_335201_CLAMPREF_PCT = 0.0
 
@@ -215,5 +287,8 @@ __all__ = [
     "UF85_DES_KGH", "FIC_335405_OP_DES_PCT", "FT_335405_TAU_S", "FFIC_335406_KC",
     "FFIC_335406_TI_S", "FFIC_335406_RATIO_HI", "FFIC_335406_RAT_LO", "FFIC_335406_RAT_HI",
     "FFIC_335406_OUT_LO_TH", "FFIC_335406_OUT_HI_TH", "FIC_335405_KC", "FIC_335405_TI_S",
-    "FIC_335405_SP_HI_TH",
+    "FIC_335405_SP_HI_TH", "UF85_HCHO_FRACTION", "AY_324701_DES_PCT", "FFIC_335406_RAT_DES",
+    "AY_ANTOINE_A", "AY_ANTOINE_B", "AY_ANTOINE_C", "AY_PT_OFFSET_BAR", "AY_KPA_PER_BAR", "AY_Q_STAGE2",
+    "AY_X_COEFF", "AY_X_EXPONENT", "AY_M_WATER", "AY_M_UREA", "ay_324701_ac4_pct",
+    "AY_324701_SOFT_DES_PCT",
 ]
