@@ -1899,3 +1899,16 @@ decision on an item.
      difference from AC4, kept. As-Built §CLXXI.6.
 331. **Decision 233's flow bound on 323D011 stands at 3.4e-4** (2026-12-11, session 159; the process engineer's
      acceptance of decision 329's restatement, 323E011's 718A measured 3.312e-4). As-Built §CLXX.7.
+332. **AY-324701 runs on AC4's own formula** (2026-12-11, session 159; the process engineer's option (b) on B-161).
+     AC4 PC29.4.4 (UD-MR-G00-FF-0004 p. 180) from TT-324002 and PT-324204, urea and biuret together, 98.61 % at the
+     design against V1's soft sensor's 97.71 %; it is FFIC-335406's urea base and the console's PY-324701, and
+     PC35.2.13's switch (p. 264) takes AY / 100 above 1.0 as 1.0. The design ratio is 0.0049443 formaldehyde per urea
+     (0.0049899 before); the design dose holds. A save made on the soft sensor is carried over on the saved stage 2.
+     V1's side: `SecondEvaporator.ac4_ay=False`. B-161's FIC-335405 residual moves to B-165. As-Built Part CLXXII.
+333. **PIC-329204 and the PIC-329207 trio follow AC4 PC29.2** (2026-12-11, session 159; the process engineer's option (b)
+     on B-164). Trip 21.2's E1FL takes PIC-329204 out of MAN (p. 148). MASTER-329207 OFF is HS-329207's start-up mode,
+     which holds PIC-329207B in MAN, and an AUTO order on B is refused (pp. 155-156, MANFL, AUTOENBL 0). PIC-329207A's
+     and C's integrals are blocked and cleared when the deviation drives the valve shut below 2 % output, the upper
+     bound kept (pp. 152-154, 157-159). Not built: B's EOHL, raised in B-164 with both sides measured (50 % against the
+     55.97 % design stroke), and the ramp-down and TRIP_20_1 clamp, whose inputs are 320K002's (decision 73). V1's
+     sides: `ac4_e1=False`, `ac4_pc29_2=False`. As-Built Part CLXXII.

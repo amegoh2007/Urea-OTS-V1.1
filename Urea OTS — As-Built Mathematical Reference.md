@@ -32174,8 +32174,8 @@ floors AY at 1e-7 %). The six shipped exercises, old to new set point, and the U
 ## CLXV.4 Open: AY-324701 on AC4's own formula (B-161)
 
 AC4's AY-324701 (PC29.4 p. 180; UD-MR-324-FF-0002 p. 4) is a function of PT-324204 and TIC-324002 that counts urea and
-biuret together; at 140 C and 0.131 bar a it reads about 98.6 %, which would put the design ratio at 0.004944. The model
-keeps V1's anchored soft sensor, 97.71 % at the design, until the process engineer rules.
+biuret together; at 140 C and 0.131 bar a it reads about 98.6 %, which would put the design ratio at 0.004944. Built by
+decision 332 (Part CLXXII).
 
 
 # Part CLXVI — Session 154: the process-data audit, method and first pass
@@ -33024,3 +33024,82 @@ application software. The functional diagrams print no input filter. Data gap 18
 The process engineer kept both halves as built on 2026-12-11: PIC-324203 in AUTO on its own set point, as AC4 prints
 it, and LIC-323507's output 0-150 t/h into FIC-324401's set point, a known difference from AC4's OUTP % x MAX. Nothing
 changed. Decision 331 accepts decision 233's restated flow bound, 3.4e-4 (§CLXX.7).
+
+
+# Part CLXXII — Session 159: AY-324701 on AC4's formula (decision 332); PC29.2's steam loops (decision 333)
+
+*Session 159, 2026-12-11. Pages read on the images of UD-MR-G00-FF-0004 rev 01; ABB's SW-C from the PC Elements
+manual UD-MR-G00-DZ-0045-016 p. 429 ("When the control input ACT is 0, the data from the inputs 12 ... are connected
+to the appropriate outputs. When ACT is set, data comes from the inputs 11"). Scripts and outputs:
+`Tests and Reports\reports\Session_159_b162_aic324701`.*
+
+## CLXXII.1 AY-324701 (p. 180, PC29.4.4)
+
+    P_water = exp(16.2886 - 3816.44 / (TT-324002 + 227.02))                      [kPa]
+    x_water = 1.06425 (0.9 . 100 (PT-324204 + 1.01325) / P_water)^0.92498        [-]
+    C_water = 100 . 18.016 x / (18.016 x + 60.056 (1 - x))                      [wt %]
+    AY      = 100 - C_water
+
+Block .8 is LN with K 0.92498 (read 9.249800E-01) and block .9 EXP with K 1.06425: x = 1.06425 exp(0.92498 ln y), the
+function sheet's power law (UD-MR-324-FF-0002 p. 4, whose boxes print TT-324001 and PT-324201 where p. 180 wires
+TT-324002 and PT-324204). PT-324204 is in bar g: the model passes p_bara - ATM_BARA, so with the model's 1.01325 the
+pressure term is p_bara itself. `data.unit_335.ay_324701_ac4_pct`; constants there with this source.
+
+    at 140 C, 0.131 bar a:  P_water 361.5 kPa,  x 0.0449,  AY 98.6101 %   (V1's soft sensor 97.71)
+    at 100 C, 1 bar a:      AY 13.90 %;  at 90 C, 1 bar a: negative
+
+A non-positive pressure (block .8's ERR) or a zero denominator reads 0 %, a model clause: no urea, no dose. A negative
+AY gives a base below the floor, so the station doses nothing (`_station_dose`, as before).
+
+## CLXXII.2 The base switch (p. 264, PC35.2.13 .3 to .5)
+
+Block .4 COMP(AY / 100, 1.0), its I1 > I2 output (pin 5, read at 400 dpi) on SW-C .5's ACT; input 11 is D=1.0, input
+12 the quotient: the base fraction is 1.0 above 1.0, else AY / 100. Built in `units.finishing.uf85_dosing`.
+
+## CLXXII.3 The design
+
+    RAT_DES = UF_RATIO_DES . 0.6 / (AY_DES / 100) = 0.0049443        (0.0049899 on the soft sensor)
+
+The seed dose stays 617.07 kg/h within 1e-12 over an hour; FIC-335405 at 44.4577 %. The packet's AY_324701 reads
+98.6, PY-324201's urea_pct 97.7 beside it. FFIC-335406's faceplate 0.0049. A slave in MAN at 60 %: the tracked ratio
+0.0066728 (0.0067343 before).
+
+## CLXXII.4 Saves
+
+A save lacking `SecondEvaporator.ac4_ay` was made on the soft sensor: its station's set point and reading are scaled by
+soft / AC4 on the saved stage 2, so the first tick delivers what the save delivered (1e-9). On the design seed the soft
+sensor reads a little under 97.71 and the set point lands at 0.0049438. A save made before decision 327 is carried by
+that decision's migration straight onto AC4's AY. The six shipped exercises are of the second kind; decision 327's
+test still holds them within 1e-6.
+
+## CLXXII.5 PC29.2: PIC-329204 and the trio
+
+* **PIC-329204** (p. 148): on trip 21.2's edge the block goes to E1 from any mode, shown as AUTO; the PI resumes on the
+  integral it held. From MAN at 30 % with 329D005 at 19.7 bar a, the first tick gives 4.97 %; V1's stays at 30 %.
+* **Start-up mode** (pp. 152, 155-156): START_UP_MODE is HS-329207 (DIC718), the model's MASTER-329207 OFF. Gate .2
+  of PC29.2.6 flashes B's MANFL and B's AUTOENBL is 0: B is held in MAN, and an AUTO order is refused. Out of start-up
+  mode gate .1 puts B in E1 on the master set point, which MASTER-329207 ON already does.
+* **A's and C's EINTBLK** (EINTBE 1; DEV = PV - WSP): A, REVACT 0, blocked while DEV < 0 and OUTP < 2 %; C, REVACT 1,
+  while DEV > 0 and OUTP < 2 %. Both are the error that opens the valve being negative with the last output under
+  2 %; the integral is set to 0 and the output is the proportional part. The upper bound 100 / KI is kept.
+
+        e = P - SP (A) or SP - P (C)
+        i <- 0                          if e < 0 and op_prev < 2 %
+        i <- min(i + e dt, 100 / KI)    otherwise;   op = clamp(Kc e + KI i, 0, 100)
+
+  Two transients of `test_steam_network.py` move: 324E001's chest 10 t/h up, the header at five minutes 4.9096 bar a
+  and B 32.069 % (4.9297 and 33.667 before); the LP users 15 t/h down, the port's PV-329207A at five minutes 206.1
+  kg/h at 0.270 % and 932 at 31 447.3 kg/h (1 387.7, 1.822 and 30 274.1 before). The first 30 s of each are unchanged.
+
+* **B's EOHL, measured, not built** (p. 155): ST_TO_COND_MV = FY-320404 - FY-329403 + max(FT-329407, 0) x 1e-3;
+  LIMIT_ACT when it exceeds 29 t/h; blocks .10 / .11 give EOHL = OUTP - 0.1 while LIMIT_ACT in E1, else 50 %; block
+  .13 floors it at 0. On the steam network at design for five minutes, as built against B capped at 50 %:
+
+        as built   LP header 5.0133 bar a, B 55.972 %, 932 16 707.0 kg/h, A 0.0 kg/h
+        EOHL 50 %  LP header 5.1178 bar a, B 50.000 %, 932 14 354.5 kg/h, A 2 275.3 kg/h at 2.975 %
+
+  Raised in B-164. The ramp's inputs and TRIP_20_1 are 320K002's (decision 73).
+
+## CLXXII.6 Suite
+
+See the session log for the suite counts on f606f40 (decision 332) and 0521c3d (decision 333).

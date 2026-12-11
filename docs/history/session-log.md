@@ -5558,3 +5558,12 @@ whose one consumer is FFIC-335406's ratio, and PIC-324203's PIDCON (p. 100) has 
 FIC-324401's E1ENBL / EXTREF1 on p. 99. The model equals AC4; the manual's cascade and LIC-323507's span stay for the
 process engineer. No code changed, no decision taken. Part CLXXI; `Tests and Reports\reports\Session_159_b162_aic324701`.
 The application software holds no input block or filter for data gap 18's ten indications (§CLXXI.5).
+
+### Session 159, continued — 2026-12-11: the process engineer's rulings on B-161, B-162 and B-164
+
+B-162 closed as built (decision 330); decision 233's bound accepted at 3.4e-4 (331). AY-324701 on AC4's formula, 98.61 %
+at the design, FFIC-335406's base capped at 1.0 by PC35.2.13's switch, the design ratio 0.0049443, the dose held; soft-
+sensor saves carried over (332). PIC-329204 to E1 on trip 21.2; start-up mode holds PIC-329207B in MAN; A's and C's
+integrals blocked and cleared near shut (333); two LP-header transients re-pinned. B's EOHL 50 % against its 55.97 %
+design stroke measured and raised in B-164; the EOHL ramp and TRIP_20_1 are 320K002's. B-161's FIC-335405 residual is
+B-165. Part CLXXII; commits f606f40, 0521c3d.

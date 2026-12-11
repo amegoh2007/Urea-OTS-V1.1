@@ -199,17 +199,14 @@ Acceptance: HIC-329606 above its design stroke moves PT-324204 as the plant's do
 (the engineer's): (a) keep V1's law (as built); (b) anchor the vent on 324E005's measured cold end and cooling water (checklist
 row 13, data gap 3), which moves the floor with the season. Next step: the readback's row 13.
 
-### B-161 — AY-324701 on AC4's own formula reads urea and biuret together
+### B-165 — FIC-335405 runs on UF85 t/h where the plant's controls formaldehyde t/h
 
-*Raised 2026-12-06, session 153 (As-Built Part CLXV; decision 327).* FFIC-335406's base takes AY-324701 from the engine's
-soft sensor, V1's anchored equilibrium (97.71 % at the design). AC4 PC29.4 (UD-MR-G00-FF-0004 p. 180; UD-MR-324-FF-0002
-p. 4) computes it from TT-324002 and PT-324204: P_water = exp(16.2886 - 3816.44 / (T + 227.02)) kPa, x_water = 1.06425
-(0.9 . 100 (PT + 1.01325) / P_water)^0.92498, C_water by the water and urea molar masses, AY = 100 - C_water: 98.6 % at
-140 C and 0.131 bar a (calculated), the PFD's urea and biuret together. On it the design ratio would be 0.004944, not
-0.004990. Related residual: on the plant FIC-335405A controls FY-335405, formaldehyde t/h (p. 266); the model's
-FIC-335405 runs in UF85 t/h, and the station's OUT 0-0.80 t/h is read on that basis. Acceptance: the console's
-PY-324701 and the station's base on one formula; the design dose to the bit. Options: (a) keep V1's soft sensor (as
-built); (b) build AC4's formula for PY-324701 and the base. Next step: the process engineer's ruling.
+*Raised 2026-12-06, session 153 (Part CLXV), carried from B-161 when decision 332 closed it.* On the plant FIC-335405A
+controls FY-335405, formaldehyde t/h = FT-335405 x 1.305 x 0.6 (AC4 PC35.2.13, p. 266); the model's FIC-335405 runs in
+UF85 t/h, and FFIC-335406's output OUT 0-0.80 t/h is read on that basis (station factor 1 / (1000 x 0.6)). The dose is
+the same; the faceplates' numbers are not the plant's. Acceptance: FIC-335405's PV, set point and FFIC-335406's output
+on one stated basis, the design dose to the bit. Options: (a) as built; (b) AC4's FY-335405 as the PV. Next step: the
+process engineer's ruling.
 
 ### B-163 — The process-data audit's raised findings
 
@@ -245,21 +242,24 @@ display lags (V1's, 25-240 s) unresolvable: the 5 November traces (4.5 s) log no
 
 **Next step.** The process engineer's call on (1) to (6); each is measured, none is built.
 
-### B-164 — The AC4 loop findings session 155 did not build
+### B-164 — The AC4 loop findings not built
 
-*Raised 2026-12-08, session 155 (As-Built §CLXVII.2, §CLXVII.4; register `Session_155_ac4_loopsegister_ac4.md`).*
-SIC-323901 / 902 on PIDCON, the output limits, PIC-322203's trip balance and LIC-328505's integral clear were built by
-decision 329 (Part CLXX). What remains is for the process engineer.
+*Raised 2026-12-08, session 155 (As-Built §CLXVII.2, §CLXVII.4); decisions 329 and 333 built the rest (Parts CLXX,
+CLXXII).* What remains:
 
-* **PIC-329207's start-up mode forcing B to MAN** (MASTER-329207 OFF frees it instead), B's EOHL ramp and TRIP_20_1
-  clamp, legs A and C's integral blocks near shut against the model's clamp at 0; **PIC-329204** taken to E1 by
-  trip 21.2 from any mode, the model's left in MAN if it was (§CLXIX.8). (a) as built; (b) built, the integral blocks
-  on decision 329's `int_blocked`.
+* **PIC-329207B's EOHL** (AC4 PC29.2.6, p. 155). Outside the ramp, blocks .10 / .11 (SW-C, ACT 1 selects input 11, ABB
+  PC Elements p. 429) set B's output high limit to 50 % in E1 and out of it; the model's design stroke is 55.97 % on
+  Metso's Neldisc (decision 170). Measured (§CLXXII.5): capped at 50 % the LP header at design settles at 5.118 bar a,
+  not 5.013, B exports 14.35 t/h, not 16.71, and A vents 2.28 t/h at 2.98 %. Options: (a) as built, no limit;
+  (b) AC4's 50 %, the seed moving; (c) find why the plant's B runs inside 50 % (its valve, its design case).
+* **The EOHL ramp-down and the TRIP_20_1 clamp** (p. 155-156): their inputs, FY-320404 (320K002's turbine steam) and
+  SG1's trip 20.1, are 320K002's, outside the model (decision 73), and the ramp's 0.1 % a cycle has no cycle time
+  read. Not buildable as the model stands.
 * **SIC-323901 runs in CAS** under LIC-323502 where its sheet has E1ENBL D=0 and no E1FL (§CLXX.5): an observation.
 * **No PIDCON machinery** on V1's `Controller` (FFIC-321404A / B, SIC-321950 / 951, LIC-322501) or the steam network's
   classes (PIC-329204 / 205 / 207, LIC-329502 to 504). Class 124 applies once the machinery exists.
 
-**Next step.** The process engineer's option on PIC-329207 / 329204.
+**Next step.** The process engineer's option on the EOHL.
 
 ---
 
