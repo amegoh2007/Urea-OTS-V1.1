@@ -33007,3 +33007,14 @@ The model agrees with AC4. Whether the manual's cascade is to be built is the pr
 P. 99 confirms the scaling session 153 recorded: FIC-324401's external reference is LIC-323507's OUTP in % times
 FIC-324401's MAX (`PIDCON27:23.128/FIC-324401:MAX`), so the slave's set point spans its own range, not 0-150 t/h.
 The value of MAX is not printed on the page. Not built (B-162).
+
+## CLXXI.5 Data gap 18: the indications in the application software
+
+The eight application-software documents (UD-MR-G00-FF-0001 to -0008, AC1 to AC6, SG1, SG2) were searched for the
+ten lagged indications of data gap 18. Only AC4 names any unit 322 transmitter, and then only as controller or
+calculation inputs: PT-322201, PT-322203, TT-322001, TT-322021 and TT-322025. TT-322012, TT-322013, TT-323001 (as
+an indication), TT-322010, TT-322002, TT-322011 and AT-322701 appear in none. TDY-329125 is AC4's PC29.4.1 block .2
+(p. 176): AI4.4/TT-329125 minus AXR8.1/TT-329005, written to AIC455 CALC_VAL, with no lag block. The input filtering
+the DCS specification names (UD-MR-G00-EC-0320: "filtering, A/D conversion, scaling, value and limit check") is
+generic and gives no time; the analog-input database, where a filter time would be set, is not in the archive's
+application software. The functional diagrams print no input filter. Data gap 18 stays open on the readback.

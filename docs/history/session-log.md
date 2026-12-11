@@ -5557,3 +5557,4 @@ B-162's next step taken. AC4 (UD-MR-G00-FF-0004) has no AIC-324701 controller: A
 whose one consumer is FFIC-335406's ratio, and PIC-324203's PIDCON (p. 100) has no external set point, against
 FIC-324401's E1ENBL / EXTREF1 on p. 99. The model equals AC4; the manual's cascade and LIC-323507's span stay for the
 process engineer. No code changed, no decision taken. Part CLXXI; `Tests and Reports\reports\Session_159_b162_aic324701`.
+The application software holds no input block or filter for data gap 18's ten indications (§CLXXI.5).
