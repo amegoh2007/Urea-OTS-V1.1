@@ -55,3 +55,14 @@ def test_a_steam_valve_written_by_hand(plant):
     handler = cs._steam_valve(("hv_329602_pct",), "HV-329602")
     assert handler(plant, {"op": 140.0}, {}) == "HV-329602 100 %"
     assert plant.units["329"].hv_329602_pct == 100.0
+
+
+def test_pic_329207b_refuses_auto_in_start_up_mode():
+    """Decision 333, AC4 PC29.2.6 (p. 156): AUTOENBL 0 on B, and start-up mode (MASTER-329207 OFF)
+    holds it in MAN; the order is refused with its reason. A and C may be put in AUTO."""
+    plant = build_plant()[1]
+    cs._master207_set(plant, {"on": False}, {})
+    with pytest.raises(_Refused, match="PIC-329207B is held in MAN in start-up mode"):
+        cs._leg_set("B")(plant, {"mode": "AUTO"}, {})
+    assert cs._leg_set("B")(plant, {"mode": "MAN", "op": 40.0}, {}) == "PIC-329207B MAN"
+    assert cs._leg_set("A")(plant, {"mode": "AUTO"}, {}) == "PIC-329207A AUTO"

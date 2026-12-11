@@ -70,7 +70,9 @@ def test_the_lp_header_answers_its_users():
     minutes the header is back at 4.93 bar a, B carrying the load at 33.7 % on its Neldisc
     (decided 2026-10-15; 25.6 % on V1's valve), C on its Mark One (decision 150). With Valmet's
     S-Disc table between B's printed points (decision 170, 2026-11-06) the valve passes less at 30 %
-    travel than the chord did: 4.84 bar a, 10.4 and 3.1 t/h, 4.92 bar a and 30.4 % before it."""
+    travel than the chord did: 4.84 bar a, 10.4 and 3.1 t/h, 4.92 bar a and 30.4 % before it. With
+    AC4's integral block on C (decision 333), C's integral is cleared as the header recovers, and at
+    five minutes the header is at 4.91 bar a, B at 32.1 % (4.93 and 33.7 % before)."""
     up = dict(D.users_lp_kgh)
     up["919"] += 10000.0
     _, out = _run(3000, lambda k: replace(D, users_lp_kgh=up) if k >= 5 else D)
@@ -80,8 +82,8 @@ def test_the_lp_header_answers_its_users():
         pytest.approx(4.8323, abs=1e-4), pytest.approx(9549.0, abs=0.1),
         pytest.approx(2419.3, abs=0.1))
     r = out[2999]
-    assert (r.p_lp_bara, r.strokes_pct["PV-329207B"]) == (pytest.approx(4.9297, abs=1e-4),
-                                                          pytest.approx(33.667, abs=1e-3))
+    assert (r.p_lp_bara, r.strokes_pct["PV-329207B"]) == (pytest.approx(4.9096, abs=1e-4),
+                                                          pytest.approx(32.069, abs=1e-3))
 
 
 def test_nothing_holds_the_lp_header_up():
@@ -273,7 +275,9 @@ def test_the_butterflies_on_metsos_trims():
     1.4 t/h at 1.8 % (V1 5.7 t/h at 6.7 %) and exports 30.3 t/h (V1 26.0). (Decision 170,
     2026-11-06, put Valmet's S-Disc table between the two balanced valves' printed points; on the
     chord: PV-329207B from 54.96 %, 46.2 % and 19.346 bar a, 19.648 after five minutes, 6.4 t/h at
-    5.175 and 25.3 t/h exported, 1.6 t/h at 1.9 % and 30.1 t/h exported.)"""
+    5.175 and 25.3 t/h exported, 1.6 t/h at 1.9 % and 30.1 t/h exported.) With AC4's integral block
+    on A (decision 333) the port's PV-329207A vents 0.2 t/h at 0.27 % after five minutes and B
+    exports 31.4 t/h (1.4 t/h at 1.8 % and 30.3 before)."""
     v1, port = _both(lambda k: replace(D, strip_kgh=D.strip_kgh * 1.1) if k >= 5 else D)
     assert (v1[300].p_hp_bara, v1[300].strokes_pct["PV-329204"]) == (
         pytest.approx(19.1755, abs=1e-4), pytest.approx(53.091, abs=1e-3))
@@ -294,6 +298,6 @@ def test_the_butterflies_on_metsos_trims():
     assert (v1[-1].flows_kgh["PV-329207A"], v1[-1].strokes_pct["PV-329207A"]) == (
         pytest.approx(5688.1, abs=0.1), pytest.approx(6.692, abs=1e-3))
     assert (port[-1].flows_kgh["PV-329207A"], port[-1].strokes_pct["PV-329207A"],
-            port[-1].flows_kgh["932"]) == (pytest.approx(1387.7, abs=0.1),
-                                           pytest.approx(1.822, abs=1e-3),
-                                           pytest.approx(30274.1, abs=0.1))
+            port[-1].flows_kgh["932"]) == (pytest.approx(206.1, abs=0.1),
+                                           pytest.approx(0.270, abs=1e-3),
+                                           pytest.approx(31447.3, abs=0.1))

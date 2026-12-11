@@ -8,7 +8,8 @@ The DCS loops on the steam network, as V1 writes them and as Uhde's functional d
   * **PIC-329204** on 329D005, direct PI about the stroke that passes the design supply:
         e = SP - P,  i <- clamp(i + e dt, +-I_max),  op = clamp(bias + Kc e + Ki i, 0, 100)
     Trip 21.2 (the synthesis main trip) loads 10 bar g into its set point for 2 s (sheet 3);
-    the operator may move it afterwards.
+    the operator may move it afterwards. AC4's E1FL (PC29.2.3, p. 148) takes the block to E1
+    from any mode, so a PIC-329204 left in MAN is put back to control (decision 333).
   * **HV-329601**, 329D005's vent to the silencer, on its hand controller — but with trip 21.2
     active it is forced fully open while PT-329204 is above 12 bar g, and forced shut for 3 s
     when the pressure falls back below it; the hand controller follows the forced value and the
@@ -20,7 +21,11 @@ The DCS loops on the steam network, as V1 writes them and as Uhde's functional d
     trimming the turbine export about its bias (two-sided integral); A venting at master + 0.1
     bar and C admitting supply steam at master - 0.1 (one-sided integrals, A on P - SP, C on
     SP - P). Sheet 5's 3 % cut-off on A's and C's valves is not wired: measured, it chatters
-    (`ureasim.data.unit_329_network`).
+    (`ureasim.data.unit_329_network`). On AC4 PC29.2.5 to PC29.2.7 (decision 333): MASTER-329207
+    OFF is HS-329207's start-up mode, which holds B in MAN (MANFL; AUTOENBL 0), and A's and C's
+    integrals are blocked and cleared, not clamped at zero, while the deviation drives the valve
+    shut below 2 % output (EINTBLK; DEV = PV - SP, A direct, C reverse):
+        A: i <- 0 if (P - SP) < 0 and op < 2 %;   C: i <- 0 if (P - SP) > 0 and op < 2 %
   * **the level loops** LIC-329502 / 503 / 504, velocity-form PI on per cent of level:
         e = L - SP (a drain) or SP - L (a make-up);  op <- clamp(op + Kc ((e - e_prev) + dt e / Ti))
 
@@ -51,6 +56,7 @@ from ureasim.data.unit_329_network import (
     PIC_329204_I_AUTHORITY_PCT,
     PIC_329204_KC,
     PIC_329204_KI,
+    PIC_329207_EINTBLK_OUTP_PCT,
     PIC_329205_KC,
     PIC_329205_TI_S,
     PIC_329207_KC,
@@ -93,11 +99,17 @@ class Pic329204:
     #: Trip 21.2 on the tick before, and the time left on its set-point pulse [s].
     trip_prev: bool = False
     sp_pulse_s: float = 0.0
+    #: AC4's E1FL on trip 21.2's pulse (PC29.2.3, p. 148; decision 333): the trip takes the block
+    #: to control from any mode. False is V1's, which leaves a block in MAN in MAN.
+    ac4_e1: bool = True
 
     def step(self, p_bara: float, trip_21_2: bool, dt: float) -> float:
         """One tick: trip 21.2's set point, then the PI. Returns PV-329204's stroke [%]."""
         if trip_21_2 and not self.trip_prev:
             self.sp_pulse_s = TRIP_212_SP_PULSE_S
+            if self.ac4_e1:
+                # E1 on the trip's edge, shown as AUTO: the PI resumes from the integral it held.
+                self.mode = "AUTO"
         self.trip_prev = trip_21_2
         if self.sp_pulse_s > 0.0:
             self.sp_bara = TRIP_212_SP_BARA
@@ -203,6 +215,24 @@ class Pic329207:
     #: Leg B's bias [%]: PV-329207B's design stroke on its trim (decided 2026-10-15); V1's
     #: ``BIAS_207B_PCT``, which the equivalence harness keeps.
     bias_b_pct: float = PV207B_OP_DES_PCT
+    #: AC4 PC29.2.5 to PC29.2.7 (decision 333): start-up mode holds B in MAN, and A's and C's
+    #: integrals are blocked and cleared near shut. False is V1's trio, the integrals clamped at 0.
+    ac4_pc29_2: bool = True
+
+    def _one_sided(self, leg: TrioLeg, e: float, dt: float) -> None:
+        """A or C, the one-sided legs: ``e`` the error that opens the valve [bar].
+
+        V1 clamps the integral to [0, 100 / KI]. AC4 blocks and clears it while the deviation
+        drives the valve shut and the output is under 2 % (EINTBLK, EINTBE 1), and the output is
+        then the proportional part alone; the upper bound is kept as the output's anti-windup."""
+        kc, ki = PIC_329207_KC[leg.name], PIC_329207_KI[leg.name]
+        if not self.ac4_pc29_2:
+            leg.i_bar_s = _clamp(leg.i_bar_s + e * dt, 0.0, 100.0 / ki)
+        elif e < 0.0 and leg.op_pct < PIC_329207_EINTBLK_OUTP_PCT:
+            leg.i_bar_s = 0.0
+        else:
+            leg.i_bar_s = min(leg.i_bar_s + e * dt, 100.0 / ki)
+        leg.op_pct = _clamp(kc * e + ki * leg.i_bar_s, 0.0, 100.0)
 
     def step(self, p_bara: float, dt: float) -> tuple[float, float, float]:
         """One tick. Returns the valves' strokes (PV-329207A, PV-329207B, PV-329207C) [%]."""
@@ -212,10 +242,11 @@ class Pic329207:
             b.sp_bara = self.master_sp_bara
             c.sp_bara = self.master_sp_bara - DB_LP_BAR
             a.mode = b.mode = c.mode = "AUTO"
+        elif self.ac4_pc29_2:
+            # HS-329207's start-up mode: gate .2 of PC29.2.6 flashes B's MANFL (p. 155).
+            b.mode = "MAN"
         if a.mode == "AUTO":
-            e = p_bara - a.sp_bara
-            a.i_bar_s = _clamp(a.i_bar_s + e * dt, 0.0, 100.0 / PIC_329207_KI["A"])
-            a.op_pct = _clamp(PIC_329207_KC["A"] * e + PIC_329207_KI["A"] * a.i_bar_s, 0.0, 100.0)
+            self._one_sided(a, p_bara - a.sp_bara, dt)
         if b.mode == "AUTO":
             e = p_bara - b.sp_bara
             i_max = 100.0 / PIC_329207_KI["B"]
@@ -223,9 +254,7 @@ class Pic329207:
             b.op_pct = _clamp(self.bias_b_pct + PIC_329207_KC["B"] * e
                               + PIC_329207_KI["B"] * b.i_bar_s, 0.0, 100.0)
         if c.mode == "AUTO":
-            e = c.sp_bara - p_bara
-            c.i_bar_s = _clamp(c.i_bar_s + e * dt, 0.0, 100.0 / PIC_329207_KI["C"])
-            c.op_pct = _clamp(PIC_329207_KC["C"] * e + PIC_329207_KI["C"] * c.i_bar_s, 0.0, 100.0)
+            self._one_sided(c, c.sp_bara - p_bara, dt)
         return a.op_pct, b.op_pct, c.op_pct
 
 
@@ -256,12 +285,12 @@ class LevelLoop:
 
 def v1_pic_329204() -> Pic329204:
     """PIC-329204 as V1 seeds it, on V1's PV-329204 (the equivalence harness's)."""
-    return Pic329204(op_pct=SUPPLY_BIAS_PCT, bias_pct=SUPPLY_BIAS_PCT)
+    return Pic329204(op_pct=SUPPLY_BIAS_PCT, bias_pct=SUPPLY_BIAS_PCT, ac4_e1=False)
 
 
 def v1_pic_329207() -> Pic329207:
     """The PIC-329207 trio as V1 seeds it, on V1's PV-329207B (the equivalence harness's)."""
-    return Pic329207(legs=_legs(BIAS_207B_PCT), bias_b_pct=BIAS_207B_PCT)
+    return Pic329207(legs=_legs(BIAS_207B_PCT), bias_b_pct=BIAS_207B_PCT, ac4_pc29_2=False)
 
 
 __all__ = [
