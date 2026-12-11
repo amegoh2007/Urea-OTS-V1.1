@@ -374,8 +374,8 @@ def test_the_loop_condenses_no_more_than_its_bubble_point_decided_divergence(v1)
     # 121.876 before decision 329.
     # 121.874 before decision 333 (PIC-329207A's and C's integral block on the shared LP header).
     assert last.condenser.p_bub_bara == pytest.approx(121.871, abs=1e-3)
-    # 130.4297 before decision 329.
-    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(130.4292, abs=1e-4),
+    # 130.4297 before decision 329; 130.4292 before decision 333.
+    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(130.4293, abs=1e-4),
                                                    pytest.approx(130.5031, abs=1e-4))
 
 
