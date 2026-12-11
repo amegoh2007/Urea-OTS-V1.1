@@ -32,7 +32,9 @@ from ureasim.core.packet import normalise_solution_mass_fraction as _w_norm
 from ureasim.core.units_of_measure import ATM_BARA
 from ureasim.data.control_valves import HV_335602, LV_324501A
 from ureasim.data.unit_324 import (
+    E003_T_DES_C,
     E003_W_UREA_DES,
+    F003_P_DES_BARA,
     LV_324501_DP_DES_BAR,
     LV_324501_P_UP_BARA,
     LV_324501_RHO_KGM3,
@@ -86,15 +88,69 @@ FFIC_335406_OUT_HI_TH = 0.80
 #: share; the PFD's 697 is 60 % HCHO (W_697). FFIC-335406's base FY-335401 = FT-335401 x 1.22 x
 #: AY-324701 / 100 is the urea the melt carries, AY-324701 the software function of PT-324204 and
 #: TIC-324002 (UD-MR-324-FS-0001; `References/Mapping of Evaporation Section.md`), the engine's soft
-#: sensor (decision 327).
+#: sensor until decision 332, AC4's own formula since (ay_324701_ac4_pct).
 UF85_HCHO_FRACTION = 0.6
 
-#: AY-324701 at the design [wt %]: the PFD's 402G urea strength, where the soft sensor is anchored.
-AY_324701_DES_PCT = 100.0 * E003_W_UREA_DES
+#: AY-324701 on AC4's own formula (decided 2026-12-11, decision 332, B-161): AC4 PC29.4.4 (UD-MR-G00-FF-0004
+#: p. 180, read on the image at 250 dpi; UD-MR-324-FF-0002 p. 4, whose boxes print TT-324001 and
+#: PT-324201 where p. 180 wires TT-324002 and PT-324204, the function sheet's slip). Antoine's water
+#: constants [kPa, deg C], PT-324204's gauge offset [bar], the bar-to-kPa factor, the stage-2
+#: parameter Q, the activity fit's coefficient and exponent, and the molar masses of water and urea.
+AY_ANTOINE_A = 16.2886
+AY_ANTOINE_B = 3816.44
+AY_ANTOINE_C = 227.02
+AY_PT_OFFSET_BAR = 1.01325
+AY_KPA_PER_BAR = 100.0
+AY_Q_STAGE2 = 0.9
+AY_X_COEFF = 1.06425
+AY_X_EXPONENT = 0.92498
+AY_M_WATER = 18.016
+AY_M_UREA = 60.056
 
-#: FFIC-335406's ratio at the design, formaldehyde per urea [-], 0.004990 (calculated): the PFD's
-#: UF85 per melt carried onto AC4's basis (decision 327), inside the faceplate's RAT 0 to 0.0080.
-FFIC_335406_RAT_DES = UF_RATIO_DES * UF85_HCHO_FRACTION / E003_W_UREA_DES
+
+def ay_324701_ac4_pct(t_c: float, p_bara: float) -> float:
+    """AY-324701 as AC4 computes it from TT-324002 and PT-324204 [wt %].
+
+    Process utility
+    ---------------
+    The urea strength of the melt leaving 324F003, the second-stage separator, read off its
+    temperature and vacuum: the base FFIC-335406 doses formaldehyde against (PC35.2.13). A
+    water-activity fit on the separator's pressure over pure water's vapour pressure; urea and
+    biuret are counted together, so at the design it reads above the PFD's urea alone.
+
+    Equation (p. 180, blocks .1 to .16)
+    --------
+        P_water = exp(A - B / (TT + C))                                  [kPa]
+        x_water = 1.06425 (Q . 100 (PT + 1.01325) / P_water)^0.92498     [-]
+        C_water = 100 . 18.016 x / (18.016 x + 60.056 (1 - x))           [wt %]
+        AY      = 100 - C_water
+
+    PT is PT-324204 in bar g, so PT + 1.01325 is ``p_bara`` less the model's atmosphere plus
+    AC4's. A non-positive pressure, where block .8's logarithm reports ERR, and a zero
+    denominator in block .15 read 0 %: a model clause, a melt with no urea, which doses nothing.
+    """
+    p_kpa = (p_bara - ATM_BARA + AY_PT_OFFSET_BAR) * AY_KPA_PER_BAR
+    if p_kpa <= 0.0:
+        return 0.0
+    p_water_kpa = math.exp(AY_ANTOINE_A - AY_ANTOINE_B / (t_c + AY_ANTOINE_C))
+    x_water = AY_X_COEFF * math.exp(AY_X_EXPONENT * math.log(AY_Q_STAGE2 * p_kpa / p_water_kpa))
+    denominator = AY_M_WATER * x_water + AY_M_UREA * (1.0 - x_water)
+    if denominator == 0.0:
+        return 0.0
+    return 100.0 - 100.0 * AY_M_WATER * x_water / denominator
+
+
+#: AY-324701 at the design [wt %]: AC4's formula at 324E003's 140 C and 324F003's 0.131 bar a,
+#: 98.61 (calculated).
+AY_324701_DES_PCT = ay_324701_ac4_pct(E003_T_DES_C, F003_P_DES_BARA)
+
+#: V1's soft sensor at the design [wt %]: the PFD's 402G urea strength, where it is anchored.
+AY_324701_SOFT_DES_PCT = 100.0 * E003_W_UREA_DES
+
+#: FFIC-335406's ratio at the design, formaldehyde per urea [-], 0.004944 (calculated): the PFD's
+#: UF85 per melt carried onto AC4's basis (decision 327) on AC4's AY at the design (decision 332),
+#: inside the faceplate's RAT 0 to 0.0080; 0.004990 on V1's soft sensor.
+FFIC_335406_RAT_DES = UF_RATIO_DES * UF85_HCHO_FRACTION / (AY_324701_DES_PCT / 100.0)
 
 #: FIC-335405, the slave: V1's tuning on its PV in t/h, set point 0 to 1 t/h, output 0 to 100 %
 #: (V1 ``State.FIC_335405``).
@@ -232,4 +288,7 @@ __all__ = [
     "FFIC_335406_TI_S", "FFIC_335406_RATIO_HI", "FFIC_335406_RAT_LO", "FFIC_335406_RAT_HI",
     "FFIC_335406_OUT_LO_TH", "FFIC_335406_OUT_HI_TH", "FIC_335405_KC", "FIC_335405_TI_S",
     "FIC_335405_SP_HI_TH", "UF85_HCHO_FRACTION", "AY_324701_DES_PCT", "FFIC_335406_RAT_DES",
+    "AY_ANTOINE_A", "AY_ANTOINE_B", "AY_ANTOINE_C", "AY_PT_OFFSET_BAR", "AY_KPA_PER_BAR", "AY_Q_STAGE2",
+    "AY_X_COEFF", "AY_X_EXPONENT", "AY_M_WATER", "AY_M_UREA", "ay_324701_ac4_pct",
+    "AY_324701_SOFT_DES_PCT",
 ]

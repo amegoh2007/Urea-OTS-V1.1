@@ -69,7 +69,8 @@ ADDED_UNITS = ("335-TRIPS",)
 #: above L2 and its hysteresis), and decision 325 (the eleven PIDCON loops, 2026-12-05: a save
 #: takes the present model's PIDCON settings at the same path), and decision 329 (B-164's integral
 #: blocks and PIC-322203's trip balance, 2026-12-10: the engine then runs the present PIDCON
-#: configuration and output limits, and takes the trip and FIC-328406's mode as they stand).
+#: configuration and output limits, and takes the trip and FIC-328406's mode as they stand), and
+#: decision 332 (AY-324701 on AC4's formula, 2026-12-11: the engine restates FFIC-335406's ratio).
 ADDED_ATTRIBUTES = MappingProxyType({
     "ureasim.control.process_loop:ProcessLoop": ("pidcon", "speed1", "speed2", "speed4", "wsp",
                                                  "mode1", "clamped", "int_blocked"),
@@ -77,7 +78,7 @@ ADDED_ATTRIBUTES = MappingProxyType({
     "ureasim.units.evaporation.second_evaporator:SecondEvaporatorLoops": ("header",),
     "ureasim.units.evaporation.second_evaporator:SecondEvaporator": ("ac4_header", "header",
                                                                      "l2_stop", "p001_stopped",
-                                                                     "ac4_ly"),
+                                                                     "ac4_ly", "ac4_ay"),
     "ureasim.units.finishing.melt_header:MeltHeader": ("lv_a_position_pct",),
     "ureasim.units.desorption.reflux_drum:RefluxDrum": ("l2_stop", "p002_stopped"),
     "ureasim.units.desorption.first_desorber:FirstDesorber": ("l2_stop", "p006_stopped", "taps"),

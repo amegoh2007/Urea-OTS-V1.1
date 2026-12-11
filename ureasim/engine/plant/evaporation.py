@@ -35,6 +35,7 @@ from ureasim.data.unit_335 import (
     LVSL_324501A_PCT,
     PIC_335201_CLAMPREF_PCT,
     TRIP_35_4_P002_TD_S,
+    ay_324701_ac4_pct,
 )
 from ureasim.engine.schedule import Boundary, DeclaredTear, Operator, Result, State, Step
 from ureasim.units.evaporation import ejector_map as em
@@ -165,11 +166,37 @@ def _324e003(plant, a, dt):
         trips=a["trips_35"])
 
 
-def ay_324701_pct(w_melt: float, t_c: float, p_bara: float) -> float:
-    """AY-324701, the software function of PT-324204 and TIC-324002 [wt %]: V1's soft sensor, the
-    one the console shows and FFIC-335406's base is taken on (decision 327)."""
+def ay_324701_pct(w_melt: float, t_c: float, p_bara: float, ac4: bool = True) -> float:
+    """AY-324701, the software function of PT-324204 and TIC-324002 [wt %], the one the console
+    shows and FFIC-335406's base is taken on (decision 327): AC4's own formula (decision 332), or
+    with ``ac4`` False V1's soft sensor, anchored on the PFD's urea strength."""
+    if ac4:
+        return ay_324701_ac4_pct(t_c, p_bara)
     return melt_concentration_pct(w_melt, E003_T_DES_C, F003_P_DES_BARA, t_c, p_bara,
                                   a_urea_water_k=MELT_A_UREA_WATER_K)
+
+
+def adopt_ay_basis(plant) -> None:
+    """Carry FFIC-335406's ratio from a save made on V1's soft sensor onto AC4's AY-324701
+    (decision 332).
+
+    Process utility
+    ---------------
+    The station's set point and reading were taken on a base about 0.9 % lower; read on AC4's
+    they would ask for that much more formaldehyde. Each is multiplied by the soft sensor over
+    AC4's AY on the saved stage 2, so the pumps deliver on the first tick what the save
+    delivered; the set point is held inside the faceplate's RAT limits. A stage 2 on which
+    either reads no urea leaves the station as saved.
+    """
+    station = plant.loops[DOSING][0]
+    unit = plant.units["324E003"]
+    soft = ay_324701_pct(unit.w["Urea"], unit.t_c, unit.p_bara, ac4=False)
+    ac4 = ay_324701_pct(unit.w["Urea"], unit.t_c, unit.p_bara, ac4=True)
+    if soft <= 0.0 or ac4 <= 0.0:
+        return
+    scale = min(soft, 100.0) / min(ac4, 100.0)
+    station.sp = clamp(station.sp * scale, station.sp_lo, station.sp_hi)
+    station.pv *= scale
 
 
 def adopt_ratio_basis(plant) -> None:
@@ -189,7 +216,8 @@ def adopt_ratio_basis(plant) -> None:
     """
     station = plant.loops[DOSING][0]
     unit = plant.units["324E003"]
-    scale = uf.UF85_HCHO_FRACTION * 100.0 / ay_324701_pct(unit.w["Urea"], unit.t_c, unit.p_bara)
+    ay = ay_324701_pct(unit.w["Urea"], unit.t_c, unit.p_bara, getattr(unit, "ac4_ay", True))
+    scale = uf.UF85_HCHO_FRACTION * 100.0 / min(max(ay, 1e-7), 100.0)
     station.sp = clamp(station.sp * scale, station.sp_lo, station.sp_hi)
     station.pv *= scale
     station.factor = uf.STATION_FACTOR
@@ -199,7 +227,8 @@ def _uf85(plant, a, dt):
     # 335P002A and B both stopped stop the dosing (decision 227), or held by trip 35.3 (decision 228).
     return uf.uf85_split_step(*plant.loops[DOSING], a["route"],
                               not (a["p002_running"] and a["p002_permit"]), dt,
-                              ay_pct=ay_324701_pct(a["w_melt"], a["t_c"], a["p_bara"]))
+                              ay_pct=ay_324701_pct(a["w_melt"], a["t_c"], a["p_bara"],
+                                                   plant.units["324E003"].ac4_ay))
 
 
 def _trips_35(plant, a, dt):

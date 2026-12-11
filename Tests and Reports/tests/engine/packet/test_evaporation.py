@@ -23,7 +23,8 @@ from tests.engine.packet.conftest import run
 def test_the_stages_and_the_soft_sensors_at_design(design):
     e1, e3 = design.packet["EVAP_324"]["E001"], design.packet["EVAP_324"]["E003"]
     assert e1["PY_324201"] == e1["urea_pct"] == 94.3 and e1["PT_324201"] == 0.33
-    assert e3["AY_324701"] == e3["urea_pct"] == 97.7 and e3["PT_324204"] == 0.131
+    # AY-324701 on AC4's formula, urea and biuret together (decision 332); V1's soft sensor read 97.7.
+    assert e3["AY_324701"] == 98.6 and e3["urea_pct"] == 97.7 and e3["PT_324204"] == 0.131
     assert e1["HIC_329605"] == e1["HV_329605"] == round(design.plant.operator["HIC-329605"], 1)
     assert e1["motive_kgh"] == 390.0 and e1["TIC_324001"]["mode"] == "AUTO"
 
@@ -41,8 +42,8 @@ def test_the_selector_forwards_609_with_its_uf85(design):
     assert (e3["selector_feed_th"], e3["selector_feed_T_C"]) == (76.555, 138.62)
     assert (e3["uf85_kgh"], e3["uf85_m3h"]) == (617.1, 0.47)
     assert [e3[k] for k in ("UF85_measured_ratio", "UF85_ratio_command",
-                            "UF85_flow_setpoint_th")] == [0.00498986, 0.00498986, 0.617072]   # decision 327
-    assert e3["FFIC_335406"] == {"pv": 0.005, "sp": 0.005, "op": 0.6171, "mode": "AUTO"}   # 0.0081 before decision 327
+                            "UF85_flow_setpoint_th")] == [0.00494431, 0.00494431, 0.617072]   # decision 332; 0.00498986 on decision 327's
+    assert e3["FFIC_335406"] == {"pv": 0.0049, "sp": 0.0049, "op": 0.6171, "mode": "AUTO"}   # 0.005 before decision 332, 0.0081 before 327
     assert e3["FIC_335405"] == {"pv": 0.617, "sp": 0.617, "op": 44.5, "mode": "CAS"}
 
 

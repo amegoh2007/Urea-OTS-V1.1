@@ -343,6 +343,9 @@ class SecondEvaporator:
     #: is LIC-324501's measurement, the published level and the L2 stop's input. False is V1's
     #: level alone, which the equivalence harnesses keep.
     ac4_ly: bool = True
+    #: AY-324701, FFIC-335406's urea base and PY-324701, on AC4's own formula (decision 332); False
+    #: is V1's soft sensor. Read by the engine's dosing step; carried here with stage 2's state.
+    ac4_ay: bool = True
 
     def step(self, loops: SecondEvaporatorLoops, feed_kgh: float, feed_t_c: float,
              feed_w: dict, p_mp_bara: float, p_motive_bara: float, p_discharge_bara: float,

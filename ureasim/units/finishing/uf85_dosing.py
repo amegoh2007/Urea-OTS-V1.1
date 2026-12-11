@@ -176,7 +176,8 @@ def _station_dose(station: RatioStation, slave: FlowLoop, m_base: float, stop: b
     then gone, so its output in AUTO is OUT L and its ratio set point stands. The ratio is AC4's,
     the formaldehyde FY-335405 over the urea FY-335401 the melt carries at AY-324701 (decision 327).
     """
-    urea_kgh = m_base * ay_pct / 100.0
+    # AC4 PC35.2.13 .3 to .5 (p. 264): AY / 100 above 1.0 is replaced by 1.0 (SW-C, ACT on I1 > I2).
+    urea_kgh = m_base * (1.0 if ay_pct / 100.0 > 1.0 else ay_pct / 100.0)
     if stop or m_base <= BASE_FLOW_FLOOR or urea_kgh <= BASE_FLOW_FLOOR:
         station.pv = 0.0
         if station.mode == "AUTO":
