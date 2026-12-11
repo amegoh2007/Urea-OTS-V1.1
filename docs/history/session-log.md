@@ -5551,20 +5551,13 @@ LIC-328501 and FIC-328404; SIC-323901 / 902 on PIDCON, 323F010's boil-off partin
 6.1e-3, 323D011's at 3.4e-4; 74 pins moved, attributed to SIC's loops and, in B-103 / B-104, PIC-323202B's floor (§CLXX.7); 266 files pass. Session 155's PIC-322203 reading corrected at 400 dpi (pp. 35-37). Saves made before it run the present
 configuration. Part CLXX; `Tests and Reports\reports\Session_158_b164_builds`.
 
-### Session 159 — 2026-12-11: AIC-324701 and PIC-324203 read on AC4 (B-162)
+### Session 159 — 2026-12-11: AC4 reads (B-162, gap 18) and the rulings on B-161, B-162 and B-164
 
-B-162's next step taken. AC4 (UD-MR-G00-FF-0004) has no AIC-324701 controller: AY-324701 is a calculated value (AIC497)
-whose one consumer is FFIC-335406's ratio, and PIC-324203's PIDCON (p. 100) has no external set point, against
-FIC-324401's E1ENBL / EXTREF1 on p. 99. The model equals AC4; the manual's cascade and LIC-323507's span stay for the
-process engineer. No code changed, no decision taken. Part CLXXI; `Tests and Reports\reports\Session_159_b162_aic324701`.
-The application software holds no input block or filter for data gap 18's ten indications (§CLXXI.5).
-
-### Session 159, continued — 2026-12-11: the process engineer's rulings on B-161, B-162 and B-164
-
-B-162 closed as built (decision 330); decision 233's bound accepted at 3.4e-4 (331). AY-324701 on AC4's formula, 98.61 %
-at the design, FFIC-335406's base capped at 1.0 by PC35.2.13's switch, the design ratio 0.0049443, the dose held; soft-
-sensor saves carried over (332). PIC-329204 to E1 on trip 21.2; start-up mode holds PIC-329207B in MAN; A's and C's
-integrals blocked and cleared near shut (333); two LP-header transients re-pinned. B's EOHL 50 % against its 55.97 %
-design stroke measured and raised in B-164; the EOHL ramp and TRIP_20_1 are 320K002's. B-161's FIC-335405 residual is
-B-165. Part CLXXII; commits f606f40, 0521c3d.
-Suite: 265 / 266 on f606f40 and 264 / 266 on 358565c, the three moves re-pinned and attributed (§CLXXII.6).
+AC4 has no AIC-324701 controller and PIC-324203 no external set point (Part CLXXI); it holds no filter for gap 18's
+indications. Rulings: B-162 closed as built (330); 323D011's bound accepted at 3.4e-4 (331). AY-324701 on AC4's
+PC29.4.4, 98.61 % at the design, PC35.2.13's 1.0 cap, the ratio 0.0049443, the dose held; soft-sensor saves carried
+9.5e-5 low (332). PIC-329204 to E1 on trip 21.2; start-up mode holds PIC-329207B in MAN; A's and C's integrals
+blocked near shut (333). B's EOHL 50 % against its 55.97 % design stroke and B's 38-point jump leaving start-up mode
+measured and raised in B-164; the EOHL ramp and TRIP_20_1 are 320K002's. B-161's residual is B-165. Suite: 266 / 267
+on f606f40, 265 / 267 on 358565c; four pins re-pinned and attributed, the final tree verified by the failing tests'
+reruns, not whole. Part CLXXII; commits 563671e to the session's last.

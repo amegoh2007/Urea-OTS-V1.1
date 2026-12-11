@@ -523,15 +523,15 @@ def test_every_shipped_exercise_carries_ffic_335406_onto_formaldehyde_per_urea(p
 def test_a_save_made_on_v1s_soft_ay_carries_ffic_335406_onto_ac4s_ay():
     """Decision 332: a save made before AY-324701 ran on AC4's formula lacks 324E003's ``ac4_ay`` and
     holds FFIC-335406 on the soft sensor's design ratio, 0.004990. On load the set point and reading
-    are scaled by the soft sensor over AC4's AY on the saved stage 2 (the seed's melt, on which the
-    soft sensor reads a little under the PFD's 97.71), to 0.0049438, and the pumps deliver on the first
-    tick what the save delivered, within 1e-9."""
+    are scaled by the soft sensor over AC4's AY on the saved stage 2, to 0.0049438. A save keeps
+    stage 2's holdup, 0.97700 urea, not the last tick's melt, 0.97710, on which the dosing step read the
+    soft sensor; so the flow set point FFIC-335406 hands FIC-335405 on the first tick is 9.5e-5 below
+    what the save, run on, hands it (0.06 kg/h of UF85 on 617), measured, not closed."""
     from ureasim.engine.plant.evaporation import ay_324701_pct
     schedule, plant = build_plant()
     station = plant.loops["335"][0]
     rat_soft = u335.UF_RATIO_DES * u335.UF85_HCHO_FRACTION / u335.E003_W_UREA_DES
     station.sp = station.pv = rat_soft
-    pv_saved = plant.loops["335"][1].loop.pv
     doc = json.loads(snapshot.dumps(plant))
     objects = _objects(doc["state"], {})
     (unit,) = objects["ureasim.units.evaporation.second_evaporator:SecondEvaporator"]
@@ -544,8 +544,11 @@ def test_a_save_made_on_v1s_soft_ay_carries_ffic_335406_onto_ac4s_ay():
     soft, ac4 = (ay_324701_pct(e003.w["Urea"], e003.t_c, e003.p_bara, ac4) for ac4 in (False, True))
     assert station.sp == pytest.approx(rat_soft * soft / ac4, rel=1e-12)
     assert station.sp == pytest.approx(0.0049438, abs=1e-7)
+    plant.units["324E003"].ac4_ay = False          # the save, run on as it was made
+    Scheduler(schedule, plant).tick()
     Scheduler(schedule, back).tick()
-    assert back.loops["335"][1].loop.pv == pytest.approx(pv_saved, rel=1e-9)
+    saved, carried = plant.loops["335"][1].loop.sp, back.loops["335"][1].loop.sp
+    assert carried / saved - 1.0 == pytest.approx(-9.479e-5, abs=1e-7)
 
 
 @pytest.mark.parametrize("w_urea", [0.0, 0.05])
@@ -563,6 +566,26 @@ def test_a_save_on_an_empty_or_weak_melt_keeps_ffic_335406_inside_rat_h(w_urea):
     plant.units["324E003"].ac4_ay = False
     adopt_ratio_basis(plant)
     assert station.factor == STATION_FACTOR and station.sp == u335.FFIC_335406_RAT_HI
+    Scheduler(schedule, plant).tick()
+    assert 0.0 <= station.sp <= u335.FFIC_335406_RAT_HI
+
+
+@pytest.mark.parametrize("t_c, p_bara", [(90.0, 1.0), (30.0, 1.0)])
+def test_a_save_on_a_cold_atmospheric_stage_2_keeps_ffic_335406_inside_rat_h(t_c, p_bara):
+    """Decision 327's migration on AC4's AY (decision 332) with stage 2 broken to atmosphere: at
+    90 C AC4's formula reads -554 % and the base is floored, at 30 C it reads 146.5 % and PC35.2.13's
+    switch takes the whole melt; either way the carried set point stays inside RAT H, and a tick runs."""
+    from ureasim.data.unit_335 import ay_324701_ac4_pct
+    from ureasim.engine.plant.evaporation import adopt_ratio_basis
+    schedule, plant = build_plant()
+    station = plant.loops["335"][0]
+    station.factor, station.sp, station.pv = 1.0 / 1000.0, u335.UF_RATIO_DES, u335.UF_RATIO_DES
+    e003 = plant.units["324E003"]
+    e003.t_c, e003.p_bara = t_c, p_bara
+    assert ay_324701_ac4_pct(t_c, p_bara) == pytest.approx({90.0: -554.475, 30.0: 146.539}[t_c],
+                                                           abs=1e-3)
+    adopt_ratio_basis(plant)
+    assert u335.FFIC_335406_RAT_LO <= station.sp <= u335.FFIC_335406_RAT_HI
     Scheduler(schedule, plant).tick()
     assert 0.0 <= station.sp <= u335.FFIC_335406_RAT_HI
 

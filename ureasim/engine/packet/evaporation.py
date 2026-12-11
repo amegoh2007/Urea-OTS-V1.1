@@ -2,9 +2,10 @@
 selector (screen 324-1B) and the four-condenser vacuum train.
 
 Each block is V1's dictionary, key for key and rounding for rounding, read off the port's unit-324
-results and loops (`ureasim.engine.plant.evaporation`). PY-324201 and AY-324701 are V1's soft
-sensor, the stage's anchored equilibrium at its live temperature and vacuum
-(`ureasim.thermo.urea_melt.melt_concentration_pct`, on the stage's refitted parameter, B-58).
+results and loops (`ureasim.engine.plant.evaporation`). PY-324201 is V1's soft sensor, the
+stage's anchored equilibrium at its live temperature and vacuum
+(`ureasim.thermo.urea_melt.melt_concentration_pct`, on the stage's refitted parameter, B-58);
+AY-324701 is AC4's PC29.4.4 on TT-324002 and PT-324204, urea and biuret (decision 332).
 
 LV-324501's selector, its closure and the UF85 fields are unit 335's dosing step's (decided
 2026-10-16, decision 123: the dosing runs live on route A, where V1's call forces its interlock), so

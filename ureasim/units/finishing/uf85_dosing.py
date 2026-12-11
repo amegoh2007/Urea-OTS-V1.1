@@ -33,7 +33,7 @@ the ratio set point times the melt,
     m_urea   = m_402 . AY-324701 / 100,   ratio_PV = 1000 . 0.6 . PV_405 / m_urea
 
 the ratio formaldehyde per urea, AC4's FY-335405 over FY-335401 (decided 2026-12-06, decision 327,
-B-159; PC35.2.13, `data.unit_335.UF85_HCHO_FRACTION`), AY-324701 the engine's soft sensor; its
+B-159; PC35.2.13, `data.unit_335.UF85_HCHO_FRACTION`), AY-324701 AC4's PC29.4.4 (decision 332); its
 ratio set point tracking the achieved ratio while FIC-335405 is out of cascade
 (`control.ratio.RatioStation`). V1's PI master on the ratio is ``ffic_335406(station=False)``,
 which the equivalence harness keeps.

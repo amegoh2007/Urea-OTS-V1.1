@@ -1903,7 +1903,8 @@ decision on an item.
      AC4 PC29.4.4 (UD-MR-G00-FF-0004 p. 180) from TT-324002 and PT-324204, urea and biuret together, 98.61 % at the
      design against V1's soft sensor's 97.71 %; it is FFIC-335406's urea base and the console's PY-324701, and
      PC35.2.13's switch (p. 264) takes AY / 100 above 1.0 as 1.0. The design ratio is 0.0049443 formaldehyde per urea
-     (0.0049899 before); the design dose holds. A save made on the soft sensor is carried over on the saved stage 2.
+     (0.0049899 before); the design dose holds. A save made on the soft sensor is carried over on the saved stage 2's
+     holdup, 9.5e-5 below what it delivered (a save keeps no last-tick melt), measured and accepted.
      V1's side: `SecondEvaporator.ac4_ay=False`. B-161's FIC-335405 residual moves to B-165. As-Built Part CLXXII.
 333. **PIC-329204 and the PIC-329207 trio follow AC4 PC29.2** (2026-12-11, session 159; the process engineer's option (b)
      on B-164). Trip 21.2's E1FL takes PIC-329204 out of MAN (p. 148). MASTER-329207 OFF is HS-329207's start-up mode,

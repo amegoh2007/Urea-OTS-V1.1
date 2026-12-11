@@ -1660,6 +1660,8 @@ boils (nor boils below it); found by the Phase 7 cold start (`tests/units/evapor
 | 360 | The plant DCS's PIDCON on the eleven AC4-read loops (decision 325) | V1 ``_ctrl_ipd``: P on the PV only, the set point held in MAN, a clamp leaving the mode, no set-point ramps | `control/process_loop` ``ProcessLoop(pidcon=True)``, ``_step_pidcon``, ``hold(dt)``; `data/pidcon` ``PIDCON_LOOPS``; `engine/plant` ``configure_pidcon``; `units/finishing/uf85_dosing` (FIC-335405's clamp); `engine/command` (a clamped loop refused, HIC-335602 refused on 35.4); `engine/plant/evaporation` (HIC-335602 written to 100 %) | **`[DECIDED DIVERGENCE]`** 2026-12-05: PI on the deviation, AUTOSP on the PV in MAN, E1 from the PV at SPEED2, CLAMP to MAN at SPEED4 and MAN after; V1's side is every unit built alone (the unit harnesses) and, at plant level, the eleven loops set off PIDCON (`test_evaporation.py::test_off_pidcon_the_header_valve_step_is_the_i_pd_loops_decided_divergence`); bit-identical with the set point held (`test_process_loop.py`); §CLXIV.3-4 |
 | 361 | A PIDCON cascade master in BAL while its slave is out of cascade (decision 326; B-160) | V1 ``_ctrl_ipd``: the master integrates whatever its slave does | `control/process_loop` ``balance_out``, ``_balance``; `units/evaporation/first_evaporator`, `second_evaporator`, `units/recirc/solution_tank` (LIC-323507, TIC-324001, TIC-324002) | **`[DECIDED DIVERGENCE]`** 2026-12-06: OUTP = BALREF, the slave's working set point; AUTOSP = WSP = PV; the return bumpless; off PIDCON V1's master; §CLXV |
 | 362 | FFIC-335406's ratio on AC4's basis, formaldehyde per urea (decision 327; B-159) | V1 a PI master on UF85 per melt; decision 160's station on the same basis, its seed 1.6 % above RAT H | `units/finishing/uf85_dosing` ``_station_dose``, ``STATION_FACTOR``; `data/unit_335` ``UF85_HCHO_FRACTION``, ``FFIC_335406_RAT_DES``; `engine/plant/evaporation` ``ay_324701_pct``, ``adopt_ratio_basis`` | **`[DECIDED DIVERGENCE]`** 2026-12-06: SP_405 = RAT . m_402 . AY / 100 / (1000 . 0.6); design RAT 0.004990; old saves carried over on restore; §CLXV |
+| 363 | AY-324701 on AC4's formula, urea and biuret (decision 332; B-161) | V1's soft sensor, the anchored equilibrium on the melt's urea, 97.71 % at the design | `data/unit_335` ``ay_324701_ac4_pct``, ``AY_*``, ``FFIC_335406_RAT_DES``; `engine/plant/evaporation` ``ay_324701_pct(ac4=)``, ``adopt_ay_basis``; `units/finishing/uf85_dosing` ``_station_dose`` (PC35.2.13's 1.0 cap); `units/evaporation/second_evaporator` ``ac4_ay`` | **`[DECIDED DIVERGENCE]`** 2026-12-11 (handoff B-161): AY 98.6101 % at the design, the ratio 0.0049443, the dose held; ``ac4_ay = False`` keeps V1's; a soft-sensor save carried over 9.5e-5 low (§CLXXII.1-4) |
+| 364 | PIC-329204 and the PIC-329207 trio on AC4 PC29.2 (decision 333; B-164) | V1: PIC-329204 frozen in MAN through trip 21.2; B in AUTO with the master off; A's and C's integrals clamped at 0 | `units/steam/header_control` ``Pic329204.ac4_e1``, ``Pic329207.ac4_pc29_2``, ``_one_sided``; `engine/command_steam` ``_leg_set``; `data/unit_329_network` ``PIC_329207_EINTBLK_OUTP_PCT`` | **`[DECIDED DIVERGENCE]`** 2026-12-11 (handoff B-164): E1 on trip 21.2; B held in MAN in start-up mode, AUTO refused; integral cleared below 2 % with the valve driven shut; the switches False keep V1's; B's EOHL not built (§CLXXII.5) |
 
 **Rule for this table:** a row moves to `[PORTED]` only when (a) the code is in `ureasim/`, (b) an
 equivalence test in `tests/equivalence/` drives both implementations and passes, and (c) the
@@ -33067,10 +33069,26 @@ The seed dose stays 617.07 kg/h within 1e-12 over an hour; FIC-335405 at 44.4577
 ## CLXXII.4 Saves
 
 A save lacking `SecondEvaporator.ac4_ay` was made on the soft sensor: its station's set point and reading are scaled by
-soft / AC4 on the saved stage 2, so the first tick delivers what the save delivered (1e-9). On the design seed the soft
-sensor reads a little under 97.71 and the set point lands at 0.0049438. A save made before decision 327 is carried by
+soft / AC4 on the saved stage 2, so the first tick delivers what the save delivered (1e-9). A save keeps stage 2's
+holdup, 0.97700 urea, not the last tick's melt, 0.97710, on which the dosing step read the soft sensor: on the design
+seed the set point lands at 0.0049438, and the flow set point FFIC-335406 hands FIC-335405 runs 9.48e-5 below the
+save's on the first tick and 8.92e-5 at ten minutes (0.06 kg/h of UF85 on 617), measured and accepted as the
+conversion's error (`Session_159_b162_aic324701/ay_migr.py`). A save made before decision 327 is carried by
 that decision's migration straight onto AC4's AY. The six shipped exercises are of the second kind; decision 327's
-test still holds them within 1e-6.
+test still holds them within 1e-6. Their carried set points, on AC4's AY (this table replaces §CLXV.3's):
+
+    exercise             RAT          stage 2
+    load090_steam        0.0049368    140.00 C, 0.1163 bar a
+    load095_steam        0.0049397    139.99 C, 0.1218 bar a
+    load100_conversion   0.0049455    140.00 C, 0.1334 bar a
+    load100_steam        0.0049445    140.00 C, 0.1313 bar a
+    load105_conversion   0.0049473    139.99 C, 0.1369 bar a
+    load105_steam        0.0049467    140.00 C, 0.1357 bar a
+
+A stage 2 broken to atmosphere (`test_a_save_on_a_cold_atmospheric_stage_2_...`): AC4's formula reads 88.89 % at
+140 C and 1 bar a, -554.5 % at 90 C (the base floored, no dose) and 146.5 % at 30 C, where x_water passes 1 and the
+switch of §CLXXII.2 takes the whole melt; the carried set point stays inside RAT H in each. The 0 % clause for a
+non-positive pressure is not reached by any run made.
 
 ## CLXXII.5 PC29.2: PIC-329204 and the trio
 
@@ -33100,12 +33118,22 @@ test still holds them within 1e-6.
 
   Raised in B-164. The ramp's inputs and TRIP_20_1 are 320K002's (decision 73).
 
+* **Pages checked** at 200 dpi: p. 154 (PC29.2.5, A) blocks on COMP .6 I1<I2 of DEV against 0 and COMP .7 I1<I2 of
+  OUTP against 2.000000E+00, gate .8; p. 159 (PC29.2.7, C) on COMP .12 I1>I2 of DEV against 0 and COMP .13 I1<I2 of
+  OUTP against 2.0, gate .14. With C's REVACT the two are one rule on the error that opens the valve.
+* **Leaving start-up mode, measured** (`startup_exit.py`): the header at design, MASTER OFF, B by hand at 30 % for
+  60 s (header 5.196 bar a, A venting at 12.1 %), then MASTER ON. B resumes AUTO on the integral it held: 30.0 to
+  68.19 % in one tick, 63.05 % at 1 s, 56.70 % at 10 s; the header 5.021 bar a at 10 s and 5.011 at 60 s. The plant's
+  MAN to E1 transfer on PIDCON is not read; raised in B-164.
+
 ## CLXXII.6 Suite
 
-On f606f40 (decision 332), one process a file: 265 of 266 files pass; `test_dynamic_audit.py`'s tracked ratio moved,
-0.0044895 to 0.0044486, re-pinned (358565c). On 358565c (decisions 332 and 333): 264 of 266. `test_master_setpoint.py`:
+On f606f40 (decision 332), one process a file: 266 of 267 files pass; `test_dynamic_audit.py`'s tracked ratio moved,
+0.0044895 to 0.0044486, re-pinned (358565c). On 358565c (decisions 332 and 333): 265 of 267. `test_master_setpoint.py`:
 the faceplate's set-point-only command on B was refused in start-up mode, so the refusal now answers an explicit AUTO
 order only. `test_synthesis_loop_decided_equivalence.py`, three pins on the shared LP header: V1's loop 130.5110 to
 130.5111 and 130.4292 to 130.4293 bar a, the melt's bubble pressure 121.874 to 121.871 bar a; all pass at the old values with `ac4_pc29_2` and
-`ac4_e1` off in the harness, so they are decision 333's. The layering grep prints nothing; `header_control.py` 299 lines,
+`ac4_e1` off in the harness, so they are decision 333's; a third, V1's loop at the end of the condenser
+test, 130.4292 to 130.4293, was hidden behind the first and re-pinned after commit b5aa0d2. The final tree is verified
+by rerunning the failing files and the files its last edits touch, not by a whole run. The layering grep prints nothing; `header_control.py` 299 lines,
 `unit_335.py` 294.
