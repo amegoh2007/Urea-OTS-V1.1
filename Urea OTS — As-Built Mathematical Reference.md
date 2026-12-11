@@ -32958,8 +32958,8 @@ new, each line marked in its test ("before decision 329"):
 * `test_synthesis_loop_decided_equivalence.py`, exact: the sump full at tick 1 401 to 1 404 (B-103, B-104); the tubes'
   cap at tick 2 177 to 2 191 (B-104); trips 139.3156 to 139.3158 (fault) and 139.8327 to 139.8328 (CO2).
 * `test_recirc.py`, a bound: 323D011's flows, decision 233's, 3.3e-4 to 3.4e-4, 323E011's 718A measured 3.312e-4
-  (3.292e-4 before). The process engineer restated decision 230's bound only; this one is restated as the same class
-  of move and flagged in the session's report.
+  (3.292e-4 before). Restated as the same class of move as decision 230's, and accepted by the process engineer on
+  2026-12-11 (decision 331).
 
 ## CLXX.8 Suite
 
@@ -33018,3 +33018,9 @@ an indication), TT-322010, TT-322002, TT-322011 and AT-322701 appear in none. TD
 the DCS specification names (UD-MR-G00-EC-0320: "filtering, A/D conversion, scaling, value and limit check") is
 generic and gives no time; the analog-input database, where a filter time would be set, is not in the archive's
 application software. The functional diagrams print no input filter. Data gap 18 stays open on the readback.
+
+## CLXXI.6 B-162 closed as built (decision 330)
+
+The process engineer kept both halves as built on 2026-12-11: PIC-324203 in AUTO on its own set point, as AC4 prints
+it, and LIC-323507's output 0-150 t/h into FIC-324401's set point, a known difference from AC4's OUTP % x MAX. Nothing
+changed. Decision 331 accepts decision 233's restated flow bound, 3.4e-4 (§CLXX.7).

@@ -1892,3 +1892,10 @@ decision on an item.
      FIC-328406 leaves cascade (p. 118, the MONO's input inverted). EINTBLK is rendered as the proportional part alone,
      act Kc (SP - PV) (ABB PIDCON, "blocking and clearing of the integration"). V1's sides: `eintblk=False`,
      `ac4_pc22_2_2=False`; a save made before it runs the present PIDCON configuration. As-Built Part CLXX.
+330. **B-162 is closed as built** (2026-12-11, session 159; the process engineer's choice on B-162). PIC-324203 stays in
+     AUTO on its own set point, which is what AC4 prints (UD-MR-G00-FF-0004 p. 100, no external set point; AC4 builds no
+     AIC-324701 controller, §CLXXI.1-3); the operating manual's AIC-324701 cascade is not built. LIC-323507's output
+     stays 0-150 t/h into FIC-324401's set point, where AC4 sends OUTP % x FIC-324401:MAX (p. 99, §CLXXI.4): a known
+     difference from AC4, kept. As-Built §CLXXI.6.
+331. **Decision 233's flow bound on 323D011 stands at 3.4e-4** (2026-12-11, session 159; the process engineer's
+     acceptance of decision 329's restatement, 323E011's 718A measured 3.312e-4). As-Built §CLXX.7.
