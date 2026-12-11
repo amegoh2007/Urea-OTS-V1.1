@@ -110,7 +110,7 @@ def _leg_set(leg: str) -> Callable:
             raise _Refused(f"PIC-329207{leg} follows MASTER-329207 while it is ON")
         loop = trio.legs[leg]
         mode = _two_modes(cmd, loop.mode, f"PIC-329207{leg}")
-        if leg == "B" and mode == "AUTO" and trio.ac4_pc29_2:
+        if leg == "B" and "mode" in cmd and mode == "AUTO" and trio.ac4_pc29_2:
             # AC4 PC29.2.6 (p. 156): AUTOENBL 0, and start-up mode flashes MANFL (decision 333).
             raise _Refused("PIC-329207B is held in MAN in start-up mode (MASTER-329207 OFF)")
         _needs(cmd, mode, op="MAN")

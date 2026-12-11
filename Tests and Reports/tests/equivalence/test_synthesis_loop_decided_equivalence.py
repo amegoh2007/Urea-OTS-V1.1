@@ -372,7 +372,8 @@ def test_the_loop_condenses_no_more_than_its_bubble_point_decided_divergence(v1)
     assert first.sat_frac == pytest.approx(0.8464, abs=1e-4) and last.sat_frac == 1.0
     # 121.812 before decisions 324 and 325 (the PIDCON loops' answer to the transient).
     # 121.876 before decision 329.
-    assert last.condenser.p_bub_bara == pytest.approx(121.874, abs=1e-3)
+    # 121.874 before decision 333 (PIC-329207A's and C's integral block on the shared LP header).
+    assert last.condenser.p_bub_bara == pytest.approx(121.871, abs=1e-3)
     # 130.4297 before decision 329.
     assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(130.4292, abs=1e-4),
                                                    pytest.approx(130.5031, abs=1e-4))
@@ -394,8 +395,8 @@ def test_the_reactor_liquor_stands_at_its_bubble_point_decided_divergence(v1):
     assert s.react_T_node[3] > last.t_bub_c
     assert max(last.t_nodes_c) <= last.t_bub_c + 1e-9
     assert last.t_nodes_c[3] == pytest.approx(180.067, abs=1e-3)
-    # 130.5113 before decision 329.
-    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(130.5110, abs=1e-4),
+    # 130.5113 before decision 329; 130.5110 before decision 333.
+    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(130.5111, abs=1e-4),
                                                    pytest.approx(130.5031, abs=1e-4))
 
 

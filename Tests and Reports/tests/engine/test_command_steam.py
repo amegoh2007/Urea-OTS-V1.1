@@ -65,4 +65,5 @@ def test_pic_329207b_refuses_auto_in_start_up_mode():
     with pytest.raises(_Refused, match="PIC-329207B is held in MAN in start-up mode"):
         cs._leg_set("B")(plant, {"mode": "AUTO"}, {})
     assert cs._leg_set("B")(plant, {"mode": "MAN", "op": 40.0}, {}) == "PIC-329207B MAN"
+    assert cs._leg_set("B")(plant, {"sp": 4.9}, {}) == "PIC-329207B MAN"   # a set point alone
     assert cs._leg_set("A")(plant, {"mode": "AUTO"}, {}) == "PIC-329207A AUTO"

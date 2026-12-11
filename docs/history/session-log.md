@@ -5567,3 +5567,4 @@ sensor saves carried over (332). PIC-329204 to E1 on trip 21.2; start-up mode ho
 integrals blocked and cleared near shut (333); two LP-header transients re-pinned. B's EOHL 50 % against its 55.97 %
 design stroke measured and raised in B-164; the EOHL ramp and TRIP_20_1 are 320K002's. B-161's FIC-335405 residual is
 B-165. Part CLXXII; commits f606f40, 0521c3d.
+Suite: 265 / 266 on f606f40 and 264 / 266 on 358565c, the three moves re-pinned and attributed (§CLXXII.6).

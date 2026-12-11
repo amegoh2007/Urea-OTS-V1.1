@@ -33102,4 +33102,10 @@ test still holds them within 1e-6.
 
 ## CLXXII.6 Suite
 
-See the session log for the suite counts on f606f40 (decision 332) and 0521c3d (decision 333).
+On f606f40 (decision 332), one process a file: 265 of 266 files pass; `test_dynamic_audit.py`'s tracked ratio moved,
+0.0044895 to 0.0044486, re-pinned (358565c). On 358565c (decisions 332 and 333): 264 of 266. `test_master_setpoint.py`:
+the faceplate's set-point-only command on B was refused in start-up mode, so the refusal now answers an explicit AUTO
+order only. `test_synthesis_loop_decided_equivalence.py`, two pins on the shared LP header: V1's loop 130.5110 to
+130.5111 bar a, the melt's bubble pressure 121.874 to 121.871 bar a; both pass at the old values with `ac4_pc29_2` and
+`ac4_e1` off in the harness, so they are decision 333's. The layering grep prints nothing; `header_control.py` 299 lines,
+`unit_335.py` 294.
