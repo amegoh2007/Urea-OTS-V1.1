@@ -211,14 +211,16 @@ FIC-335405 runs in UF85 t/h, and the station's OUT 0-0.80 t/h is read on that ba
 PY-324701 and the station's base on one formula; the design dose to the bit. Options: (a) keep V1's soft sensor (as
 built); (b) build AC4's formula for PY-324701 and the base. Next step: the process engineer's ruling.
 
-### B-162 — AIC-324701 over PIC-324203, and LIC-323507's output span, are not built
+### B-162 — The AIC-324701 cascade the manual describes, and LIC-323507's output span, are not built
 
-*Raised 2026-12-06, session 153 (Part CLXV).* The operating manual (UD-VT-G00-DC-0003, the 2nd stage evaporation) has
-PIC-324203 take its set point from AIC-324701, the concentration controller, and AC4's loop list carries AIC-324701 with
-AH / AL (UD-MR-G00-EC-0194); the model runs PIC-324203 in AUTO on its own set point. LIC-323507's output runs 0-150 t/h
-and FIC-324401's set point to 150 t/h where AC4 scales onto FT-324401's 0-110 m3/h (126.6 t/h); left out of decision
-326 because it changes the loop's gain. Acceptance: the AIC block read on its AC4 page before it is built; the design
-pin to the bit. Next step: read AIC-324701's PIDCON page in UD-MR-G00-FF-0004.
+*Raised 2026-12-06, session 153 (Part CLXV); AC4 read in session 159 (Part CLXXI).* The operating manual (UD-VT-G00-DC-0003)
+has PIC-324203 take its set point from AIC-324701, and the loop list (UD-MR-G00-EC-0194 p. 28) carries AIC-324701 with
+AH / AL. AC4 as built has no AIC-324701 block: AY-324701 is a calculated value (AIC497) used only by FFIC-335406's
+ratio, and PIC-324203's PIDCON (p. 100) has no external set point (§CLXXI.1-3). The model, PIC-324203 in AUTO on its own
+set point, equals AC4. LIC-323507's output runs 0-150 t/h and FIC-324401's set point to 150 t/h, where AC4 sends
+OUTP % x FIC-324401:MAX (p. 99, §CLXXI.4); left out of decision 326 because it changes the loop's gain. Options: (a) as
+built for both; (b) the manual's cascade; (c) AC4's scaling of FIC-324401's reference, MAX read from the plant.
+Next step: the process engineer's ruling.
 ### B-163 — The process-data audit's raised findings
 
 *Raised 2026-12-06, session 154 (As-Built Parts CLXVI to CLXIX; reports `Session_154_process_data_audit`,

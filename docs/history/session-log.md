@@ -5550,3 +5550,10 @@ for 10 s, AUTO after, and its integral block at DEV < 0 with OUTP < 2 %; AC4's o
 LIC-328501 and FIC-328404; SIC-323901 / 902 on PIDCON, 323F010's boil-off parting 6.023e-3, the bound restated at
 6.1e-3, 323D011's at 3.4e-4; 74 pins moved, attributed to SIC's loops and, in B-103 / B-104, PIC-323202B's floor (§CLXX.7); 266 files pass. Session 155's PIC-322203 reading corrected at 400 dpi (pp. 35-37). Saves made before it run the present
 configuration. Part CLXX; `Tests and Reports\reports\Session_158_b164_builds`.
+
+### Session 159 — 2026-12-11: AIC-324701 and PIC-324203 read on AC4 (B-162)
+
+B-162's next step taken. AC4 (UD-MR-G00-FF-0004) has no AIC-324701 controller: AY-324701 is a calculated value (AIC497)
+whose one consumer is FFIC-335406's ratio, and PIC-324203's PIDCON (p. 100) has no external set point, against
+FIC-324401's E1ENBL / EXTREF1 on p. 99. The model equals AC4; the manual's cascade and LIC-323507's span stay for the
+process engineer. No code changed, no decision taken. Part CLXXI; `Tests and Reports\reports\Session_159_b162_aic324701`.

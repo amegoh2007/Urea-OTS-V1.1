@@ -32967,3 +32967,43 @@ Before the build, 265 test files passed on 94e4f00 (one process a file). After i
 264 whole and the two files a shutdown cut short (`test_synthesis_loop_decided_equivalence.py`, `test_recirc.py`) id
 by id, 35 of 35; the plant trip test and the block-drop test added after that run pass on their own. The layering grep prints nothing; `co2_line.py` 414 lines, `second_desorber.py` 598,
 `process_loop.py` 579.
+
+
+# Part CLXXI — Session 159: AIC-324701 and PIC-324203 read on AC4 (B-162)
+
+*Session 159, 2026-12-11. Source: UD-MR-G00-FF-0004 rev 01 (Application Software AC4, as-built 05/07), pages read on
+the images; the loop list UD-MR-G00-EC-0194 rev 01. Pages and crops archived in
+`Tests and Reports\reports\Session_159_b162_aic324701`. No equation and no code changed.*
+
+## CLXXI.1 PIC-324203 takes no external set point
+
+PC24 (UD-MR-G00-FF-0004 pp. 95-100, sheets 1 to 6, sheet 6 marked Cont. "-") holds four PIDCON blocks: PIC-324202
+(PC24.2.1), LIC-323507 (PC24.2.2), FIC-324401 (PC24.2.3) and PIC-324203 (PC24.2.4, "PIC-324203 324E005,VP - STAGE2").
+PIC-324203's block (p. 100) is called `PIDCON(0,0,0,1,1,0)`; its MV is AXR5.5/PT-324203, its OUTP goes to
+AXR5.13/PV-324203, and it has no E1ENBL, EXTREF or E1 terminal. FIC-324401's block (p. 99), the slave of LIC-323507,
+is called `PIDCON(1,0,0,1,1,0)` and carries E1ENBL D=1, E2ENBL D=0, E3ENBL D=0 and EXTREF1, fed with
+LIC-323507:POUT / 100 x FIC-324401:MAX. The model's PIC-324203 in AUTO on its own set point is what AC4 prints.
+
+## CLXXI.2 AY-324701 is a calculation, not a controller
+
+AY-324701 is computed in PC29.4.4 (p. 180, §CLXV's formula) into the database element AIC497 (`AIC497:66/AY-324701:
+CALC_VAL`, `AIC497:22/AY-324701:ERR`); `AICnnn` is the AC4 element number of a calculated value (as AIC426/LY-324501),
+not a controller tag. Its one consumer in AC4 is PC35.2.13 (p. 264, sheet 74.1, "ratio control of urea formaldehyd"):
+AY / 100, compared with 1.0, switched into the ratio (B-161). PC29.4.1 to .4.4 (pp. 176-180) hold TIC-329005,
+TIC-323007 and TIC-324001 and the AY calculation; none takes AY-324701 as MV. The alarm-limit moves of PC55.1
+(pp. 336-345), which list every PIDCON with MV limits, name PIC-324203 (PIDCON78) and AIC-335701 and no 3247xx
+controller.
+
+## CLXXI.3 Three sources
+
+* The operating manual (UD-VT-G00-DC-0003, 2nd stage evaporation): PIC-324203 takes its set point from AIC-324701.
+* The loop list (UD-MR-G00-EC-0194 pp. 28 and 76): "A 324701 324F003 Separator ... AIC ... AH, AL"; "P 324203 ... PIC".
+* AC4 as built: no AIC-324701 block, PIC-324203 without an external set point (§CLXXI.1-2).
+
+The model agrees with AC4. Whether the manual's cascade is to be built is the process engineer's (B-162).
+
+## CLXXI.4 LIC-323507 to FIC-324401
+
+P. 99 confirms the scaling session 153 recorded: FIC-324401's external reference is LIC-323507's OUTP in % times
+FIC-324401's MAX (`PIDCON27:23.128/FIC-324401:MAX`), so the slave's set point spans its own range, not 0-150 t/h.
+The value of MAX is not printed on the page. Not built (B-162).
