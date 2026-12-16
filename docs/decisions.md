@@ -1949,3 +1949,9 @@ decision on an item.
      cascade moves to FIC-335405's own SP H, V1's 1.0 t/h of UF85 carried as 0.60 of formaldehyde: 1 000 kg/h where
      OUT H held 800. `fic_335405(hcho=False)` is V1's loop on UF85, which the equivalence harness keeps. A save made
      before is carried onto the new basis on load, the loop's design flow naming its basis (As-Built §CLXXIV.4).
+340. **The UF85 dose's cascade cap stays at FIC-335405's SP H, 1 000 kg/h** (2026-12-16, session 161; the process
+     engineer's ruling on decision 339's consequence, `CLAUDE.md` §5 rule 5). FFIC-335406's OUT H, 0.80 t/h on its
+     faceplate, reads formaldehyde with decision 339, 1.33 t/h of UF85, so the slave's SP H, V1's 1.0 t/h of UF85
+     carried as 0.60 of formaldehyde, binds instead: 1 000 kg/h where OUT H held 800. OUT H carried as 0.48 t/h of
+     formaldehyde, which would keep the 800, is not taken. FIC-335405 in MAN leaves the tracking station on the
+     delivered formaldehyde (As-Built §CLXXIV.4).

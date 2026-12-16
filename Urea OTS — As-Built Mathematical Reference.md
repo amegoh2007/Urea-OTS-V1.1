@@ -33259,7 +33259,7 @@ normal / max, 1 320 kg/m3 at 40 C; FIC-335405A's own set-point limits are its da
 does not print (p. 266), so V1's SP H is kept, carried. FFIC-335406's OUT 0 to 0.80 t/h (the faceplate's,
 decision 160) now reads formaldehyde, FY-335405's span (0 to 0.783 t/h on the 1 m3/h meter); its 0.80 is 1.33 t/h of
 UF85, above the slave's SP H, which binds instead: on 120 t/h of melt at RAT H the pumps reach 974.0 kg/h a minute
-on and settle at 1 000.0, where OUT H held them at 787.6 a minute on, 800 settled. FIC-335405 in MAN at 60 % no longer
+on and settle at 1 000.0, where OUT H held them at 787.6 a minute on, 800 settled; kept by the process engineer (decision 340). FIC-335405 in MAN at 60 % no longer
 drives the tracking station to OUT H: its output reads the 0.4997 t/h of formaldehyde delivered.
 
 Saves. The three generations are told apart by the slave's design flow (0.694 t/h, the UF85) and the station's factor:
