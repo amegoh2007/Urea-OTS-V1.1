@@ -244,21 +244,14 @@ display lags (V1's, 25-240 s) unresolvable: the 5 November traces (4.5 s) log no
 
 ### B-164 — The AC4 loop findings not built
 
-*Raised 2026-12-08, session 155 (As-Built §CLXVII.2, §CLXVII.4); decisions 329 and 333 built the rest (Parts CLXX,
-CLXXII).* What remains:
+*Raised 2026-12-08, session 155 (As-Built §CLXVII.2, §CLXVII.4); decisions 329, 333 and 334 built the rest (Parts
+CLXX, CLXXII, CLXXIII).* What remains:
 
 * **PIC-329207B's EOHL** (AC4 PC29.2.6, p. 155). Outside the ramp, blocks .10 / .11 (SW-C, ACT 1 selects input 11, ABB
   PC Elements p. 429) set B's output high limit to 50 % in E1 and out of it; the model's design stroke is 55.97 % on
   Metso's Neldisc (decision 170). Measured (§CLXXII.5): capped at 50 % the LP header at design settles at 5.118 bar a,
   not 5.013, B exports 14.35 t/h, not 16.71, and A vents 2.28 t/h at 2.98 %. Options: (a) as built, no limit;
   (b) AC4's 50 %, the seed moving; (c) find why the plant's B runs inside 50 % (its valve, its design case).
-* **B leaving start-up mode** (§CLXXII.5): MASTER ON returns B to AUTO on the integral it held, 30 % to 68.2 % in one
-  tick (header back within 10 s). The plant's PIDCON MAN to E1 transfer is not read; if it is bumpless, B's integral
-  should be set to hold the output. Read (UD-MR-G00-DZ-0045-007): the output is always bumpless on a mode change
-  (p. 2-8); while another mode drives the output the I-part is held so P + I equals it (p. 2-24); B's block (AC4
-  p. 156) is TRACKA 1, TRACKB 2, TRACKC 2, SPEED1 0.1, SPEED2 0.01 bar/s, so entering E1 the WSP keeps its MAN value,
-  the PV, and ramps to the master set point at 0.01 bar/s (p. 58). Class 124 applies. Next step: build both on B
-  under `ac4_pc29_2` (tracking alone, tried, removes the jump but leaves the header at 5.16 bar a after 60 s).
 * **The EOHL ramp-down and the TRIP_20_1 clamp** (p. 155-156): their inputs, FY-320404 (320K002's turbine steam) and
   SG1's trip 20.1, are 320K002's, outside the model (decision 73), and the ramp's 0.1 % a cycle has no cycle time
   read. Not buildable as the model stands.

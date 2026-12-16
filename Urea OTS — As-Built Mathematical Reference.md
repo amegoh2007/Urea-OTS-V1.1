@@ -33137,3 +33137,40 @@ order only. `test_synthesis_loop_decided_equivalence.py`, three pins on the shar
 test, 130.4292 to 130.4293, was hidden behind the first and re-pinned after commit b5aa0d2. The final tree is verified
 by rerunning the failing files and the files its last edits touch, not by a whole run. The layering grep prints nothing; `header_control.py` 299 lines,
 `unit_335.py` 294.
+
+
+# Part CLXXIII — Session 160: PIC-329207B's return from start-up mode (decision 334)
+
+*Session 160, 2026-12-16. ABB PIDCON chapter UD-MR-G00-DZ-0045-007 pp. 2-8 (PDF 19), 2-24 (PDF 35) and 58, and AC4
+PC29.2.6 p. 156, read on the page images; scripts and pages in `Tests and Reports\reports\Session_160_b164_pidcon`.*
+
+## CLXXIII.1 The rule
+
+    in MAN:     WSP = PV  (TRACKA 1, TRACKB 2);   i = (OP - bias - Kc (PV - WSP)) / Ki,   |i| <= 100 / Ki
+    in E1/AUTO: WSP_k = WSP_k-1 + clamp(SP - WSP_k-1, -SPEED dt, +SPEED dt)
+                SPEED = SPEED2 0.01 bar/s in E1 (MASTER ON), SPEED1 0.1 bar/s in AUTO
+                OP = clamp(bias + Kc (PV - WSP) + Ki i, 0, 100)
+
+The tick of the transfer is tracked too, so the first AUTO tick moves the output by one tick of the PI. A's and C's
+legs in MAN track the same way on their one-sided errors (upper bound kept). `units.steam.header_control`
+``Pic329207._track_man``, ``_b_wsp``, ``b_wsp_bara``; `data.unit_329_network` ``PIC_329207B_SPEED1_BAR_S``,
+``PIC_329207B_SPEED2_BAR_S``. A save without ``b_wsp_bara`` restores None, taken as the set point on first use.
+
+## CLXXIII.2 Measured
+
+The steam network at design for 300 s, MASTER-329207 OFF and B by hand at 30 % for 60 s, then MASTER ON
+(`startup_exit.py`):
+
+    after          LP header [bar a]   B [%]     A [%]      decision 333 alone
+    0 s            5.1964              30.000    12.078
+    0.1 s          5.1963              30.067    12.078     B 68.19
+    1 s            5.1951              30.662    12.022     B 63.05
+    10 s           5.1750              35.507    10.450     header 5.021
+    60 s           5.1366              41.239     7.728     header 5.011
+    180 s          5.1098              45.223     5.704
+    300 s          5.0973              49.169     3.622
+    600 s          5.0489              55.484     0.000
+
+The header closes on B's own tuning over ten minutes, A venting as it does. Test:
+`test_pic_329207b_returns_from_start_up_mode_without_a_bump` (30.0667 % on the switch tick; V1's trio more than 10
+points away).

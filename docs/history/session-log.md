@@ -5561,3 +5561,9 @@ blocked near shut (333). B's EOHL 50 % against its 55.97 % design stroke and B's
 measured and raised in B-164; the EOHL ramp and TRIP_20_1 are 320K002's. B-161's residual is B-165. Suite: 266 / 267
 on f606f40, 265 / 267 on 358565c; four pins re-pinned and attributed, the final tree verified by the failing tests'
 reruns, not whole. Part CLXXII; commits 563671e to the session's last.
+
+### Session 160 — 2026-12-16: PIC-329207B's return from start-up mode (decision 334)
+
+B-164's open transfer read in ABB's PIDCON chapter: the output is bumpless on a mode change and the I-part tracks the
+output in MAN; B's block is TRACKC 2, SPEED2 0.01 bar/s. Built under `ac4_pc29_2` (class 124): B no longer jumps from
+30 % to 68 % on MASTER ON; the header closes over ten minutes on B's tuning. Part CLXXIII; commit ce131cf.

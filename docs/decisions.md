@@ -1913,3 +1913,9 @@ decision on an item.
      bound kept (pp. 152-154, 157-159). Not built: B's EOHL, raised in B-164 with both sides measured (50 % against the
      55.97 % design stroke), and the ramp-down and TRIP_20_1 clamp, whose inputs are 320K002's (decision 73). V1's
      sides: `ac4_e1=False`, `ac4_pc29_2=False`. As-Built Part CLXXII.
+334. **PIC-329207B returns from start-up mode without a bump** (2026-12-16, session 160; class 124 on the block read for
+     decision 333). ABB's PIDCON (UD-MR-G00-DZ-0045-007): the output is always bumpless on a mode change (p. 2-8), and
+     while another mode drives the output the I-part is set so the P and I parts sum to it (p. 2-24). B's block (AC4
+     PC29.2.6 p. 156) is TRACKA 1, TRACKB 2, TRACKC 2, SPEED1 0.1 and SPEED2 0.01 bar/s: in MAN its set point is the PV;
+     entering E1 the working set point keeps that value and ramps to the master set point at SPEED2 (p. 58). Built on
+     the trio's legs in MAN and on B's working set point under `ac4_pc29_2`; V1's trio unchanged. As-Built Part CLXXIII.
