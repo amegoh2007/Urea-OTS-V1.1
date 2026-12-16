@@ -33295,3 +33295,10 @@ tubes-standing-full test, re-pinned last, passes on b4bf16a's successor and on e
                                               PT-329201 140.0038 -> 140.0036 bar a
 
 Each stays inside the bound its test asserts. The path from 323D002 to these units was not traced.
+
+## CLXXIV.6 B-163 (1) to (3) kept as built (decisions 341 to 343)
+
+The process engineer kept each remaining finding as built: 323D001 on V1's 3.2 bar a node (§CLXIX.5, decision 341),
+328C003 on V1's 16.8 bar a anchor (§CLXIX.6, decision 342), 797 at 1 758 kg/h as the stand-in for 734
+(§CLXIX.7, decision 343; the constant's comment now names the transposition). No value moved; B-163 is closed. Data
+gap 18, which B-163's grading raised, stays open in `handoff.md`.

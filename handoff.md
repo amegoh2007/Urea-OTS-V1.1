@@ -199,38 +199,6 @@ Acceptance: HIC-329606 above its design stroke moves PT-324204 as the plant's do
 (the engineer's): (a) keep V1's law (as built); (b) anchor the vent on 324E005's measured cold end and cooling water (checklist
 row 13, data gap 3), which moves the floor with the season. Next step: the readback's row 13.
 
-### B-163 — The process-data audit's raised findings
-
-*Raised 2026-12-06, session 154 (As-Built Parts CLXVI to CLXIX; reports `Session_154_process_data_audit`,
-`Session_155_ac4_loops`, `Session_156_spans`).* The audit covers five items: equipment role, equipment data,
-indicator span and position, lags and residence, and loops. Its method is §CLXVI.1.
-
-**Established.** TT-323005, TT-323010 and TT-323014 read their own lines (decision 328, §CLXVI.5). Row 1, units 321
-to 329: about 45 AC4 PIDCON blocks read on the images; every action matches; 24 loops built as PIDCON (§CLXVII);
-what differs is B-164. HIC-322203 is PIC-322203's external low limit, as modelled (§CLXVII.1). The spans: every
-transmitter span, level tap distance (B44) and level density (D09) equals its loop summary's image and is pinned;
-two differ by decision (FT-328404's faceplate range; FT-324401's t/h on PFD 317's density); the valve spans are
-valve laws, not ranges; LT-322504's and LT-322501's spans are dimensions, row 1's (§CLXVIII). The tier 2
-positions: units 324, 328 and 335's 37 flagged tags read their summaries' lines; the flags are packet grouping
-and the session 154 sweeps, run on these units, list nothing else (§CLXVIII.3). Each stage of 324 is one pressure
-node, so PT-324201 / 202 and 203 / 204 publish one value (V1's).
-
-**Raised, measured, for the process engineer.** (1) 323D001's pressure: the plant holds 4.5-5.2 bar a (PIC-323202B),
-the model 3.2; at the plant's pressure the model's dew point (86.4-91.7 C) explains most of the 19 K, the gas 1.2-5.6 K
-above it, the liquor 2.5-4.2 K below. PIC-323202 at 4.98 alone settles at 3.28 bar a; with TIC-323013 at 65 C, 4.10,
-but TT-323015 74 C against the plant's 63-66. Candidates: the water, or inerts lowering the capacity (§CLXIX.5). (2) 328C003: the model's top 16.8 and bottom 17.92 bar a stand 2.1 and 1.3 bar above the PFD's
-14.7 / 16.6, Flowserve's 14.5 and PT-328203's 16.5; Book2 logs no PV; V1's anchor (§CLXIX.6). (3) 797's 1 758 kg/h
-stands in for 734's 1 534 at design, as gas (+224 kg/h net); 1 578 or 1 534 move PV-323202 -3 %, 321 -0.1 t/h,
-AT-322701 +0.005 (§CLXIX.7). Decisions 336 to 339 settled (4) to (6) and B-165 (§CLXXIV).
-
-**Graded.** Rows 1 and 2 done (§CLXVIII.6-8); labels 315 / 317 / 791 and 343 through 328V001 are comment slips. Row 4's
-display lags (V1's, 25-240 s) unresolvable: the 5 November traces (4.5 s) log no step and no input, the rest sample
-720 s or coarser, no document prints a response time; data gap 18 (§CLXIX.2). Row 4's 29 other V1-only constants by source.
-
-**Acceptance.** Each row graded; a disagreement decided or raised; a row equal to its document pinned in the audit test.
-
-**Next step.** The process engineer's call on (1) to (3); each is measured, none is built.
-
 ### B-164 — The AC4 loop findings not built
 
 *Raised 2026-12-08, session 155 (As-Built §CLXVII.2, §CLXVII.4); decisions 329, 333 and 334 built the rest (Parts

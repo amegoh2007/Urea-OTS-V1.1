@@ -5580,4 +5580,5 @@ assembly's 81 and 307 m3 (338); FIC-335405 runs on AC4's FY-335405, formaldehyde
 moves as before, the dose's cap moving from OUT H's 800 to SP H's 1 000 kg/h (339). Each keeps V1's form on a switch
 for the equivalence harnesses, and saves are carried. Part CLXXIV; commits 40d146b, c57cf96, e96ae5f, b4bf16a.
 Suite 264 of 267 files; six tests re-pinned, five moved by decision 338 and one by 339 (§CLXXIV.5). The
-cascade cap's move to 1 000 kg/h was put to the process engineer and kept (340).
+cascade cap's move to 1 000 kg/h was put to the process engineer and kept (340); B-163 (1) to (3) kept as
+built (341 to 343), B-163 closed.

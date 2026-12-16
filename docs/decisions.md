@@ -1955,3 +1955,14 @@ decision on an item.
      carried as 0.60 of formaldehyde, binds instead: 1 000 kg/h where OUT H held 800. OUT H carried as 0.48 t/h of
      formaldehyde, which would keep the 800, is not taken. FIC-335405 in MAN leaves the tracking station on the
      delivered formaldehyde (As-Built §CLXXIV.4).
+341. **323D001 stays on V1's 3.2 bar a node** (2026-12-16, session 161; B-163 (1), the process engineer's ruling,
+     as built). The plant holds 4.5 to 5.2 bar a (PIC-323202B); neither candidate is isolated: the tempered water at
+     its 65 C ceiling reaches 4.1 bar a with its return at 74 C against the plant's 63 to 66, and an inert partial
+     pressure would be a new mechanism. Both sides stay recorded (As-Built §CLXIX.5); nothing is built.
+342. **328C003 keeps V1's 16.8 bar a anchor** (2026-12-16, session 161; B-163 (2), the process engineer's ruling, as
+     built). The column stands 2.1 bar above the PFD's 14.7 at the top and 1.3 above PT-328203's 16.5 at the bottom;
+     V1's anchor is kept (`CLAUDE.md` §5 rule 2) and the difference recorded (As-Built §CLXIX.6).
+343. **797 into 323E003 stays at 1 758 kg/h** (2026-12-16, session 161; B-163 (3), the process engineer's ruling, as
+     built). The figure is the 1750 MTPD table's transposition of 1 578, and it stands in for 734's 1 534 of ammonia
+     water as gas; a correction would need a re-anchored 323E003 closure. The constant's comment says so
+     (As-Built §CLXIX.7).
