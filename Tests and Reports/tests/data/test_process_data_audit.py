@@ -398,8 +398,6 @@ def test_indicator_binds_the_state_on_its_line(tag: str) -> None:
 # --------------------------------------------------------------------------------------------
 
 #: (module, constant, key or None, PFD stream, the stream's component rows as printed [%]).
-#: 743's row is not pinned under 744: `console_packet.STREAM_PCT["744"]` carries PFD 743's
-#: composition, V1's registry row (As-Built §CLXVIII.6), raised under B-163.
 COMPOSITIONS = [
     (desorption_train, 'W_S738', None, '738', {'CO2': 3.71, 'H2O': 90.24, 'NH3': 5.23, 'Urea': 0.82}),
     (desorption_train, 'W_S775', None, '775', {'CO2': 23.63, 'H2O': 47.1, 'NH3': 29.2, 'Urea': 0.07}),
@@ -439,6 +437,7 @@ COMPOSITIONS = [
     (console_packet, 'STREAM_PCT', '719', '719', {'CO2': 3.5, 'H2O': 91.75, 'NH3': 4.08, 'Urea': 0.66}),
     (console_packet, 'STREAM_PCT', '720', '720', {'CO2': 3.92, 'H2O': 88.73, 'NH3': 3.68, 'Urea': 3.68}),
     (console_packet, 'STREAM_PCT', '721', '721', {'CO2': 8.54, 'H2O': 84.87, 'NH3': 6.59}),
+    (console_packet, 'STREAM_PCT', '744', '744', {'CO2': 3.81, 'H2O': 91.13, 'NH3': 4.17, 'Urea': 0.89}),
     (console_packet, 'STREAM_PCT', '755', '755', {'CO2': 3.81, 'H2O': 91.13, 'NH3': 4.17, 'Urea': 0.89}),
     (console_packet, 'STREAM_PCT', '756', '756', {'CO2': 3.79, 'H2O': 91.18, 'NH3': 4.2, 'Urea': 0.84}),
     (console_packet, 'STREAM_PCT', '759', '759', {'CO2': 2.27, 'H2O': 96.31, 'NH3': 1.42}),
