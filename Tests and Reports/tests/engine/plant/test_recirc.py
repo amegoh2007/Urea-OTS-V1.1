@@ -248,7 +248,7 @@ def test_323c003_parts_from_v1s_law_by_decision_241s_bound_in_ten_minutes():
     assert max(flows.values()) <= C003_BOUND_600S, max(flows, key=flows.get)
     assert max(boils.values()) <= C003_BOUND_BOIL_600S, max(boils, key=boils.get)
     assert max(flows.values()) == pytest.approx(5.115e-5, abs=0.001e-5)   # 5.138e-5 before decision 329, 5.134e-5 before decisions 324 and 325, 5.136e-5 before 322
-    assert max(boils.values()) == pytest.approx(1.914e-2, abs=0.001e-2)   # 1.929e-2 before decision 329, 2.422e-2 before decisions 324 and 325, 2.406e-2 before 322
+    assert max(boils.values()) == pytest.approx(1.892e-2, abs=0.001e-2)   # 1.914e-2 before decision 338, 1.929e-2 before decision 329, 2.422e-2 before decisions 324 and 325, 2.406e-2 before 322
     m_taps, m_v1 = taps.plant.units["323C003"].m_kg, v1.plant.units["323C003"].m_kg
     assert m_taps - m_v1 == pytest.approx(-0.0241, abs=1e-4)   # -0.0257 before decision 329
 
@@ -296,7 +296,7 @@ def test_328c002_parts_from_v1s_law_by_decision_230s_bound_in_ten_minutes():
     assert max(flows.values()) <= SEED_BOUND_600S, max(flows, key=flows.get)
     assert max(boils.values()) <= SEED_BOUND_BOIL_600S, max(boils, key=boils.get)
     assert max(flows.values()) == pytest.approx(2.155e-5, abs=0.001e-5)   # 2.154e-5 before decision 329, 2.154e-5 before decisions 324 and 325
-    assert max(boils.values()) == pytest.approx(1.29e-5, abs=0.01e-5)   # 1.36e-5 before decision 329, 2.05e-5 before decisions 324 and 325, 2.84e-5 before 322
+    assert max(boils.values()) == pytest.approx(1.32e-5, abs=0.01e-5)   # 1.29e-5 before decision 338, 1.36e-5 before decision 329, 2.05e-5 before decisions 324 and 325, 2.84e-5 before 322
     m_taps, m_v1 = taps.plant.units["328C002"].m_kg, v1.plant.units["328C002"].m_kg
     assert m_taps - m_v1 == pytest.approx(-0.0017, abs=1e-4)
 
@@ -341,7 +341,7 @@ def test_328c004_parts_from_v1s_law_by_decision_230s_bound_in_ten_minutes():
     boils = {k: r for k, r in rel.items() if BOIL.search(k)}
     assert max(flows.values()) <= SEED_BOUND_600S, max(flows, key=flows.get)
     assert max(boils.values()) <= SEED_BOUND_BOIL_600S, max(boils, key=boils.get)
-    assert max(flows.values()) == pytest.approx(2.397e-5, abs=0.001e-5)   # 2.385e-5 before decision 329, 2.309e-5 before decisions 324 and 325
+    assert max(flows.values()) == pytest.approx(2.398e-5, abs=0.001e-5)   # 2.397e-5 before decision 338, 2.385e-5 before decision 329, 2.309e-5 before decisions 324 and 325
     assert max(boils.values()) == pytest.approx(2.03e-7, abs=0.01e-7)   # 1.754e-6 before decision 329, 6.75e-6 before decisions 324 and 325, 2.77e-7 before 322
     m_taps, m_v1 = taps.plant.units["328C004"].m_kg, v1.plant.units["328C004"].m_kg
     assert m_taps - m_v1 == pytest.approx(-0.0024, abs=1e-4)

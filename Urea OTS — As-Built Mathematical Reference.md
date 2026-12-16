@@ -33269,3 +33269,23 @@ carry multiplies the loop's PV history, set point, limits, working set point, ra
 Kc by it and sets the factor; a save of the second generation then runs as the present plant to 1e-12 on the first
 tick (`test_a_save_on_fic_335405s_uf85_runs_on_fy_335405_as_it_was_saved`), and each shipped exercise, of the first,
 delivers its saved UF85 within 1e-6, FT-335405 reading 0.6 of it.
+
+## CLXXIV.5 The full suite on the four commits
+
+Run on b4bf16a in its own worktree, eight files at a time: 264 of 267 files passed. The decided synthesis-loop
+equivalence file took 10 602 s. Three files failed on pins that moved, each re-run alone on b4bf16a and on e96ae5f
+(decision 338 without 339), which give the same values to the last digit, so decision 338 moved them all; decision 339
+moved only the packet's FIC-335405 values, and decisions 336 and 337 move no plant value (nothing in the plant reads
+row 744 or AT-322701):
+
+    engine/packet/test_evaporation.py (339)   UF85 flow set point 0.617072 -> 0.370243 t/h; FFIC-335406 op 0.6171 ->
+                                              0.3702; FIC-335405 pv / sp 0.617 -> 0.37
+    engine/plant/test_recirc.py (338)         323C003 against V1's law, boil-off  1.914e-2 -> 1.892e-2
+                                              328C002, boil-off                   1.29e-5 -> 1.32e-5
+                                              328C004, flows                      2.397e-5 -> 2.398e-5
+    synthesis-loop decided (338)              322E001's full sump: V1's 142.0058 -> 142.0056, PT-329201 141.0476 ->
+                                              141.0475 bar a; tubes standing full: 322R001's outflow 32 130 -> 32 132 kg/h,
+                                              PT-329201 140.0038 -> 140.0036 bar a
+
+Each stays inside the bound its test asserts. 323D002's larger Compartment I holds the same seed level on 1 % more
+liquor, which turns over a little slower into 323C003 and the 328 columns.

@@ -33,7 +33,8 @@ def test_the_selector_forwards_609_with_its_uf85(design):
     """Decision 123: the design drain's 75.94 t/h and 617.1 kg/h of UF85 at the PFD's ratio go
     forward as 609, 76.56 t/h at 138.62 C, the selector closing to the bit; FFIC-335406, its
     faceplate's ratio station (decision 160), in AUTO on the PFD's dose (decision 327's basis), its
-    output FIC-335405's 0.617 t/h, FIC-335405 in CAS at 44.5 %."""
+    output FIC-335405's 0.370 t/h of formaldehyde, FY-335405 (decision 339), FIC-335405 in CAS at
+    44.5 %."""
     e3 = design.packet["EVAP_324"]["E003"]
     assert (e3["route"], e3["selector_stream"], e3["UF85_interlocked"]) == ("A", "609", False)
     assert e3["route_mass_residual_kgh"] == 0.0 and e3["route_energy_residual_kw"] == 0.0
@@ -42,9 +43,9 @@ def test_the_selector_forwards_609_with_its_uf85(design):
     assert (e3["selector_feed_th"], e3["selector_feed_T_C"]) == (76.555, 138.62)
     assert (e3["uf85_kgh"], e3["uf85_m3h"]) == (617.1, 0.47)
     assert [e3[k] for k in ("UF85_measured_ratio", "UF85_ratio_command",
-                            "UF85_flow_setpoint_th")] == [0.00494431, 0.00494431, 0.617072]   # decision 332; 0.00498986 on decision 327's
-    assert e3["FFIC_335406"] == {"pv": 0.0049, "sp": 0.0049, "op": 0.6171, "mode": "AUTO"}   # 0.005 before decision 332, 0.0081 before 327
-    assert e3["FIC_335405"] == {"pv": 0.617, "sp": 0.617, "op": 44.5, "mode": "CAS"}
+                            "UF85_flow_setpoint_th")] == [0.00494431, 0.00494431, 0.370243]   # decisions 332, 339; 0.617072 of UF85 before 339
+    assert e3["FFIC_335406"] == {"pv": 0.0049, "sp": 0.0049, "op": 0.3702, "mode": "AUTO"}   # 0.005 before decision 332, 0.0081 before 327
+    assert e3["FIC_335405"] == {"pv": 0.37, "sp": 0.37, "op": 44.5, "mode": "CAS"}
 
 
 def test_the_melt_header_at_design(design):

@@ -577,10 +577,10 @@ def test_322e001s_full_sump_holds_its_excess_back_decided_divergence(v1):
     # 2229.73 before decision 329.
     assert (sp.level_pct, sp.held_kg) == (100.0, pytest.approx(2214.55, abs=0.01))
     # 142.0010 and 141.0457 before decisions 324 and 325.
-    # 142.0017 before decision 329.
-    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(142.0058, abs=1e-4),
+    # 142.0017 before decision 329; 142.0058 and 141.0476 before decision 338.
+    assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(142.0056, abs=1e-4),
                                                    # 141.0458 before decision 329.
-                                                   pytest.approx(141.0476, abs=1e-4))
+                                                   pytest.approx(141.0475, abs=1e-4))
 
 
 def test_322e001s_tubes_standing_full_hold_the_liquor_back_in_the_reactor_decided_divergence(v1):
@@ -639,8 +639,8 @@ def test_322e001s_tubes_standing_full_hold_the_liquor_back_in_the_reactor_decide
     assert (out.sump.held_kg, held) == (0.0, pytest.approx(8400.8, abs=0.1))
     assert st.submerged_frac == pytest.approx(0.9669, abs=1e-4)
     # 26615.6, 32000.2, 146.6694 and 140.0131 before decisions 324 and 325.
-    # 26616.6, 31999.2 before decision 329.
-    assert (take, m_out) == (pytest.approx(26670, abs=1.0), pytest.approx(32130, abs=1.0))
+    # 26616.6, 31999.2 before decision 329; 32130 before decision 338.
+    assert (take, m_out) == (pytest.approx(26670, abs=1.0), pytest.approx(32132, abs=1.0))
     # 80.338 before decision 329.
     assert (s.react_level_pct, rr.level_pct) == (pytest.approx(80.313, abs=1e-3),
                                                  # 85.956 before decision 329.
@@ -651,8 +651,8 @@ def test_322e001s_tubes_standing_full_hold_the_liquor_back_in_the_reactor_decide
                                                       pytest.approx(141.59, abs=0.01))
     # 146.6715 before decision 329.
     assert (p_v1, res["PT-329201"].p_syn_bara) == (pytest.approx(146.6532, abs=1e-4),
-                                                   # 140.0132 before decision 329.
-                                                   pytest.approx(140.0038, abs=1e-4))
+                                                   # 140.0132 before decision 329, 140.0038 before 338.
+                                                   pytest.approx(140.0036, abs=1e-4))
 
 
 def _mean(hist, value, first: int, last: int) -> float:
