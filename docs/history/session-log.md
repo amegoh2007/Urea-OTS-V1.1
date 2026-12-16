@@ -5567,3 +5567,5 @@ reruns, not whole. Part CLXXII; commits 563671e to the session's last.
 B-164's open transfer read in ABB's PIDCON chapter: the output is bumpless on a mode change and the I-part tracks the
 output in MAN; B's block is TRACKC 2, SPEED2 0.01 bar/s. Built under `ac4_pc29_2` (class 124): B no longer jumps from
 30 % to 68 % on MASTER ON; the header closes over ten minutes on B's tuning. Part CLXXIII; commit ce131cf.
+Suite: 265 / 267 files; the two console start-up files failed on the 45 s first-packet wait under load and pass
+alone (CLXXIII.3); no pin moved.

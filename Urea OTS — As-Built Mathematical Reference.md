@@ -33174,3 +33174,12 @@ The steam network at design for 300 s, MASTER-329207 OFF and B by hand at 30 % f
 The header closes on B's own tuning over ten minutes, A venting as it does. Test:
 `test_pic_329207b_returns_from_start_up_mode_without_a_bump` (30.0667 % on the switch tick; V1's trio more than 10
 points away).
+
+## CLXXIII.3 Suite
+
+The whole suite on ce131cf, one process a file, eight at a time: 265 of 267 files passed. The two that failed,
+`hmi/test_start_from_exercise.py` (two tests) and `test_run.py` (one), failed on the console's 45 s wait for the
+engine's first packet while the machine ran about 2.7 times slower than in session 159 (the decided synthesis-loop
+equivalence file took 10 755 s against 3 476 s); run alone on the same tree they pass, 19 of 19. A timing race under
+load, as CX.7 records, not a change of behaviour. Decision 334 moved no pinned value: the synthesis-loop and steam
+equivalence files pass unchanged.
