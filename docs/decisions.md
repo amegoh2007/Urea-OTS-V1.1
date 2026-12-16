@@ -1919,3 +1919,10 @@ decision on an item.
      PC29.2.6 p. 156) is TRACKA 1, TRACKB 2, TRACKC 2, SPEED1 0.1 and SPEED2 0.01 bar/s: in MAN its set point is the PV;
      entering E1 the working set point keeps that value and ramps to the master set point at SPEED2 (p. 58). Built on
      the trio's legs in MAN and on B's working set point under `ac4_pc29_2`; V1's trio unchanged. As-Built Part CLXXIII.
+335. **PIC-329207B's AC4 output high limit of 50 % is not built** (2026-12-16, session 160; the process engineer's
+     instruction to take the recommended option of B-164's EOHL). AC4 PC29.2.6 p. 155 sets B's output high limit to
+     50 % in E1 and out of it (blocks .10 / .11); the model's design stroke is 55.97 % on Metso's Neldisc (decision
+     170), the stroke that passes the PFD design export. Capped at 50 % the seed leaves the design basis: the LP header
+     settles at 5.118 bar a, not 5.013, B exports 14.35 t/h, not 16.71, and A vents 2.28 t/h (As-Built §CLXXII.5). B
+     keeps no high limit below 100 %, as built; class 124 is not applied to this element. Reopen if the plant's
+     valve data or a DCS readback shows B running inside 50 % at design.

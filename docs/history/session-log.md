@@ -5569,3 +5569,5 @@ output in MAN; B's block is TRACKC 2, SPEED2 0.01 bar/s. Built under `ac4_pc29_2
 30 % to 68 % on MASTER ON; the header closes over ten minutes on B's tuning. Part CLXXIII; commit ce131cf.
 Suite: 265 / 267 files; the two console start-up files failed on the 45 s first-packet wait under load and pass
 alone (CLXXIII.3); no pin moved.
+B's AC4 EOHL of 50 % left unbuilt on the process engineer's instruction (decision 335): it would move the
+design seed off the PFD's LP header.
