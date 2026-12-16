@@ -117,6 +117,7 @@ composition pin), AUDIT C10 (the live density) and F-8 (the species layer).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from types import MappingProxyType
 
 from ureasim.control.process_loop import ProcessLoop
 from ureasim.control.valve import cv_fraction
@@ -129,7 +130,9 @@ from ureasim.data.unit_323 import (
     D002_M_I_DES_KG,
     D002_M_I_FLOOR_KG,
     D002_VOL_I_M3,
+    D002_VOL_I_V1_M3,
     D002_VOL_II_M3,
+    D002_VOL_II_V1_M3,
     F010_T_SP_C,
     FIC_324401_KC,
     FIC_324401_SP_HI_TH,
@@ -284,6 +287,10 @@ class SolutionTank:
     #: The backward species step at a heel (decided 2026-10-17, handoff B-98); False is V1's
     #: explicit step, which the equivalence harnesses keep.
     backward_species: bool = True
+    #: The compartments' volumes [m3]: the general assembly's 81 and 307 (decided 2026-12-16,
+    #: decision 338); `V1_VOLUMES` is V1's 80 and 300, which the equivalence harnesses keep.
+    vol_i_m3: float = D002_VOL_I_M3
+    vol_ii_m3: float = D002_VOL_II_M3
 
     def step(self, lic: ProcessLoop, fic: ProcessLoop,
              drain_kgh: float, drain_t_c: float, drain_w: dict,
@@ -319,8 +326,8 @@ class SolutionTank:
 
         # ----- the level: volume, on the live density (AUDIT C10) -----------------------
         rho = urea_soln_rho(self.w.get("Urea", R324_W_IN), self.t_c, R323_D002_RHO)
-        v_i_full = D002_VOL_I_M3 * rho
-        v_ii_full = D002_VOL_II_M3 * rho
+        v_i_full = self.vol_i_m3 * rho
+        v_ii_full = self.vol_ii_m3 * rho
         v_tie_full = v_i_full + v_ii_full
         # Connected vessels share a head, not a mass: both compartments are cut from the same
         # shell, so an equal level fraction is an equal head and the pooled span is the sum.
@@ -452,8 +459,14 @@ class SolutionTank:
         )
 
 
+#: V1's 323D002 for the equivalence harnesses: its compartments of 80 and 300 m3, and Compartment I
+#: seeded at LIC-323507's set point on them (decision 338).
+V1_VOLUMES = MappingProxyType({
+    "vol_i_m3": D002_VOL_I_V1_M3, "vol_ii_m3": D002_VOL_II_V1_M3,
+    "m_i_kg": D002_VOL_I_V1_M3 * R323_D002_RHO * (D002_LVL_SP_PCT / 100.0)})
+
 __all__ = [
-    "INLET_ROUTE", "FT_324401_LAG_KEY", "fv_324401_th",
+    "V1_VOLUMES", "INLET_ROUTE", "FT_324401_LAG_KEY", "fv_324401_th",
     "HEAT_CAPACITY_FLOOR_KJK", "BLEND_FLOOR_KG", "DT_FLOOR_S",
     "lic_323507", "fic_324401",
     "SolutionTankResult", "SolutionTank",
