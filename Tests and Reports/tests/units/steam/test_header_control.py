@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from ureasim.data import unit_329_network as n
+from ureasim.data.unit_329 import P_LP_BARA
 from ureasim.units.steam.header_control import (
     SUPPLY_BIAS_PCT,
     Hv329601,
@@ -164,3 +165,27 @@ def test_a_and_c_block_and_clear_their_integral_near_shut_decided_divergence(leg
         assert (g.i_bar_s == 0.0) is cleared
         if not cleared:
             assert g.i_bar_s == pytest.approx(0.5 - 0.0001, abs=1e-12)
+
+
+def test_pic_329207b_returns_from_start_up_mode_without_a_bump():
+    """Decision 334, PIDCON on PIC-329207B: held by hand at 30 % in start-up mode with the header
+    0.18 bar over the master set point, B's I-part tracks so that P + I is 30 %, and on MASTER ON
+    its working set point starts at the PV and ramps to the master set point at SPEED2, 0.01 bar/s
+    (AC4 p. 156; ABB pp. 2-24, 58): the output moves by one tick of its PI, not by Kc . 0.18.
+    V1's trio resumes on the integral it held."""
+    for ac4 in (True, False):
+        trio = Pic329207(ac4_pc29_2=ac4)
+        trio.step(P_LP_BARA, 0.1)
+        trio.master_on = False
+        trio.legs["B"].mode, trio.legs["B"].op_pct = "MAN", 30.0
+        p = P_LP_BARA + 0.18
+        for _ in range(10):
+            trio.step(p, 0.1)
+        trio.master_on = True
+        _, b, _ = trio.step(p, 0.1)
+        if ac4:
+            # 30.067: one tick of the integral and of the ramp, the PI's own move.
+            assert trio.legs["B"].mode == "AUTO" and b == pytest.approx(30.0667, abs=1e-4)
+            assert trio.b_wsp_bara == pytest.approx(p - 0.01 * 0.1, abs=1e-12)
+        else:
+            assert abs(b - 30.0) > 10.0

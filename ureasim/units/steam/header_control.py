@@ -57,6 +57,8 @@ from ureasim.data.unit_329_network import (
     PIC_329204_KC,
     PIC_329204_KI,
     PIC_329207_EINTBLK_OUTP_PCT,
+    PIC_329207B_SPEED1_BAR_S,
+    PIC_329207B_SPEED2_BAR_S,
     PIC_329205_KC,
     PIC_329205_TI_S,
     PIC_329207_KC,
@@ -216,8 +218,11 @@ class Pic329207:
     #: ``BIAS_207B_PCT``, which the equivalence harness keeps.
     bias_b_pct: float = PV207B_OP_DES_PCT
     #: AC4 PC29.2.5 to PC29.2.7 (decision 333): start-up mode holds B in MAN, and A's and C's
-    #: integrals are blocked and cleared near shut. False is V1's trio, the integrals clamped at 0.
+    #: integrals are blocked and cleared near shut; a leg in MAN tracks its integral and B's
+    #: working set point ramps from the PV (PIDCON). False is V1's trio, the integrals clamped at 0.
     ac4_pc29_2: bool = True
+    #: PIC-329207B's working set point [bar a] under ``ac4_pc29_2``; None until first used.
+    b_wsp_bara: float | None = None
 
     def _one_sided(self, leg: TrioLeg, e: float, dt: float) -> None:
         """A or C, the one-sided legs: ``e`` the error that opens the valve [bar].
@@ -234,9 +239,50 @@ class Pic329207:
             leg.i_bar_s = min(leg.i_bar_s + e * dt, 100.0 / ki)
         leg.op_pct = _clamp(kc * e + ki * leg.i_bar_s, 0.0, 100.0)
 
+    def _track_man(self, p_bara: float, held: set[str]) -> None:
+        """PIDCON's integral tracking on a leg in MAN (decision 334; class 124).
+
+        Process utility
+        ---------------
+        On the plant a leg held by hand, B in start-up mode above all, returns to AUTO or E1
+        without a bump: while another mode drives the output, the I-part is controlled to the value
+        at which the P- and I-parts sum to that output (ABB PIDCON, UD-MR-G00-DZ-0045-007 p. 2-24;
+        "always bumpless when changing control mode", p. 2-8). ``held`` names the legs in MAN at
+        the tick's start or now, so the tick of the transfer itself is tracked. B's deviation is
+        on its working set point, which in MAN is the PV (TRACKA 1, TRACKB 2, p. 58), so its I-part
+        carries the whole output. The integral keeps its upper bound."""
+        for name in held:
+            leg = self.legs[name]
+            kc, ki = PIC_329207_KC[name], PIC_329207_KI[name]
+            if name == "B":
+                i_max = 100.0 / ki
+                e = p_bara - self.b_wsp_bara
+                leg.i_bar_s = _clamp((leg.op_pct - self.bias_b_pct - kc * e) / ki, -i_max, i_max)
+            else:
+                e = p_bara - leg.sp_bara if name == "A" else leg.sp_bara - p_bara
+                leg.i_bar_s = min((leg.op_pct - kc * e) / ki, 100.0 / ki)
+
+    def _b_wsp(self, b: TrioLeg, dt: float) -> float:
+        """PIC-329207B's working set point this tick [bar a] (decision 334).
+
+        Process utility
+        ---------------
+        B's set point does not step: the working set point moves toward the master set point at
+        SPEED2 in E1 (MASTER-329207 ON) and toward its own at SPEED1 in AUTO, so a return from MAN,
+        where it stood on the PV, closes the header's deviation over seconds, not in one tick
+        (PIDCON p. 58, TRACKC 2: WSP keeps its value from the preceding mode, then ramps).
+
+        Equation:  WSP_k = WSP_k-1 + clamp(SP - WSP_k-1, -SPEED dt, +SPEED dt)"""
+        if self.b_wsp_bara is None:
+            self.b_wsp_bara = b.sp_bara
+        speed = PIC_329207B_SPEED2_BAR_S if self.master_on else PIC_329207B_SPEED1_BAR_S
+        self.b_wsp_bara += _clamp(b.sp_bara - self.b_wsp_bara, -speed * dt, speed * dt)
+        return self.b_wsp_bara
+
     def step(self, p_bara: float, dt: float) -> tuple[float, float, float]:
         """One tick. Returns the valves' strokes (PV-329207A, PV-329207B, PV-329207C) [%]."""
         a, b, c = self.legs["A"], self.legs["B"], self.legs["C"]
+        held = {name for name, leg in self.legs.items() if leg.mode == "MAN"}
         if self.master_on:
             a.sp_bara = self.master_sp_bara + DB_LP_BAR
             b.sp_bara = self.master_sp_bara
@@ -245,10 +291,15 @@ class Pic329207:
         elif self.ac4_pc29_2:
             # HS-329207's start-up mode: gate .2 of PC29.2.6 flashes B's MANFL (p. 155).
             b.mode = "MAN"
+        if self.ac4_pc29_2:
+            held |= {name for name, leg in self.legs.items() if leg.mode == "MAN"}
+            if "B" in held:
+                self.b_wsp_bara = p_bara        # TRACKB 2: in MAN the set point is the PV
+            self._track_man(p_bara, held)
         if a.mode == "AUTO":
             self._one_sided(a, p_bara - a.sp_bara, dt)
         if b.mode == "AUTO":
-            e = p_bara - b.sp_bara
+            e = p_bara - (self._b_wsp(b, dt) if self.ac4_pc29_2 else b.sp_bara)
             i_max = 100.0 / PIC_329207_KI["B"]
             b.i_bar_s = _clamp(b.i_bar_s + e * dt, -i_max, i_max)
             b.op_pct = _clamp(self.bias_b_pct + PIC_329207_KC["B"] * e

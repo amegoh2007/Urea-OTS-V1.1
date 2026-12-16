@@ -71,7 +71,8 @@ ADDED_UNITS = ("335-TRIPS",)
 #: blocks and PIC-322203's trip balance, 2026-12-10: the engine then runs the present PIDCON
 #: configuration and output limits, and takes the trip and FIC-328406's mode as they stand), and
 #: decision 332 (AY-324701 on AC4's formula, 2026-12-11: the engine restates FFIC-335406's ratio), and
-#: decision 333 (PIC-329204's E1 on trip 21.2 and the PIC-329207 trio on AC4 PC29.2, 2026-12-11).
+#: decision 333 (PIC-329204's E1 on trip 21.2 and the PIC-329207 trio on AC4 PC29.2, 2026-12-11), and
+#: decision 334 (PIC-329207B's working set point, 2026-12-16).
 ADDED_ATTRIBUTES = MappingProxyType({
     "ureasim.control.process_loop:ProcessLoop": ("pidcon", "speed1", "speed2", "speed4", "wsp",
                                                  "mode1", "clamped", "int_blocked"),
@@ -91,5 +92,5 @@ ADDED_ATTRIBUTES = MappingProxyType({
     "ureasim.units.recirc.flash_condenser:FlashCondenser": ("taps",),
     "ureasim.units.recirc.rectifying_column:RectifyingColumn": ("taps",),
     "ureasim.units.steam.header_control:Pic329204": ("ac4_e1",),
-    "ureasim.units.steam.header_control:Pic329207": ("ac4_pc29_2",),
+    "ureasim.units.steam.header_control:Pic329207": ("ac4_pc29_2", "b_wsp_bara"),
 })
