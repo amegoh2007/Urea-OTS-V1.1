@@ -33183,3 +33183,89 @@ engine's first packet while the machine ran about 2.7 times slower than in sessi
 equivalence file took 10 755 s against 3 476 s); run alone on the same tree they pass, 19 of 19. A timing race under
 load, as CX.7 records, not a change of behaviour. Decision 334 moved no pinned value: the synthesis-loop and steam
 equivalence files pass unchanged.
+
+# Part CLXXIV — Session 161: B-163 (4) to (6) and B-165 built (decisions 336 to 339)
+
+The process engineer's rulings of 2026-12-16 on the raised findings of §CLXVIII.4, §CLXVIII.6, §CLXIX.3 and §CLXV.3,
+each the option recommended. One commit each: 40d146b, c57cf96, e96ae5f, b4bf16a.
+
+## CLXXIV.1 The stream registry's 744 row (decision 336)
+
+Read in the 1750 MTPD stream table itself: PFD 744, "Amm. Water", 3.81 / 91.13 / 4.17 / 0.89 % CO2 / H2O / NH3 / urea,
+1 701.32 kmol/h, 31 478 kg/h, 1 002 kg/m3, 44 C, 1 bar a; PFD 755 carries the same composition and flow at 40 C and
+3.9 bar a; PFD 743 is 0.11 / 98.50 / 0.63 / 0.76 at 139 C. `console_packet.STREAM_PCT["744"]` now holds 744's row
+(pinned in `test_process_data_audit.py`); `test_console_packet.py` asserts V1's row is 743's and the registry's is
+755's. S0744 now shows 1 313 kg/h of NH3 on the design flow, where it showed 198.
+
+## CLXXIV.2 AT-322701 on its sample loop's dead time (decision 337)
+
+    AT-322701(t) = N/C of the reactor overflow (t - 40 s)          `core.signal.dead_time`, V1's `_delay`
+
+The FIFO timestamps each 0.1 s sample on a clock that sums the steps in floating point, so after it holds 40 s the
+reading is the sample 400 or 401 ticks old (402 measured once on a step); until it holds 40 s it passes the live
+value. A step in the overflow's N/C shows nothing for 40 s and then all of itself, where V1's 40 s lag shows 63 % at
+40 s. Nothing in the plant reads AT-322701: it is the console's and the historian's. The other nine indications stay
+V1's lags to the bit (`test_indicators_equivalence.py`, both sides). The FIFO lives in the lag store under its own
+key, "AT322701:dl", so a save made before, which holds V1's lagged value under "AT322701", restores with an empty
+loop. On the six shipped exercises the first tick's AT-322701 against the lagged value each holds:
+
+    load090_steam       3.01461 -> 3.01458    -3.4e-5
+    load095_steam       2.97757 -> 2.97755    -2.0e-5
+    load100_conversion  3.24569 -> 3.26172    +0.0160
+    load100_steam       2.96815 -> 2.96872    +0.0006
+    load105_conversion  3.25151 -> 3.28678    +0.0353
+    load105_steam       2.97629 -> 2.98747    +0.0112
+
+The two conversion exercises were saved with the overflow's N/C still moving under the lag. A saved and restored
+plant replays to the bit with the FIFO in it (`test_a_restored_plant_replays_to_the_bit`).
+
+## CLXXIV.3 323D002 on 81 and 307 m3 (decision 338)
+
+`D002_VOL_I_M3` 81, `D002_VOL_II_M3` 307 (UD-AU-323-TL-0001 rev 00, §CLXVIII.4); V1's 80 and 300 are
+`D002_VOL_I_V1_M3` / `D002_VOL_II_V1_M3`, and `solution_tank.V1_VOLUMES` builds V1's tank, Compartment I seeded at
+9 208 kg, for the equivalence harnesses (solution tank, flash condenser, LP carbamate condenser, flow-loop gains,
+scheduler), which stay V1's to the bit. The seed is 9 323.1 kg, 10 % on 81 m3 at 1 151 kg/m3. Measured on the
+module (`test_solution_tank.py`, re-pinned; the 80 m3 value in brackets):
+
+    Compartment I turnover at the set point        361.87 s   (357.40)
+    TI-323008 422 s / 1 200 s after a 9 K colder feed   93.612 / 90.422 C   (93.621 at 417 s / 90.407)
+    draw an hour into a 20 t/h recycle              110 115.2 kg/h   (110 224.8)
+    FV-324401 shut: baffle overtopped / II full     3 257 s / 16 973 s   (3 217 / 16 620)
+    LI-323504 at 7 200 s                            28.750 %   (29.721)
+    tie opened on a dry II: level / at 2 h / draw   2.0876 / 7.0775 % / 79 870.3 kg/h   (2.1053 / 7.1607 / 80 044.6)
+    30 t stranded in II: holdup, I's and pool's T   29 932.1 kg, 92.4122 / 94.0123 C   (29 943.6, 92.3728 / 93.9981)
+    FV-324401 at 85 %: heel reached                 786 s   (777)
+    cascade from 500 kg: lowest level               0.5363 %   (0.5430)
+    the pooled heel made up                         307 / 81 = 3.790 kg   (3.75)
+
+A save keeps its holdups; restored, each shipped exercise's LIC-323507 reads 80 / 81 of what it read:
+
+    load090_steam 11.703 % (11.849 on 80 m3); load095_steam 10.299 (10.428); load100_conversion 10.117 (10.244);
+    load100_steam 9.845 (9.968); load105_conversion 9.844 (9.967); load105_steam 9.644 (9.764)
+
+and the loop returns it to 10 % on its own tuning.
+
+## CLXXIV.4 FIC-335405 on FY-335405 (decision 339)
+
+    FY-335405 = FT-335405 x 1.305 x 0.6        AC4 PC35.2.13 .10, p. 265; the model's FT-335405 is the UF85 in t/h
+    PV_405 = 0.6 . m_uf / 1000,  SP_405 = clamp(RAT . m_urea / 1000, OUT L, OUT H),  m_uf = PV_405 . 1000 / 0.6
+    Kc = 100 / 0.6 = 166.67 %/(t/h),  SP H = 1.0 x 0.6 = 0.60 t/h,  SPEED1 = SPEED2 = 0.1 t/h/s (the sheet's)
+
+The loop's design flow names its basis (`uf85_dosing.slave_kg_per_t`: 1 000 kg per t on V1's UF85 to the bit,
+1 000 / 0.6 on FY-335405). The design holds to the bit as before: 617.0722 kg/h at 44.4577 %, the station's output
+and FIC-335405's set point 0.370243 t/h of formaldehyde. The range was searched first: FT-335405's loop summary
+(UD-MR-335-EC-0001 rev 01, read on the image) is a magnetic flow meter, 0 to 1 m3/h, 0.3 / 0.47 / 0.76 m3/h min /
+normal / max, 1 320 kg/m3 at 40 C; FIC-335405A's own set-point limits are its database element PIDCON85, which AC4
+does not print (p. 266), so V1's SP H is kept, carried. FFIC-335406's OUT 0 to 0.80 t/h (the faceplate's,
+decision 160) now reads formaldehyde, FY-335405's span (0 to 0.783 t/h on the 1 m3/h meter); its 0.80 is 1.33 t/h of
+UF85, above the slave's SP H, which binds instead: on 120 t/h of melt at RAT H the pumps reach 974.0 kg/h a minute
+on and settle at 1 000.0, where OUT H held them at 787.6 a minute on, 800 settled. FIC-335405 in MAN at 60 % no longer
+drives the tracking station to OUT H: its output reads the 0.4997 t/h of formaldehyde delivered.
+
+Saves. The three generations are told apart by the slave's design flow (0.694 t/h, the UF85) and the station's factor:
+before decision 327, factor 1 / 1000 on a UF85 slave (`adopt_ratio_basis`, then `adopt_hcho_basis`); 327 to 338,
+factor 1 / 600 on a UF85 slave (`adopt_hcho_basis`); from 339, factor 1 / 1000 on a 0.4164 t/h slave (nothing). The
+carry multiplies the loop's PV history, set point, limits, working set point, ramps and FT-335405's lag by 0.6, divides
+Kc by it and sets the factor; a save of the second generation then runs as the present plant to 1e-12 on the first
+tick (`test_a_save_on_fic_335405s_uf85_runs_on_fy_335405_as_it_was_saved`), and each shipped exercise, of the first,
+delivers its saved UF85 within 1e-6, FT-335405 reading 0.6 of it.

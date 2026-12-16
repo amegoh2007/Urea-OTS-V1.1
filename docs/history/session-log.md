@@ -5571,3 +5571,11 @@ Suite: 265 / 267 files; the two console start-up files failed on the 45 s first-
 alone (CLXXIII.3); no pin moved.
 B's AC4 EOHL of 50 % left unbuilt on the process engineer's instruction (decision 335): it would move the
 design seed off the PFD's LP header.
+
+### Session 161 — 2026-12-16: B-163 (4) to (6) and B-165 built (decisions 336 to 339)
+
+The process engineer took the recommended option on four raised findings. The stream registry's 744 row carries PFD
+744's composition (336); AT-322701 reads its sample loop's 40 s as a dead time (337); 323D002 runs on its general
+assembly's 81 and 307 m3 (338); FIC-335405 runs on AC4's FY-335405, formaldehyde t/h, its gain carried so the loop
+moves as before, the dose's cap moving from OUT H's 800 to SP H's 1 000 kg/h (339). Each keeps V1's form on a switch
+for the equivalence harnesses, and saves are carried. Part CLXXIV; commits 40d146b, c57cf96, e96ae5f, b4bf16a.

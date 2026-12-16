@@ -1926,3 +1926,26 @@ decision on an item.
      settles at 5.118 bar a, not 5.013, B exports 14.35 t/h, not 16.71, and A vents 2.28 t/h (As-Built §CLXXII.5). B
      keeps no high limit below 100 %, as built; class 124 is not applied to this element. Reopen if the plant's
      valve data or a DCS readback shows B running inside 50 % at design.
+336. **The stream registry's 744 row carries PFD 744's composition** (2026-12-16, session 161; B-163 (5), the
+     process engineer's ruling). PFD 744 prints 3.81 / 91.13 / 4.17 / 0.89 % CO2 / H2O / NH3 / urea, the same liquor as
+     755; V1's registry row (`main.py` 3875) carries PFD 743's 0.11 / 98.50 / 0.63 / 0.76. Only the stream inspector
+     reads the row (S0744). The V1 row test asserts both sides (As-Built §CLXXIV.1).
+337. **AT-322701 reads its sample loop's 40 s dead time** (2026-12-16, session 161; B-163 (6), the process engineer's
+     ruling). The Solartron 7845 on 322Y001's sample loop reads the overflow the loop carried to it: a transport delay
+     (`core.signal.dead_time`), where V1 builds a first-order lag. The 40 s is V1's AT_322701_TAU_S, no document
+     printing the loop's transit (data gap 18). `SynthesisIndicators(at_322701_dead_time=False)` is V1's lag, which the
+     equivalence harness keeps. A save made before starts with an empty loop, which passes the live N/C for 40 s
+     (As-Built §CLXXIV.2).
+338. **323D002 runs on its general assembly's 81 and 307 m3** (2026-12-16, session 161; B-163 (4), the process
+     engineer's ruling). UD-AU-323-TL-0001 rev 00 prints COMP-I = 81 and COMP-II = 307 m3 (388 in all, I.D. 9.99 m to
+     the 4.95 m design liquid level), where V1 runs the narrative's 80 and 300; LT-323507 spans Compartment I, so
+     LIC-323507's span follows. `solution_tank.V1_VOLUMES` is V1's tank, which the equivalence harnesses keep. A save
+     keeps its holdups, so its levels read 1.2 % lower on the larger Compartment I (As-Built §CLXXIV.3).
+339. **FIC-335405 runs on AC4's FY-335405, formaldehyde t/h** (2026-12-16, session 161; B-165 (b), the process
+     engineer's ruling). AC4 PC35.2.13 .10 (p. 265): FY-335405 = FT-335405 x 1.305 x 0.6 is FIC-335405A's PV. The
+     loop's PV, set point and limits carry the 0.6, its gain is V1's over 0.6 so it moves as before, its PIDCON ramps
+     are the sheet's 0.1 t/h/s, and FFIC-335406's factor is 1 / 1000. The pumps' delivery is still the UF85 their
+     stroke passes. FFIC-335406's OUT H, 0.80 t/h, now reads formaldehyde, 1.33 t/h of UF85, so the dose's cap in
+     cascade moves to FIC-335405's own SP H, V1's 1.0 t/h of UF85 carried as 0.60 of formaldehyde: 1 000 kg/h where
+     OUT H held 800. `fic_335405(hcho=False)` is V1's loop on UF85, which the equivalence harness keeps. A save made
+     before is carried onto the new basis on load, the loop's design flow naming its basis (As-Built §CLXXIV.4).
