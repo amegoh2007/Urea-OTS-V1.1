@@ -39,10 +39,18 @@ from ureasim.data.design_point import R323_D002_RHO, R323_M324_DES
 #: Compartment volumes [m3]. Compartment I is the active flow-through zone: the 323F010 drain,
 #: the 323P003A/B suction and the LV-324501B melt recycle all land in it. Compartment II is the
 #: passive buffer behind the internal baffle, dry in normal operation, with no nozzle of its
-#: own. Source: `References/323D002.md` §3.2 and §3.3; V1 `main.py` R323_D002_VOL_I_M3 and
-#: R323_D002_VOL_II_M3.
-D002_VOL_I_M3 = 80.0
-D002_VOL_II_M3 = 300.0
+#: own. Source: Uhde's general assembly UD-AU-323-TL-0001 rev 00, the design data read on the page
+#: image: geometric volume 388 m3 "(COMP-I = 81, COMP-II = 307)", the plan area of I.D. 9.99 m to
+#: the 4.95 m design liquid level (As-Built §CLXVIII.4; decided 2026-12-16, decision 338, B-163 (4)).
+#: LT-323507 spans Compartment I, so these also set LIC-323507's span.
+D002_VOL_I_M3 = 81.0
+D002_VOL_II_M3 = 307.0
+
+#: V1's compartment volumes [m3], the equivalence harness's (`solution_tank.V1_VOLUMES`): the
+#: narrative's rounding, 1.2 % and 2.3 % under the drawing. Source: `References/323D002.md` §3.2
+#: and §3.3; V1 `main.py` R323_D002_VOL_I_M3 and R323_D002_VOL_II_M3.
+D002_VOL_I_V1_M3 = 80.0
+D002_VOL_II_V1_M3 = 300.0
 
 #: LIC-323507 set point [%]. Deliberately low: the licensor holds Compartment I at about 10 %
 #: so the active residence stays near six minutes (8 m3 against 80.6 m3/h), because the
@@ -118,7 +126,7 @@ FIC_324401_SP_HI_TH = 150.0
 FT_324401_TAU_S = 5.0
 
 __all__ = [
-    "D002_VOL_I_M3", "D002_VOL_II_M3", "D002_LVL_SP_PCT", "FV401_OP_DES_PCT", "FV401_CHAR",
+    "D002_VOL_I_M3", "D002_VOL_II_M3", "D002_VOL_I_V1_M3", "D002_VOL_II_V1_M3", "D002_LVL_SP_PCT", "FV401_OP_DES_PCT", "FV401_CHAR",
     "D002_M_I_FULL_KG", "D002_M_I_DES_KG", "D002_M_I_FLOOR_KG", "LIC_323507_KC", "LIC_323507_TI_S",
     "LIC_323507_OP_HI_TH", "FIC_324401_KC_TABLE", "FT_324401_SPAN_M3H", "FT_324401_SPAN_TH",
     "FIC_324401_KC", "FIC_324401_TI_S", "FIC_324401_TD_S", "FIC_324401_SP_HI_TH",

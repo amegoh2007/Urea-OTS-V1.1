@@ -17,6 +17,7 @@ def test_the_absorber_at_design(design):
     c1 = design.packet["ABSORB_328"]["C001"]
     res = design.results["322C001"]
     assert c1["TT_322015"] == round(res.t_ti_322015_c, 1) == 53.7      # the trace steam on 46 C
+    assert c1["TT_323010"] == round(res.t_c, 1) == 43.0      # PFD 756 at its sump (decision 328)
     assert c1["gcb_th"] == round(res.m_gas_kgh / 1000.0, 2) and c1["XV_322915"] is False
     assert c1["cpl_kgh"] == 1750.0 and c1["SV_32253_open"] is False
     assert c1["ntu_lower_nh3"] == round(res.beds.ntu["lo_NH3"], 2)

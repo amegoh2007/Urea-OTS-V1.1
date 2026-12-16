@@ -27,6 +27,7 @@ from ureasim.engine.plant import build_plant, recirc
 from ureasim.engine.schedule import Boundary, DeclaredTear, Schedule, State, Step
 from ureasim.engine.scheduler import Scheduler
 from ureasim.engine.state import PlantState
+from ureasim.units.recirc.solution_tank import V1_VOLUMES
 from ureasim.units.recirc import flash_tank as ft
 from ureasim.units.recirc import pre_evaporator as pe
 from ureasim.units.recirc import rectifying_column as rc
@@ -92,6 +93,8 @@ def test_the_liquor_train_through_the_scheduler_is_v1s_chain(v1):
     units["323F004"] = ft.FlashTank(**ft.V1_DRUM)
     # V1's explicit species step at a heel (B-98's backward step has its own tests).
     units["323D002"].backward_species = False
+    for name, value in V1_VOLUMES.items():          # V1's 80 and 300 m3 (decision 338)
+        setattr(units["323D002"], name, value)
     # V1's bubble point on the design vacuum: the live PT-323204 (B-22) has its own tests.
     units["323F010"].live_bubble = False
     # V1's barometric leg, the separator's pressure in its drive: the drain on the separator's own

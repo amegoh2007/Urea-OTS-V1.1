@@ -23,9 +23,13 @@ def v1():
 
 
 def test_the_stream_rows_are_v1s(v1):
-    """Every PFD row the registry builds on is V1's ``PFD_324_MASS_PCT`` row."""
+    """Every PFD row the registry builds on is V1's ``PFD_324_MASS_PCT`` row, but 744's: V1 carries
+    PFD 743's composition under it, the registry PFD 744's own, 755's (decision 336)."""
     for no, row in c.STREAM_PCT.items():
-        assert row == v1["PFD_324_MASS_PCT"][no], no
+        if no != "744":
+            assert row == v1["PFD_324_MASS_PCT"][no], no
+    assert v1["PFD_324_MASS_PCT"]["744"] == {"CO2": 0.11, "H2O": 98.50, "NH3": 0.63, "Urea": 0.76}
+    assert c.STREAM_PCT["744"] == c.STREAM_PCT["755"] != v1["PFD_324_MASS_PCT"]["744"]
 
 
 def test_the_densities_and_the_discharge_header_are_v1s(v1):

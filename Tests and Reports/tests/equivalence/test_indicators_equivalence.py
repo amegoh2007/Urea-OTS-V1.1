@@ -79,7 +79,7 @@ def _inputs(k: int) -> dict:
 def test_the_ten_lags_are_v1s_on_every_tick(v1):
     """3100 ticks of hold, step and ramp: every indicator ``==`` V1's on every tick, the
     PI-322E002 cap binding through the step."""
-    port, store = SynthesisIndicators(), {}
+    port, store = SynthesisIndicators(at_322701_dead_time=False), {}
     capped = 0
     for k in range(3100):
         x = _inputs(k)
@@ -89,3 +89,24 @@ def test_the_ten_lags_are_v1s_on_every_tick(v1):
         assert got == _section_6(v1, store, x, 0.1), k
         capped += r.pi_322e002_bara == lags.HPCC_P_DISPLAY_MAX_BARA
     assert capped > 1000
+
+
+def test_at_322701_is_v1s_signal_delayed_40_s_and_the_other_nine_are_v1s(v1):
+    """Decision 337, both sides: on the same 3100 ticks the port's nine lags are V1's to the bit,
+    while AT-322701 is V1's undelayed N/C forty seconds late, where V1 lags it. The loop starts
+    empty and passes the live N/C until it holds 40 s; after that the reading is the sample 400 or
+    401 ticks old, the zero-order hold on V1's timestamped FIFO (`core.signal.dead_time`), whose
+    clock sums the 0.1 s steps in floating point."""
+    port, store = SynthesisIndicators(), {}
+    nc = [v1["react_nc_ratio"](_inputs(k)["overflow_kmolh"]) for k in range(3100)]
+    moved = 0
+    for k in range(3100):
+        x = _inputs(k)
+        r = port.step(**x, dt=0.1)
+        v1_row = _section_6(v1, store, x, 0.1)
+        got = (r.tt_322012_c, r.tt_322013_c, r.tt_323001_c, r.tt_322010_c, r.pi_322e002_bara,
+               r.tt_322002_c, r.tt_322011_c, r.tt_322011_lp_c, r.tt_329125_c)
+        assert got == v1_row[:9], k
+        assert r.at_322701 in ((nc[k],) if k < 400 else (nc[k - 400], nc[k - 401])), k
+        moved += r.at_322701 != v1_row[9]
+    assert moved > 2000

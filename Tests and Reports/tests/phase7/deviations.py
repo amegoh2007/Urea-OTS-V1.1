@@ -122,7 +122,7 @@ DEVIATIONS = (
         (E("RECIRC_323.F004.LI_323505", -1, "the flash tank level falls"),
          E("RECIRC_323.F004.blow505_th", +1, "gas blows through the bottom valve", "peak"),
          E("RECIRC_323.F010.P_bara", +1, "the downstream vacuum is lost", "peak"),
-         E("RECIRC_323.F010.TT_323010", +1, "the downstream temperature spikes", "peak")),
+         E("RECIRC_323.F010.T_C", +1, "the downstream temperature spikes", "peak")),
         900.0,
         ("biuret in the downstream stage (not published per stage)",
          "pump cavitation (323F004 drains through a valve, no pump)")),
@@ -131,7 +131,7 @@ DEVIATIONS = (
         "323E010's chest: TIC-323012 99 -> 101 C raises PIC-329208's demand",
         (_sp("TIC-323012", 101.0),),
         (E("RECIRC_323.D002.urea_pct", +1, "over-concentration of the product"),
-         E("RECIRC_323.F010.TT_323010", +1, "bulk temperature rises"),
+         E("RECIRC_323.F010.T_C", +1, "bulk temperature rises"),
          E("EVAP_324.VAC.324E002.Q_kW", +1, "the condenser is overloaded")),
         900.0, ("biuret and hydrolysis in 323F010 (not published per stage)",)),
     Deviation(
@@ -149,7 +149,7 @@ DEVIATIONS = (
         ({"type": "hic323605_set", "op": 32.0},),
         (E("RECIRC_323.F010.P_bara", +1, "the drum pressure rises"),
          E("RECIRC_323.F010.evap_th", -1, "flashing is suppressed"),
-         E("RECIRC_323.F010.TT_323010", +1, "sensible heat builds the bulk temperature",
+         E("RECIRC_323.F010.T_C", +1, "sensible heat builds the bulk temperature",
            "peak")),
         900.0),
     Deviation(
@@ -157,7 +157,7 @@ DEVIATIONS = (
         "HV-323605 opened to 1.6 times its design capacity (HIC-323605 64.1 -> 79.1 %)",
         ({"type": "hic323605_set", "op": 79.1},),
         (E("RECIRC_323.F010.P_bara", -1, "the drum pressure falls"),
-         E("RECIRC_323.F010.TT_323010", -1, "aggressive flashing cools the liquor", "peak")),
+         E("RECIRC_323.F010.T_C", -1, "aggressive flashing cools the liquor", "peak")),
         900.0, ("pump cavitation (323F010 drains by its barometric leg)",)),
     Deviation(
         "S1-4.1a", "Scenarios.md §4.1", "First vacuum evaporator steam increased",
@@ -381,7 +381,7 @@ DEVIATIONS = (
         "LIC-323501 in MAN, LV-323501 56.6 -> 95 %",
         (_man("LIC-323501", 95.0),),
         (E("RECIRC_323.C003.drain314_th", +1, "a wave reaches the next stages", "peak"),
-         E("RECIRC_323.F010.TT_323010", -1, "the stage's temperature crashes", "peak")),
+         E("RECIRC_323.F010.T_C", -1, "the stage's temperature crashes", "peak")),
         900.0),
     Deviation(
         "S2-4.3b", "Scenarios2.md §4.3", "Rectifying level valve: big step closing",

@@ -71,7 +71,7 @@ from ureasim.engine.packet import (
 from ureasim.engine.packet._common import Tick
 from ureasim.engine.state import PlantState
 
-__all__ = ["build_packet", "DIAGNOSTIC_BLOCKS", "PORT_BLOCKS", "PORT_LEAVES"]
+__all__ = ["build_packet", "DIAGNOSTIC_BLOCKS", "PORT_BLOCKS", "PORT_LEAVES", "PORT_RENAMED"]
 
 #: V1's packet keys the port does not publish: its solver audit (module docstring).
 DIAGNOSTIC_BLOCKS = ("RECYCLE_TEAR_RESIDUAL", "sm_diagnostics", "CONSEQUENCE_TRANSPORT",
@@ -89,7 +89,16 @@ PORT_BLOCKS = ("BOUNDARY_SINKS", "ANALYSERS", "HAND_SWITCHES", "PUMPS")
 #: its drain to 335D004 (decisions 224 and 225, 2026-11-14).
 PORT_LEAVES = ("CO2_FEED.demand_pct", "EVAP_324.E003.FT_335401", "EVAP_324.E003.HEADERS_ONLINE",
                "EVAP_324.E003.HIC_335602", "EVAP_324.E003.HV_335602",
-               "EVAP_324.E003.drain_335D004_th")
+               "EVAP_324.E003.drain_335D004_th",
+               "LPCC_3232.E003.TT_323005", "ABSORB_328.C001.TT_323010")
+
+#: V1's leaves the port publishes under another key (decision 328, 2026-12-07). V1 named
+#: 323F004's liquor TT-323005 and 323F010's TT-323010; on the plant those tags sit on 323D001's
+#: gas outlet and on PFD 756 (UD-MR-323-EC-0001 rev 01, PDF pp. 147 and 152), and the port
+#: publishes them there (`PORT_LEAVES`). 323F004's liquor is the plant's TT-323014 (p. 159);
+#: 323F010's has its tag in TIC-323012's PV, and its leaf carries no tag.
+PORT_RENAMED = {"RECIRC_323.F004.TT_323005": "RECIRC_323.F004.TT_323014",
+                "RECIRC_323.F010.TT_323010": "RECIRC_323.F010.T_C"}
 
 
 def build_packet(plant: PlantState, results: Mapping[str, Any], tears_read: Any, *,

@@ -239,3 +239,33 @@ def test_328p007_stops_below_lt_328505s_l2_and_runs_again_past_its_hysteresis():
     assert out[first].lic_pv_pct < 5.0 <= out[first - 1].lic_pv_pct
     assert out[back].lic_pv_pct >= 7.0 > out[back - 1].lic_pv_pct
     assert not any(r.drain_lost for r in out) and abs(made) < 1e-9
+
+
+def _leave_cascade(eintblk):
+    """FIC-328406 in cascade for a minute at 0.1 s, then put in MAN; LIC-328505's next 40 ticks."""
+    col, loops = sd.SecondDesorber(), sd.SecondDesorberLoops()
+    col.eintblk = eintblk
+    loops.fic_328406.loop.set_mode("CAS")
+    lic = loops.lic_328505
+
+    def tick():
+        col.step(loops, t.C004_M749_DES_KGH, t.C004_T749_C, dict(t.W_S747), M735_DES_KGH,
+                 t.C002_P_TOP_BARA, c.LV505_T_IN_DES_C, 0.1)
+        return lic.op, lic.int_blocked, lic.sp - col.level_pct()
+    for _ in range(600):
+        tick()
+    loops.fic_328406.loop.set_mode("MAN")
+    return [tick() for _ in range(40)]
+
+
+def test_lic_328505s_integral_is_cleared_for_3_s_when_fic_328406_leaves_cascade():
+    """B-164, decision 329: AC4 PC28.2.6 .6, a 3 s MONO on FIC-328406's E1 (inverted) onto
+    LIC-328505's EINTBLK. For 30 ticks of 0.1 s the level controller is its proportional part
+    alone, Kc times the deviation; then its integral runs from there. ``eintblk=False`` is V1's:
+    no block, the output carried over."""
+    ac4, v1 = _leave_cascade(True), _leave_cascade(False)
+    assert [b for _, b, _ in ac4] == [True] * 30 + [False] * 10
+    for op, _, err in ac4[:30]:
+        assert op == pytest.approx(min(max(-c.LIC_328505_KC * err, 0.0), 100.0))
+    assert not any(b for _, b, _ in v1)
+    assert ac4[0][0] != pytest.approx(v1[0][0])

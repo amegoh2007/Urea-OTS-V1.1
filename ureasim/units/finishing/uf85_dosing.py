@@ -29,11 +29,23 @@ On the plant FFIC-335406 is the ratio station its faceplate in the plant DCS sho
 2026-10-28, handoff B-116 (a), `project.md` decision 160): no controller, FIC-335405's set point
 the ratio set point times the melt,
 
-    SP_405   = clamp(RAT . m_402 / 1000, OUT L, OUT H)      [t/h], RAT within RAT L to RAT H
+    SP_405   = clamp(RAT . m_urea / (1000 . 0.6), OUT L, OUT H)   [t/h], RAT within RAT L to RAT H
+    m_urea   = m_402 . AY-324701 / 100,   ratio_PV = 1000 . 0.6 . PV_405 / m_urea
 
-its ratio set point tracking the achieved ratio while FIC-335405 is out of cascade
+the ratio formaldehyde per urea, AC4's FY-335405 over FY-335401 (decided 2026-12-06, decision 327,
+B-159; PC35.2.13, `data.unit_335.UF85_HCHO_FRACTION`), AY-324701 AC4's PC29.4.4 (decision 332); its
+ratio set point tracking the achieved ratio while FIC-335405 is out of cascade
 (`control.ratio.RatioStation`). V1's PI master on the ratio is ``ffic_335406(station=False)``,
 which the equivalence harness keeps.
+
+FIC-335405 runs on AC4's FY-335405 (decided 2026-12-16, decision 339, B-165): its PV, set point and
+limits are formaldehyde t/h, FT-335405's UF85 times 0.6 (PC35.2.13 .10, p. 265), and FFIC-335406's
+output is that set point, the station's factor 1 / 1000. The pumps' delivery is still the UF85
+their stroke passes; only the measurement carries the 0.6, and V1's tuning carries onto it as
+Kc / 0.6, so the loop moves as before. ``fic_335405(hcho=False)`` is V1's loop on the UF85 itself.
+
+    PV_405   = 0.6 . m_uf / 1000                          [t/h formaldehyde], FY-335405
+    SP_405   = clamp(RAT . m_urea / 1000, OUT L, OUT H)
 
 Where this unit departs from V1 — decided 2026-10-16 (`project.md` decision 123)
 -----------------------------------------------------------------------------------
@@ -73,7 +85,10 @@ from ureasim.data.unit_335 import (
     FIC_335405_TI_S,
     FT_335405_TAU_S,
     PFD_697_KGH,
+    AY_324701_DES_PCT,
+    FFIC_335406_RAT_DES,
     UF85_DES_KGH,
+    UF85_HCHO_FRACTION,
     UF_RATIO_DES,
 )
 from ureasim.units.evaporation.melt_route import MeltRoute, melt_route, melt_split
@@ -81,13 +96,23 @@ from ureasim.units.evaporation.melt_route import MeltRoute, melt_route, melt_spl
 #: kg/h per t/h: FIC-335405 runs in t/h, as V1's loop does.
 KG_PER_T = 1000.0
 
+#: FFIC-335406's factor: its ratio, formaldehyde per urea, times the urea [kg/h] gives the
+#: formaldehyde it asks FIC-335405 for [t/h], FY-335405's unit (decisions 327 and 339). A save made
+#: before decision 327 carries 1 / KG_PER_T on a UF85 slave, UF85 per melt; one made before decision
+#: 339, 1 / (KG_PER_T . 0.6), the UF85 that formaldehyde comes in.
+STATION_FACTOR = 1.0 / KG_PER_T
+
+#: FIC-335405's design flow on V1's basis, the UF85 itself [t/h]: a slave whose design flow is this
+#: runs on UF85, as V1's and every save made before decision 339 do.
+UF85_DESIGN_FLOW_TH = PFD_697_KGH / KG_PER_T
+
 
 @dataclass(frozen=True)
 class Uf85Result:
     """One tick of the dosing, in the fields V1's cascade returns, and the selector it feeds."""
 
     #: The achieved ratio FFIC-335406 read [-], the ratio it commands [-] and FIC-335405's set
-    #: point [t/h].
+    #: point [t/h]: formaldehyde on FY-335405 (decision 339), UF85 on V1's loop (``hcho=False``).
     measured_ratio: float
     ratio_command: float
     flow_setpoint_th: float
@@ -97,6 +122,8 @@ class Uf85Result:
     interlocked: bool
     #: LV-324501's selector with the UF85 joined: 609 forward on route A.
     route: MeltRoute
+    #: AY-324701, the melt's urea strength the station's base was taken on [wt %] (decision 327).
+    ay_324701_pct: float = AY_324701_DES_PCT
 
 
 def ffic_335406(station: bool = True) -> RatioStation | RatioMaster:
@@ -105,36 +132,60 @@ def ffic_335406(station: bool = True) -> RatioStation | RatioMaster:
     2026-10-28, handoff B-116 (a)); ``station`` False is V1's PI master on the ratio."""
     r = UF_RATIO_DES
     if station:
+        # Formaldehyde per urea, AC4's basis (decision 327): the output the formaldehyde asked for
+        # [t/h], FY-335405's unit (decision 339).
         return RatioStation(
-            tag="FFIC-335406", sp=r, op=UF85_DES_KGH / KG_PER_T, pv=r, sp_lo=FFIC_335406_RAT_LO,
-            sp_hi=FFIC_335406_RAT_HI, op_lo=FFIC_335406_OUT_LO_TH, op_hi=FFIC_335406_OUT_HI_TH,
-            factor=1.0 / KG_PER_T)
+            tag="FFIC-335406", sp=FFIC_335406_RAT_DES,
+            op=UF85_DES_KGH / KG_PER_T * UF85_HCHO_FRACTION,
+            pv=FFIC_335406_RAT_DES, sp_lo=FFIC_335406_RAT_LO, sp_hi=FFIC_335406_RAT_HI,
+            op_lo=FFIC_335406_OUT_LO_TH, op_hi=FFIC_335406_OUT_HI_TH,
+            factor=STATION_FACTOR)
     return RatioMaster(loop=ProcessLoop(
         tag="FFIC-335406", Kc=FFIC_335406_KC, Ti=FFIC_335406_TI_S, Td=0.0, act=+1.0,
         mode="AUTO", op=r, sp=r, pv=r, pv1=r, pv2=r, op_lo=0.0, op_hi=FFIC_335406_RATIO_HI,
         sp_lo=0.0, sp_hi=FFIC_335406_RATIO_HI))
 
 
-def fic_335405(m_uf_kgh: float = UF85_DES_KGH) -> FlowLoop:
+def fic_335405(m_uf_kgh: float = UF85_DES_KGH, hcho: bool = True) -> FlowLoop:
     """FIC-335405, the metering pumps' flow loop, in CAS, seeded delivering ``m_uf_kgh``: the
-    ratio on the plant's design drain by default, the PFD's 694 kg/h at 50 % for V1's seed."""
-    v = m_uf_kgh / KG_PER_T
+    ratio on the plant's design drain by default, the PFD's 694 kg/h at 50 % for V1's seed.
+
+    On AC4's FY-335405 by default, formaldehyde t/h (decision 339): the flow, its set point limit
+    and the measurement in the UF85's formaldehyde, the gain V1's over that share, so an error in
+    UF85 moves the output as it did; ``hcho`` False is V1's loop on the UF85."""
+    f = UF85_HCHO_FRACTION if hcho else 1.0
+    v = m_uf_kgh / KG_PER_T * f
     loop = ProcessLoop(
-        tag="FIC-335405", Kc=FIC_335405_KC, Ti=FIC_335405_TI_S, Td=0.0, act=+1.0, mode="CAS",
+        tag="FIC-335405", Kc=FIC_335405_KC / f, Ti=FIC_335405_TI_S, Td=0.0, act=+1.0, mode="CAS",
         op=FIC_335405_OP_DES_PCT * m_uf_kgh / PFD_697_KGH, sp=v, pv=v, pv1=v, pv2=v,
-        op_lo=0.0, op_hi=100.0, sp_lo=0.0, sp_hi=FIC_335405_SP_HI_TH)
-    return FlowLoop(loop=loop, design_flow=PFD_697_KGH / KG_PER_T,
+        op_lo=0.0, op_hi=100.0, sp_lo=0.0, sp_hi=FIC_335405_SP_HI_TH * f)
+    return FlowLoop(loop=loop, design_flow=UF85_DESIGN_FLOW_TH * f,
                     op_des=FIC_335405_OP_DES_PCT, tau_s=FT_335405_TAU_S)
 
 
+def slave_kg_per_t(slave: FlowLoop) -> float:
+    """FIC-335405's kg/h of UF85 per t/h it measures: 1000 on V1's UF85, 1000 / 0.6 on FY-335405.
+
+    Process utility
+    ---------------
+    Turns what the loop measures into the UF85 the pumps deliver and back. Read off the loop's
+    own design flow, so a save carries its basis with it (decision 339); on V1's basis the factor
+    is V1's 1000 to the bit."""
+    if slave.design_flow == UF85_DESIGN_FLOW_TH:
+        return KG_PER_T
+    return KG_PER_T / UF85_HCHO_FRACTION
+
+
 def _dose(master: RatioStation | RatioMaster, slave: FlowLoop, m_base: float, stop: bool,
-          dt: float) -> tuple[float, float, float, float, bool, float | None]:
+          dt: float, ay_pct: float = AY_324701_DES_PCT
+          ) -> tuple[float, float, float, float, bool, float | None]:
     """One tick of the cascade on the melt ``m_base`` [kg/h], the pumps stopped by ``stop``: the
     achieved ratio, the ratio commanded, FIC-335405's set point [t/h], the UF85 delivered [kg/h],
     the interlock, and the ratio the delivered UF85 joins the melt at (None when interlocked)."""
     if isinstance(master, RatioStation):
-        return _station_dose(master, slave, m_base, stop, dt)
-    result = master.step(max(slave.loop.pv * KG_PER_T, 0.0), m_base, dt,
+        return _station_dose(master, slave, m_base, stop, dt, ay_pct)
+    kg_per_t = slave_kg_per_t(slave)
+    result = master.step(max(slave.loop.pv * kg_per_t, 0.0), m_base, dt,
                          slave_in_cascade=slave.loop.mode == "CAS", permissive_ok=not stop)
     if result.interlocked:
         # The hard permissive: the pumps stop whatever the controllers say, and FT-335405
@@ -142,14 +193,15 @@ def _dose(master: RatioStation | RatioMaster, slave: FlowLoop, m_base: float, st
         slave.loop.op = 0.0
         slave.loop.observe(slave.force_measurement(0.0, dt))
         return 0.0, master.loop.op, 0.0, 0.0, True, None
-    flow_setpoint_th = max(result.demand / KG_PER_T, 0.0)
-    delivered_kgh = max(slave.step(dt, cas_sp=flow_setpoint_th) * KG_PER_T, 0.0)
+    flow_setpoint_th = max(result.demand / kg_per_t, 0.0)
+    delivered_kgh = max(slave.step(dt, cas_sp=flow_setpoint_th) * kg_per_t, 0.0)
     ratio = delivered_kgh / m_base if m_base > BASE_FLOW_FLOOR else 0.0
     return result.measured, result.command, flow_setpoint_th, delivered_kgh, False, ratio
 
 
 def _station_dose(station: RatioStation, slave: FlowLoop, m_base: float, stop: bool,
-                  dt: float) -> tuple[float, float, float, float, bool, float | None]:
+                  dt: float, ay_pct: float = AY_324701_DES_PCT
+                  ) -> tuple[float, float, float, float, bool, float | None]:
     """One tick of the dosing under FFIC-335406's ratio station (decided 2026-10-28, B-116 (a)).
 
     Process utility
@@ -157,18 +209,29 @@ def _station_dose(station: RatioStation, slave: FlowLoop, m_base: float, stop: b
     The plant's DCS multiplies rather than integrates: FIC-335405 is handed the ratio times the
     melt the moment the melt moves, and the metering pumps' own loop alone sets how fast the
     UF85 follows. The pumps stopped, or no melt, as under V1's master; the station's base flow is
-    then gone, so its output in AUTO is OUT L and its ratio set point stands.
+    then gone, so its output in AUTO is OUT L and its ratio set point stands. The ratio is AC4's,
+    the formaldehyde FY-335405 over the urea FY-335401 the melt carries at AY-324701 (decision 327).
     """
-    if stop or m_base <= BASE_FLOW_FLOOR:
+    # AC4 PC35.2.13 .3 to .5 (p. 264): AY / 100 above 1.0 is replaced by 1.0 (SW-C, ACT on I1 > I2).
+    urea_kgh = m_base * (1.0 if ay_pct / 100.0 > 1.0 else ay_pct / 100.0)
+    if stop or m_base <= BASE_FLOW_FLOOR or urea_kgh <= BASE_FLOW_FLOOR:
         station.pv = 0.0
         if station.mode == "AUTO":
             station.op = station.op_lo
-        slave.loop.op = 0.0
-        slave.loop.observe(slave.force_measurement(0.0, dt))
+        reading = slave.force_measurement(0.0, dt)
+        if stop and slave.loop.pidcon:
+            # FIC-335405A's CLAMP on its pump's run signal, CLAMPREF 0 (AC4 PC35.2.13 .13, p. 266):
+            # MAN CL while the pumps are stopped, MAN when they run again (decision 325).
+            slave.loop.hold(reading, 0.0, dt)
+        else:
+            slave.loop.op = 0.0
+            slave.loop.observe(reading)
         return 0.0, station.sp, 0.0, 0.0, True, None
-    measured = max(slave.loop.pv * KG_PER_T, 0.0) / m_base
-    flow_setpoint_th = station.step(measured, m_base, slave_in_cascade=slave.loop.mode == "CAS")
-    delivered_kgh = max(slave.step(dt, cas_sp=flow_setpoint_th) * KG_PER_T, 0.0)
+    # FY-335405 over FY-335401: the formaldehyde the pumps deliver over the melt's urea.
+    kg_per_t = slave_kg_per_t(slave)
+    measured = max(slave.loop.pv * kg_per_t, 0.0) * UF85_HCHO_FRACTION / urea_kgh
+    flow_setpoint_th = station.step(measured, urea_kgh, slave_in_cascade=slave.loop.mode == "CAS")
+    delivered_kgh = max(slave.step(dt, cas_sp=flow_setpoint_th) * kg_per_t, 0.0)
     return measured, station.sp, flow_setpoint_th, delivered_kgh, False, delivered_kgh / m_base
 
 
@@ -200,7 +263,7 @@ def uf85_step(master: RatioStation | RatioMaster, slave: FlowLoop, m_402_kgh: fl
 
 
 def uf85_split_step(master: RatioStation | RatioMaster, slave: FlowLoop, route: MeltRoute,
-                    stop: bool, dt: float) -> Uf85Result:
+                    stop: bool, dt: float, ay_pct: float = AY_324701_DES_PCT) -> Uf85Result:
     """Advance the dosing one tick on stage 2's route with both valves open (AC4's header).
 
     Process utility
@@ -213,13 +276,15 @@ def uf85_split_step(master: RatioStation | RatioMaster, slave: FlowLoop, route: 
     ---------
     route
         Stage 2's route this tick, no UF85 joined (`SecondEvaporatorResult.route`).
+    ay_pct
+        AY-324701 this tick [wt %], the station's urea base (decision 327).
     """
     measured, command, setpoint, delivered, interlocked, ratio = _dose(
-        master, slave, max(route.base_kgh, 0.0), stop, dt)
+        master, slave, max(route.base_kgh, 0.0), stop, dt, ay_pct)
     joined = melt_split(route.base_kgh, route.recycle_kgh, route.recycle_w, route.recycle_t_c,
                         0.0 if ratio is None else ratio, route.hv_share, letter=route.route)
-    return Uf85Result(measured, command, setpoint, delivered, interlocked, joined)
+    return Uf85Result(measured, command, setpoint, delivered, interlocked, joined, ay_pct)
 
 
-__all__ = ["KG_PER_T", "Uf85Result", "ffic_335406", "fic_335405", "uf85_step",
-           "uf85_split_step"]
+__all__ = ["KG_PER_T", "STATION_FACTOR", "UF85_DESIGN_FLOW_TH", "slave_kg_per_t", "Uf85Result",
+           "ffic_335406", "fic_335405", "uf85_step", "uf85_split_step"]

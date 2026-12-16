@@ -25,7 +25,7 @@ import json
 import pytest
 
 from ureasim.data import screen_layout
-from ureasim.engine.packet import DIAGNOSTIC_BLOCKS, PORT_BLOCKS, PORT_LEAVES
+from ureasim.engine.packet import DIAGNOSTIC_BLOCKS, PORT_BLOCKS, PORT_LEAVES, PORT_RENAMED
 from ureasim.hmi.state_access import get_path
 from tests.equivalence.v1_loader import V1_BACKEND, v1_available
 
@@ -82,6 +82,11 @@ def test_the_key_paths_are_v1s(design):
     assert set(DIAGNOSTIC_BLOCKS) <= {p.split(".")[0] for p in leaves | dynamic}
     keep = lambda p: p.split(".")[0] not in DIAGNOSTIC_BLOCKS          # noqa: E731
     leaves, dynamic = set(filter(keep, leaves)), set(filter(keep, dynamic))
+    # Decision 328: V1 publishes each renamed leaf under its old key, the port under its new
+    # key only.
+    assert set(PORT_RENAMED) <= leaves
+    assert all(get_path(design.packet, old) is None for old in PORT_RENAMED)
+    leaves = {PORT_RENAMED.get(p, p) for p in leaves}
     assert not set(PORT_BLOCKS) & {p.split(".")[0] for p in leaves | dynamic}
     # The port's own leaves: absent from V1, present in the port, each in a block V1 publishes.
     assert not set(PORT_LEAVES) & (leaves | dynamic)
@@ -103,17 +108,17 @@ def test_the_key_paths_are_v1s(design):
 
 
 def test_every_binding_the_consoles_carry_resolves(design):
-    """All 306 of the screens' bound paths read a value, unit 335's four UF85 faceplate fields
+    """All 307 of the screens' bound paths read a value, unit 335's four UF85 faceplate fields
     since session 55 (decision 123). Six are decision 98's: the five trip 21.2 keyswitches'
     ``HAND_SWITCHES`` and AI-329701; one is decision 220's, the CO2 FEED panel's demand; six are
     decision 222's, the auxiliary pump icons' run state; five more are decision 224's, the computed
     melt header's (PIC-335201's loop, FT-335401, HIC-335602, HV-335602 and the header valves);
     two a pair are decision 227's, the pump pairs given a run state; four are decision 228's, PC35's
-    override switches."""
+    override switches; one is decision 328's, TT-323014 on 323-1."""
     paths = {e[f] for els in screen_layout.OVERLAYS.values() for e in els for f in PATH_FIELDS
              if isinstance(e.get(f), str) and e[f]}
     unresolved = {p for p in paths if get_path(design.packet, p) is None}
-    assert len(paths) == 306 and unresolved == set()
+    assert len(paths) == 307 and unresolved == set()
 
 
 def test_the_packet_is_json_with_its_clocks_and_health(design):
@@ -122,7 +127,7 @@ def test_the_packet_is_json_with_its_clocks_and_health(design):
     json.dumps(design.packet, allow_nan=False)
     p = design.packet
     assert p["t"] == 1.0e9 and p["t_sim"] == pytest.approx(1.0, abs=1e-12)
-    assert (p["sim_mode"], p["sim_speed"]) == ("SLOW", 1)
+    assert (p["sim_mode"], p["sim_speed"]) == ("x1", 1)
     assert p["_health"] == {"ok": True}
     assert list(p)[:3] == ["t", "t_sim", "FI_321401"]
     assert list(p)[-1] == "_health"

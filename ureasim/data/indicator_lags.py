@@ -25,7 +25,8 @@ from ureasim.data.unit_322e002 import P_DES_BARA as HPCC_P_DES_BARA
 
 __all__ = [
     "EJ_T_TAU_S", "STRIP_T_TAU_S", "HPCC_T_TAU_S", "HPCC_P_TAU_S", "SCRUB_T_TAU_S",
-    "OFFGAS_T_TAU_S", "CCW_T_TAU_S", "AT_322701_TAU_S", "HPCC_P_DISPLAY_MAX_BARA",
+    "OFFGAS_T_TAU_S", "CCW_T_TAU_S", "AT_322701_TAU_S", "AT_322701_DEAD_TIME_S",
+    "HPCC_P_DISPLAY_MAX_BARA",
 ]
 
 #: 322F001's discharge and suction-side carbamate inventory, thermal mass [s]; TT-322012.
@@ -57,8 +58,16 @@ OFFGAS_T_TAU_S = 120.0
 CCW_T_TAU_S = 25.0
 
 #: AT-322701, the on-line N/C analyser: its sample dead time and measurement lag [s].
-#: Source: V1 `main.py` AT_322701_TAU_S.
+#: Source: V1 `main.py` AT_322701_TAU_S. V1 builds it as a first-order lag, which the equivalence
+#: harness keeps (`SynthesisIndicators(at_322701_dead_time=False)`).
 AT_322701_TAU_S = 40.0
+
+#: AT-322701's sample dead time [s]: the Solartron 7845 density transducer on 322Y001's sample loop
+#: (UD-MR-G00-DZ-0029-001 Tab 5 p. 22; loop summary UD-MR-322-EC-0001 p. 4) reads the overflow the
+#: loop carried to it, a transport delay, and shows nothing of a change until it arrives (decided
+#: 2026-12-16, decision 337, B-163 (6)). The length is V1's AT_322701_TAU_S: no document prints the
+#: sample flow, the line volume or a transit time (As-Built §CLXIX.3; data gap 18).
+AT_322701_DEAD_TIME_S = AT_322701_TAU_S
 
 #: The ceiling on the PUBLISHED PI-322E002 [bar a]: 322E002 cannot be pressurised past what the
 #: CO2, HPCC and ejector feeds deliver, 144.2 bar a; off design the melt's bubble point can compute

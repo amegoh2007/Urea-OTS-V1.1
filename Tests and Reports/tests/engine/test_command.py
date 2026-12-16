@@ -381,6 +381,12 @@ def test_a_pump_pair_stopped_stops_its_flow_and_restarted_runs_again(pair):
     _ok(plant, type="aux_pump_toggle", id=pair + "A", on=False)
     assert getattr(s.tick().results[unit], field) == 0.0
     _ok(plant, type="aux_pump_toggle", id=pair + "B", on=True)
+    if pair == "335P001":
+        # Trip 35.1 clamped LIC-324501 at 100 %, and it stays in MAN there when the pumps run again
+        # (ABB PIDCON, decision 325): once the flag has healed the operator returns it to AUTO.
+        for _ in range(3):
+            s.tick()
+        _ok(plant, type="r323_ctrl_set", id="LIC-324501", mode="AUTO", sp=54.7)
     for _ in range(600):
         r = s.tick().results[unit]
     assert getattr(r, field) > 0.0

@@ -74,6 +74,23 @@ def test_at_322701_reads_the_overflows_atom_ratio():
     assert _run(ind, 1, overflow_kmolh={"NH3": 10.0}).at_322701 == 0.0
 
 
+def test_at_322701_shows_an_overflow_change_40_s_late_and_whole():
+    """Decision 337: AT-322701 reads its sample loop's transit. A step in the overflow's N/C shows
+    nothing for 40 s and then all of itself in one tick, where V1's 40 s lag had covered 63 %. The
+    FIFO's clock sums the 0.1 s steps in floating point, so the step arrives on tick 400 to 402.
+    The loop first fills: until it holds 40 s it passes the live N/C."""
+    ind = SynthesisIndicators()
+    design = _run(ind, 401).at_322701
+    leaner = dict(OVERFLOW_DES_KMOLH)
+    leaner["CO2"] *= 1.1
+    target = _run(SynthesisIndicators(), 1, overflow_kmolh=leaner).at_322701
+    seen = [_run(ind, 1, overflow_kmolh=leaner).at_322701 for _ in range(410)]
+    arrival = next(k for k, v in enumerate(seen, 1) if v != design)
+    assert 400 <= arrival <= 402
+    assert set(seen[:arrival - 1]) == {design} and set(seen[arrival - 1:]) == {target}
+    assert target < design - 0.1
+
+
 def test_tt_322012_ramps_across_the_ejectors_no_flow_branch():
     """Handoff B-11. At a microgram an hour of motive 322F001 leaves its flowing branch (39.18 C,
     the motive ammonia alone) for its no-flow branch (178.8 C, the stagnant carbamate): a 140 C

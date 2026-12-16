@@ -48,7 +48,7 @@ PUMP_308 = "LPCC_3232.E003.carbamate308_th"   # 323P001's delivery, PFD 308
 F004_LEVEL = "RECIRC_323.F004.LI_323505"
 E011_P = "LPCC_3232.E011.PIC_323203.pv"       # PT-323203, the 323E011 / 323D011 node
 D011_LEVEL = "LPCC_3232.E011.LI_323D011"      # LT-323503
-F010_T = "RECIRC_323.F010.TT_323010"
+F010_T = "RECIRC_323.F010.T_C"
 EVAP_FEED = "RECIRC_323.D002.FIC_324401.pv"   # FV-324401, the evaporators' feed
 E001_T = "EVAP_324.E001.TT_324001"
 UF85 = "EVAP_324.E003.FIC_335405.pv"          # the UF85 dosing
@@ -72,7 +72,7 @@ _DRAIN_W1 = (
     C("3.1", ST_UREA, -1, "W1", "the bottoms' urea is diluted"),
     C("3.2", ST_TOP, +1, "W1", "the top gas evolution is boosted"),
     C("3.2", ST_T_TOP, +1, "W1", "TT-322013 climbs"),
-    C("4.1", F010_T, -1, "W1", "the hydraulic flush cools TT-323010"),
+    C("4.1", F010_T, -1, "W1", "the hydraulic flush cools 323F010's liquor"),
     C("4.1", LPCC_P, +1, "W1", "PT-323202 climbs"),
     C("4.1", LPCC_VENT, +1, "W1", "PIC-323202 drives PV-323202 open"),
     C("4.1", LPCC_LEVEL, +1, "W1", "the condensed gas swells LI-323502"),

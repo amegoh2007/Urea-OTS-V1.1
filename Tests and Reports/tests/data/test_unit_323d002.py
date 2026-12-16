@@ -13,11 +13,12 @@ from ureasim.data import unit_323d002 as d002
 
 
 def test_the_tank():
-    """Compartment I 80 m3, 92 080 kg full on PFD 317's 1151 kg/m3, 9208 kg at its 10 % set
-    point; Compartment II 300 m3."""
-    assert (d002.D002_VOL_I_M3, d002.D002_VOL_II_M3, d002.D002_LVL_SP_PCT) == (80.0, 300.0, 10.0)
-    assert d002.D002_M_I_FULL_KG == pytest.approx(92080.0, abs=1e-9)
-    assert d002.D002_M_I_DES_KG == pytest.approx(9208.0, abs=1e-9)
+    """Compartment I 81 m3, 93 231 kg full on PFD 317's 1151 kg/m3, 9323.1 kg at its 10 % set
+    point; Compartment II 307 m3, the general assembly's (decision 338); V1's 80 and 300."""
+    assert (d002.D002_VOL_I_M3, d002.D002_VOL_II_M3, d002.D002_LVL_SP_PCT) == (81.0, 307.0, 10.0)
+    assert (d002.D002_VOL_I_V1_M3, d002.D002_VOL_II_V1_M3) == (80.0, 300.0)
+    assert d002.D002_M_I_FULL_KG == pytest.approx(93231.0, abs=1e-9)
+    assert d002.D002_M_I_DES_KG == pytest.approx(9323.1, abs=1e-9)
 
 
 def test_the_valve_and_controllers():

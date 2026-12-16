@@ -12,8 +12,8 @@ console packet (`ureasim.engine.packet`) publishes them.
 Why a scheduled step and not the packet
 ---------------------------------------
 V1 computes the lags inside ``step_sim``, once per physics step. The implicit Euler weight
-``dt / (tau + dt)`` is not additive over steps, so a lag advanced once per console publish — six
-plant seconds under FAST pacing — would not be V1's indicator. A step also puts the lag store in
+``dt / (tau + dt)`` is not additive over steps, so a lag advanced once per console publish — one
+plant second under x10 pacing — would not be V1's indicator. A step also puts the lag store in
 the plant state, so an exercise saved and restored replays its indicators too.
 
 Source
@@ -26,16 +26,22 @@ Equations
 ---------
     y_k = y_(k-1) + dt / (tau + dt) . (x_k - y_(k-1)),     y_0 = x_0          (each indicator)
     PI-322E002 = min(lag(P_bub, 30 s), 144.2 bar a)
-    AT-322701  = lag(N/C of the reactor overflow on an atom basis, 40 s)
+    AT-322701  = N/C of the reactor overflow on an atom basis, 40 s ago      (decision 337)
+
+AT-322701 departs from V1 (decided 2026-12-16, decision 337): its 40 s is the sample loop's
+transport delay, so the reading is the overflow's N/C as it was 40 s before, with no smoothing
+(`ureasim.core.signal.dead_time`); V1's first-order lag is ``at_322701_dead_time=False``, which the
+equivalence harness keeps.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from ureasim.core.signal import first_order_lag
+from ureasim.core.signal import dead_time, first_order_lag
 from ureasim.core.stream import atom_ratio
 from ureasim.data.indicator_lags import (
+    AT_322701_DEAD_TIME_S,
     AT_322701_TAU_S,
     CCW_T_TAU_S,
     EJ_T_TAU_S,
@@ -48,7 +54,11 @@ from ureasim.data.indicator_lags import (
 )
 from ureasim.data.unit_322r001 import C_ATOMS, N_ATOMS, NC_SPAN_MAX
 
-__all__ = ["IndicatorResult", "SynthesisIndicators"]
+__all__ = ["IndicatorResult", "SynthesisIndicators", "AT_322701_DT_KEY"]
+
+#: AT-322701's sample-loop FIFO in the lag store: a key of its own, so a save made before decision
+#: 337, which holds V1's lagged value under "AT322701", restores onto a fresh loop.
+AT_322701_DT_KEY = "AT322701:dl"
 
 
 @dataclass(frozen=True)
@@ -72,6 +82,9 @@ class SynthesisIndicators:
     """The lag store, keyed as V1's ``s.tlag`` keys it."""
 
     lag_state: dict = field(default_factory=dict)
+    #: AT-322701 on its sample loop's dead time (decided 2026-12-16, decision 337); False is V1's
+    #: first-order lag, which the equivalence harness keeps.
+    at_322701_dead_time: bool = True
 
     def step(self, t_ejector_c: float, t_top_c: float, tt_323001_c: float, t_prod_c: float,
              p_bub_bara: float, t_overflow_c: float, t_offgas_c: float, t_purge_c: float,
@@ -86,6 +99,11 @@ class SynthesisIndicators:
         """
         lag = self.lag_state
         nc = atom_ratio(overflow_kmolh, N_ATOMS, C_ATOMS, NC_SPAN_MAX)
+        # The analyser reads the overflow its sample loop delivered: the loop's transit, not a
+        # smoothing (decision 337); V1 relaxes it on a lag.
+        at_322701 = (dead_time(lag, AT_322701_DT_KEY, nc, AT_322701_DEAD_TIME_S, dt)
+                     if self.at_322701_dead_time
+                     else first_order_lag(lag, "AT322701", nc, AT_322701_TAU_S, dt))
         return IndicatorResult(
             tt_322012_c=first_order_lag(lag, "TT322012", t_ejector_c, EJ_T_TAU_S, dt),
             tt_322013_c=first_order_lag(lag, "TT322013", t_top_c, STRIP_T_TAU_S, dt),
@@ -97,5 +115,5 @@ class SynthesisIndicators:
             tt_322011_c=first_order_lag(lag, "TT322011", t_offgas_c, OFFGAS_T_TAU_S, dt),
             tt_322011_lp_c=first_order_lag(lag, "TT322011l", t_purge_c, OFFGAS_T_TAU_S, dt),
             tt_329125_c=first_order_lag(lag, "TT329125", t_ccw_out_c, CCW_T_TAU_S, dt),
-            at_322701=first_order_lag(lag, "AT322701", nc, AT_322701_TAU_S, dt),
+            at_322701=at_322701,
         )

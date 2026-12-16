@@ -282,7 +282,7 @@ def _design(**over):
 def _run(v1, script, ticks: int, dt: float = DT, before=None):
     """Drive the tank alone through `script(k)`, comparing everything every tick."""
     s = _v1_state(v1)
-    tank, lic, fic = st.SolutionTank(backward_species=False), st.lic_323507(), st.fic_324401()
+    tank, lic, fic = st.SolutionTank(backward_species=False, **st.V1_VOLUMES), st.lic_323507(), st.fic_324401()
     if before:
         before(s, tank, lic, fic)
     b = None
@@ -317,13 +317,29 @@ def _manual(s, loop, key: str, op: float):
 # The design basis
 # --------------------------------------------------------------------------------------
 
+#: V1's Compartment I full [kg], on V1's 80 m3 (decision 338).
+V1_M_I_FULL_KG = d.D002_VOL_I_V1_M3 * dp.R323_D002_RHO
+
+
 @pytest.mark.parametrize("ours, theirs", [
-    ("D002_VOL_I_M3", "R323_D002_VOL_I_M3"), ("D002_VOL_II_M3", "R323_D002_VOL_II_M3"),
+    ("D002_VOL_I_V1_M3", "R323_D002_VOL_I_M3"), ("D002_VOL_II_V1_M3", "R323_D002_VOL_II_M3"),
     ("D002_LVL_SP_PCT", "R323_D002_LVL_SP"),
-    ("D002_M_I_FULL_KG", "R323_D002_M_I_FULL"), ("D002_M_I_DES_KG", "R323_D002_M_I_DES"),
 ])
 def test_design_basis(v1, ours, theirs):
     assert getattr(d, ours) == v1[theirs]
+
+
+def test_the_compartments_are_the_general_assemblys_and_v1s_are_the_harness(v1):
+    """Decision 338, both sides: V1 runs 323D002 on 80 and 300 m3, the narrative's rounding; the
+    port on the general assembly's 81 and 307 (UD-AU-323-TL-0001), its seed at LIC-323507's set
+    point on them. `V1_VOLUMES` is V1's tank, its seed V1's to the bit."""
+    assert (v1["R323_D002_VOL_I_M3"], v1["R323_D002_VOL_II_M3"]) == (80.0, 300.0)
+    assert (d.D002_VOL_I_M3, d.D002_VOL_II_M3) == (81.0, 307.0)
+    assert V1_M_I_FULL_KG == v1["R323_D002_M_I_FULL"]
+    assert st.V1_VOLUMES["m_i_kg"] == v1["R323_D002_M_I_DES"]
+    assert d.D002_M_I_FULL_KG == 81.0 * dp.R323_D002_RHO != v1["R323_D002_M_I_FULL"]
+    assert d.D002_M_I_DES_KG == pytest.approx(v1["R323_D002_M_I_DES"] * 81.0 / 80.0, rel=1e-15)
+    assert st.SolutionTank().m_i_kg == d.D002_M_I_DES_KG
 
 
 def test_the_unit_324_strengths_and_the_flow_span(v1):
@@ -347,7 +363,7 @@ def test_the_controllers_are_seeded_as_v1_seeds_them(v1):
                 v1c["sp_lo"], v1c["sp_hi"]) == (
             loop.mode, loop.op, loop.sp, loop.pv, loop.pv1, loop.pv2, loop.Kc, loop.Ti,
             loop.Td, loop.act, loop.op_lo, loop.op_hi, loop.sp_lo, loop.sp_hi), loop.tag
-    tank = st.SolutionTank(backward_species=False)
+    tank = st.SolutionTank(backward_species=False, **st.V1_VOLUMES)
     assert (s.r323_d002_M_I, s.r323_d002_M_II, s.r323_d002_T, s.w_d002, s.w_d002_II,
             s.HV_323D002_TIE) == (tank.m_i_kg, tank.m_ii_kg, tank.t_c, tank.w, tank.w_ii, False)
 
@@ -398,7 +414,7 @@ def test_compartment_one_overtops_the_baffle(v1):
     compartments' compositions part."""
     def before(s, tank, lic, fic):
         _manual(s, fic, "FIC_324401", 0.0)
-        _seed(s, tank, m_i=0.99 * d.D002_M_I_FULL_KG)
+        _seed(s, tank, m_i=0.99 * V1_M_I_FULL_KG)
     s, tank, loops, b = _run(v1, lambda k: _design(w317=(W317_WEAK if k >= 40 else W317)),
                              500, dt=0.5, before=before)
     assert b.spill_kg > 0.0 and tank.m_ii_kg > 0.0 and tank.w_ii != tank.w
@@ -422,7 +438,7 @@ def _diverge(v1, script, ticks: int, dt: float, before, limit_reached):
     both and hand back every later tick as (V1 result, V1 total holdup before and after, the
     port's total holdup before, port result)."""
     s = _v1_state(v1)
-    tank, lic, fic = st.SolutionTank(backward_species=False), st.lic_323507(), st.fic_324401()
+    tank, lic, fic = st.SolutionTank(backward_species=False, **st.V1_VOLUMES), st.lic_323507(), st.fic_324401()
     before(s, tank, lic, fic)
     after, reached = [], False
     for k in range(ticks):
@@ -476,7 +492,7 @@ def test_a_full_tank_decided_divergence(v1, tie):
     does not."""
     def before(s, tank, lic, fic):
         _manual(s, fic, "FIC_324401", 0.0)
-        _seed(s, tank, m_i=d.D002_M_I_FULL_KG, m_ii=0.999 * d.D002_VOL_II_M3 * dp.R323_D002_RHO)
+        _seed(s, tank, m_i=V1_M_I_FULL_KG, m_ii=0.999 * d.D002_VOL_II_V1_M3 * dp.R323_D002_RHO)
     s, tank, after = _diverge(v1, lambda k: _design(tie=tie), 300, 1.0, before,
                               lambda k, b: b.overflow_kgh > 0.0)
     for a, v1_pre, v1_post, _, b in after:
@@ -520,7 +536,7 @@ def test_stages_three_and_four_coupled_through_a_drain_step(v1):
     """V1's stage 3 feeds V1's stage 4; the ported 323F010 feeds the ported 323D002."""
     s = _v1_state(v1)
     sep, tic, pic = pe.PreEvaporator(chest=pe.V1_CHEST, vent=pe.V1_VENT, live_bubble=False, own_head_leg=False), pe.tic_323012(), pe.pic_329208(pe.V1_CHEST)
-    tank, lic, fic = st.SolutionTank(backward_species=False), st.lic_323507(), st.fic_324401()
+    tank, lic, fic = st.SolutionTank(backward_species=False, **st.V1_VOLUMES), st.lic_323507(), st.fic_324401()
     for k in range(600):
         m319 = R323_M319_DES * (0.8 if k >= 20 else 1.0)
         s.tlag["R324_recyc"], s.tlag["R324_recyc_T"], s.tlag["R324_recyc_comp"] = NO_RECYCLE
@@ -540,7 +556,7 @@ def test_all_four_stages_coupled_through_a_stripper_feed_cut(v1):
     loops1 = (rc.tic_323007(), rc.pic_329202(rc.V1_CHEST), rc.lic_323501(taps=False))
     drum, lic5 = ft.FlashTank(**ft.V1_DRUM), ft.lic_323505()
     sep, tic, pic = pe.PreEvaporator(chest=pe.V1_CHEST, vent=pe.V1_VENT, live_bubble=False, own_head_leg=False), pe.tic_323012(), pe.pic_329208(pe.V1_CHEST)
-    tank, lic, fic = st.SolutionTank(backward_species=False), st.lic_323507(), st.fic_324401()
+    tank, lic, fic = st.SolutionTank(backward_species=False, **st.V1_VOLUMES), st.lic_323507(), st.fic_324401()
     for k in range(500):
         drain = FEED_DES * (0.85 if k >= 20 else 1.0)
         s.tlag["R324_recyc"], s.tlag["R324_recyc_T"], s.tlag["R324_recyc_comp"] = NO_RECYCLE
@@ -572,7 +588,7 @@ def test_the_vendor_valve_decided_divergence(v1):
     stroked, V1's linear trim from 50 % passes 1.70 times it, the vendor's modified equal
     percentage from 72.36 % 1.46 times."""
     s = _v1_state(v1, valves_decided=False)
-    tank, lic, fic = st.SolutionTank(backward_species=False), st.lic_323507(), st.fic_324401()
+    tank, lic, fic = st.SolutionTank(backward_species=False, **st.V1_VOLUMES), st.lic_323507(), st.fic_324401()
     assert (s.FIC_324401["op"], fic.op) == (50.0, DECIDED_FV401_OP)
     _manual(s, fic, "FIC_324401", 85.0)
     x = _design()

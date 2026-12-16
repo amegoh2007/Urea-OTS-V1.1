@@ -63,7 +63,9 @@ _C002_M737_DES_KGH = 6665.0 / 40434.0 * _C002_IN_DES_KGH
 E003_M776_DES_KGH = (_C002_M737_DES_KGH + M718A_DES_KGH) - 276.0 - 1675.0
 
 #: PFD 797, the inert-laden recycle into 323E003 [kg/h], and its temperature [deg C]. A
-#: battery-limit constant in V1 (``R3232_M797_DES``, ``R3232_M797_T``).
+#: battery-limit constant in V1 (``R3232_M797_DES``, ``R3232_M797_T``). The 1750 MTPD table's 1 758 is a
+#: transposition of 1 578 (its 59.32 kmol/h; the 1925 table's 1 736); kept as V1's stand-in for 734's 1 534
+#: of ammonia water (decision 343, As-Built §CLXIX.7).
 E003_M797_DES_KGH = 1758.0
 E003_T797_C = 46.0
 

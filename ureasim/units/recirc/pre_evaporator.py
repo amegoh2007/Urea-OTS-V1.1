@@ -368,7 +368,7 @@ class PreEvaporatorResult:
 class PreEvaporator:
     """323E010 and 323F010 as one object: the separator's state and its step."""
 
-    #: Liquid holdup [kg], temperature (TT-323010) [deg C], PT-323204 [bar a] and composition.
+    #: Liquid holdup [kg], temperature (TT-323012) [deg C], PT-323204 [bar a] and composition.
     m_kg: float = F010_M_DES_KG
     t_c: float = F010_T_SP_C
     p_bara: float = F010_P_BARA
@@ -434,7 +434,7 @@ class PreEvaporator:
                               CP_F004_DES, dt)
 
         # ----- 323E010: TIC-323012 -> PIC-329208 -> the steam chest ---------------------
-        tic_op = tic.step(self.t_c, dt)
+        tic_op = tic.step(self.t_c, dt, balance=pic.balance_out())   # BALIN, AC4 p. 160
         pic_op = pic.step(self.chest_p_bara, dt, cas_sp=tic_op)
         # The header responds in a second; the liquor moves on its own 240 s residence, so
         # the heater sees the header through that lag (V1 AUDIT THERMO-3).

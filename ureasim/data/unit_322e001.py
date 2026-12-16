@@ -440,7 +440,8 @@ HYDROLYSIS_T_DES_C = T_BOTTOM_DES_C
 # The bottom sump, LIC-322501 and LV-322501
 # ======================================================================================
 
-#: Design bottom-solution flow [kg/h]. Source: PFD, V1 `main.py` STRIP_BOT_DES_KGH.
+#: Design bottom-solution flow [kg/h]. Source: V1 `main.py` STRIP_BOT_DES_KGH, "the model design
+#: bottom", 100 kg/h below PFD 208's 130 582 kg/h (`design_point.STRIP_BOT_DES_KGH`, As-Built §CLXVI.3).
 BOTTOMS_DES_KGH = 130482.0
 
 #: Bottom-solution density at the LV inlet, 172 C [kg/m3]. Source: PFD.

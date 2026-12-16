@@ -790,6 +790,9 @@ def harness_plant():
     # have their own tests.
     plant.units["322R001"].flash_cap = False
     plant.units["322R001"].design_drop = False
+    # V1's PIC-322203: AC4's trip-21.2 balance and its integral block (decision 329) have their
+    # own tests (`tests/units/synthesis/test_co2_line.py`).
+    plant.units["320K002"].ac4_pc22_2_2 = False
     return Scheduler(sch, plant), plant
 
 
@@ -848,7 +851,8 @@ def test_the_spindle_moved(v1):
 
 def test_the_tempered_water_lost(v1):
     """329P006A stopped: 322E003 loses its condensation, PT-329201 climbs 0.35 bar in two minutes;
-    the backlog recondensing returns to the sump (B-76). (141.0419 (141.0434 before decision 170) bar a with 323E011 on its dew point,
+    the backlog recondensing returns to the sump (B-76). (141.0389 bar a with SIC-323901 / 902 on PIDCON,
+    decision 329; 141.0391 with session 155's steam cascades on PIDCON; 141.0390 with the reactor ceiling's margin, decision 301; 141.0419 (141.0434 before decision 170) bar a with 323E011 on its dew point,
     323F010 on its live vacuum and the steam butterflies on their trims, 2026-10-15, session 53;
     141.0460 with PV-329202 and PV-329208 on
     their vendor trims, 2026-10-15, through 323E003's 308; 141.0451 with 322E003 on its own
@@ -862,7 +866,7 @@ def test_the_tempered_water_lost(v1):
         if k == 5:
             plant.loops["322E003"][0].p329p006a = s.P329P006A = False
     hist, _, s = run_both(v1, 1200, act)
-    assert s.p_syn == pytest.approx(141.0419, abs=1e-4)
+    assert s.p_syn == pytest.approx(141.0389, abs=1e-4)
 
 
 def test_the_ratio_raised(v1):
@@ -913,8 +917,9 @@ def test_v1s_trip_22_2_and_the_port_without_it_decided_divergence(v1):
     the next. The port holds no 22.2; the pressure stepped onto the loop starves the CO2 line, so
     21.2's flag is lost on the same tick and AC4 shuts XV-322902 and stops both pumps: after a
     minute the feeds are cut and PT-329201 stands at 154.3152 bar a (both sides measured on
-    2026-11-12); 154.4555 with 21.2's CO2 timer an off-delay and FY-322403's L2 at 8 500 Nm3/h,
-    the trip 5 s after the starved feed falls below it (decisions 249 and 250)."""
+    2026-11-12); 154.4556 with SIC-323901 / 902 on PIDCON (decision 329); 154.4543 with session 155's steam cascades on PIDCON; 154.4555 with 21.2's CO2 timer an off-delay and FY-322403's L2 at 8 500 Nm3/h,
+    the trip 5 s after the starved feed falls below it (decisions 249 and 250); 154.4542 on the
+    evaporation ejectors' deduced curves (decision 322)."""
     def act(k, plant, s):
         if k == 0:
             plant.units["PT-329201"].p_syn_bara = s.p_syn = 155.5
@@ -925,7 +930,8 @@ def test_v1s_trip_22_2_and_the_port_without_it_decided_divergence(v1):
     assert not hasattr(trips, "i_22_2") and trips.latched == dict.fromkeys(("21_2", "21_8", "21_10"), True)
     assert not sched.plant.units["320K002"].xv_322902_open
     assert hist[-1][1]["321"].flow_total_th == 0.0
-    assert hist[-1][1]["PT-329201"].p_syn_bara == pytest.approx(154.4555, abs=1e-4)
+    # 154.4542 before decision 325, 154.4543 before decision 329.
+    assert hist[-1][1]["PT-329201"].p_syn_bara == pytest.approx(154.4556, abs=1e-4)
 
 
 # --------------------------------------------------------------------------------------

@@ -37,7 +37,7 @@ The last relation is solved for the header P inside the tick, PIC-335201 and the
 evaluated on each trial header: read a tick late, the loop's proportional gain of 1.8 on the header
 rings it at its stroke limits; evaluated inside the solve it settles (As-Built §CXX.4). The
 positioner's lag lets a header valve's step reach the header before LV-324501A answers it, as the
-plant's does (As-Built §CXXIII.9); its tau is a stand-in (open data gap 12), and h_A = u at tau 0.
+plant's does (As-Built §CXXIII.9); its tau is a stand-in (data gap 12 closed as built, decision 257), and h_A = u at tau 0.
 The last committed header is tried first — exact at the seed and at a parked header — and
 otherwise the root is bracketed on [0, P_dead] (P_dead the pumps' dead head through LV-324501A) and
 found by the Illinois false position. PIC-335201 and the positioner are committed once, at the
@@ -408,7 +408,7 @@ class MeltHeader:
         avail_kgh
             What 324F003 can drain this tick above its heel [kg/h] (decision 11's class).
         trips
-            AC4 PC35's actions this tick: LV-324501A shut and PIC-335201 clamped at its stand-in
+            AC4 PC35's actions this tick: LV-324501A shut and PIC-335201 clamped at its
             reference, LV-324501B failed open, HV-335602 driven open (decision 228).
         """
         n = int(clamp(headers_online, 0, HEADER_VALVES_MAX))
