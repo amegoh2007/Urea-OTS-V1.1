@@ -66,7 +66,7 @@ def _drain(k: int) -> tuple[float, bool]:
 def _run(v1, script, ticks, forced=False, modes=None):
     """V1's cascade and selector and the port's dosing on the same drain, compared every tick."""
     s = _v1_state()
-    master, slave = uf.ffic_335406(station=False), uf.fic_335405(u.PFD_697_KGH)
+    master, slave = uf.ffic_335406(station=False), uf.fic_335405(u.PFD_697_KGH, hcho=False)
     w = dict(d.W_S402)
     out = []
     for k in range(ticks):
@@ -119,8 +119,9 @@ def test_ffic_335406_as_its_ratio_station_decided_divergence():
     on every tick above). Both seeded on the plant's design drain, the melt ramped down 20 % over a
     minute: a minute after the ramp V1's master leaves the pumps at 485.84 kg/h, 1.6 % under the
     ratio's 493.66, its proportional kick on the measured ratio against its integral; the station
-    hands FIC-335405 the ratio times the melt, 0.493658 t/h to the bit, and the pumps stand at
-    496.69 kg/h, settling on their own loop."""
+    hands FIC-335405 the ratio times the melt, 0.493658 t/h of UF85 to the bit, read on FY-335405
+    as 0.296195 t/h of formaldehyde (decision 339), and the pumps stand at 496.69 kg/h, settling on
+    their own loop."""
     seen = {}
     for station in (False, True):
         master, slave = uf.ffic_335406(station), uf.fic_335405()
@@ -129,7 +130,8 @@ def test_ffic_335406_as_its_ratio_station_decided_divergence():
             r = uf.uf85_step(master, slave, m, d.W_S402, T_402, False, DT)
         seen[station] = r
     assert seen[False].delivered_kgh == pytest.approx(485.840, abs=1e-3)
-    assert seen[True].flow_setpoint_th == pytest.approx(u.UF_RATIO_DES * m / 1000.0, rel=1e-12)
+    assert seen[True].flow_setpoint_th == pytest.approx(
+        u.UF_RATIO_DES * m / 1000.0 * u.UF85_HCHO_FRACTION, rel=1e-12)
     assert seen[True].delivered_kgh == pytest.approx(496.690, abs=1e-3)
 
 

@@ -35,12 +35,7 @@ import math
 from dataclasses import dataclass
 from types import MappingProxyType
 
-__all__ = ["PidconSettings", "PIDCON_LOOPS", "UF85_PER_HCHO", "EXTERNAL_OUTPUT_LIMITS"]
-
-#: UF85 per formaldehyde [-]: FY-335405 is FT-335405 x 1.305 x 0.6 (AC4 PC35.2.13 .10, p. 265), the
-#: formaldehyde in the UF85; the model's FIC-335405 runs on the UF85 itself (decision 160), so a rate
-#: in t/h of formaldehyde is 1 / 0.6 times that in t/h of UF85. source = AC4 p. 265; PFD 697's 60 %.
-UF85_PER_HCHO = 1.0 / 0.6
+__all__ = ["PidconSettings", "PIDCON_LOOPS", "EXTERNAL_OUTPUT_LIMITS"]
 
 
 @dataclass(frozen=True)
@@ -55,8 +50,8 @@ class PidconSettings:
 
 #: The loops that run as PIDCON, by tag, with their ramps from the AC4 sheet named in the module
 #: docstring. A block's SPEED in its PV's engineering unit is carried onto the model's PV unit where
-#: the two differ: FIC-324401 runs in t/h on FT-324401's 0-110 m3/h at 1151 kg/m3 (1.151 t/m3);
-#: FIC-335405 in t/h of UF85 against FY-335405's t/h of formaldehyde (``UF85_PER_HCHO``).
+#: the two differ: FIC-324401 runs in t/h on FT-324401's 0-110 m3/h at 1151 kg/m3 (1.151 t/m3).
+#: FIC-335405 runs on FY-335405's t/h of formaldehyde, the block's own unit (decision 339).
 PIDCON_LOOPS = MappingProxyType({
     "LIC-324501": PidconSettings(speed1=100.0, speed4=100.0),
     "PIC-335201": PidconSettings(speed1=10.0, speed2=10.0, speed4=10.0),
@@ -68,8 +63,7 @@ PIDCON_LOOPS = MappingProxyType({
     "TIC-324002": PidconSettings(speed1=160.0, speed4=160.0),
     "PIC-329203": PidconSettings(speed1=6.0, speed2=6.0, speed4=6.0),
     "PIC-329212": PidconSettings(speed1=6.0, speed2=6.0, speed4=6.0),
-    "FIC-335405": PidconSettings(speed1=0.1 * UF85_PER_HCHO, speed2=0.1 * UF85_PER_HCHO,
-                                 speed4=10.0),
+    "FIC-335405": PidconSettings(speed1=0.1, speed2=0.1, speed4=10.0),
     # Session 155 (As-Built Part CLXVII), decision 325's class: the blocks of units 322, 323, 328
     # and 329 read on the AC4 page images whose structure the model already builds. Each PV is in
     # its block's engineering unit (m3/h, %, C, bar) or in bar a against the block's bar g, a rate

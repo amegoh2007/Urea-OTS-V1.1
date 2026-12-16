@@ -323,10 +323,13 @@ def adopt_added_state(plant: PlantState, reference: PlantState) -> None:
     lacks_ay = unit is not None and "ac4_ay" not in _attributes(unit)
     lacks_taps = tuple(u for u in ("323E011", "323C003", "328C002", "328C003", "328C004")
                        if u in plant.units and "taps" not in _attributes(plant.units[u]))
-    from ureasim.units.finishing.uf85_dosing import KG_PER_T
+    from ureasim.units.finishing.uf85_dosing import KG_PER_T, UF85_DESIGN_FLOW_TH
     dosing = plant.loops.get("335")
-    old_ratio = (dosing is not None and getattr(dosing[0], "tag", None) == "FFIC-335406"
-                 and getattr(dosing[0], "factor", None) == 1.0 / KG_PER_T)
+    # FIC-335405 saved on the UF85 (before decision 339): its design flow names its basis. A save
+    # made before decision 327 also carries the station's factor 1 / 1000 on that UF85 slave.
+    uf85_slave = (dosing is not None and getattr(dosing[0], "tag", None) == "FFIC-335406"
+                  and getattr(dosing[1], "design_flow", None) == UF85_DESIGN_FLOW_TH)
+    old_ratio = uf85_slave and getattr(dosing[0], "factor", None) == 1.0 / KG_PER_T
     from ureasim.engine.command import faceplates
     lacks_eintblk = any("int_blocked" not in _attributes(loop) for loop in faceplates(plant).values()
                         if type(loop).__name__ == "ProcessLoop")
@@ -347,6 +350,9 @@ def adopt_added_state(plant: PlantState, reference: PlantState) -> None:
     elif lacks_ay and dosing is not None and getattr(dosing[0], "tag", None) == "FFIC-335406":
         from ureasim.engine.plant.evaporation import adopt_ay_basis
         adopt_ay_basis(plant)
+    if uf85_slave:
+        from ureasim.engine.plant.evaporation import adopt_hcho_basis
+        adopt_hcho_basis(plant)
     if lacks_taps:
         from ureasim.engine.plant.recirc import adopt_tap_reading
         adopt_tap_reading(plant, lacks_taps)

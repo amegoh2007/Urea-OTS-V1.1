@@ -506,18 +506,21 @@ def test_a_save_made_on_v1s_lt_328504_reading_restates_lic_328504_between_the_ta
 @pytest.mark.parametrize("path", sorted(SCENARIOS.glob("*.json")), ids=lambda p: p.stem)
 def test_every_shipped_exercise_carries_ffic_335406_onto_formaldehyde_per_urea(path):
     """Decision 327: saved on UF85 per melt, each exercise's FFIC-335406 is carried onto AC4's basis
-    on restore, its ratio about 0.0050 inside RAT H, and the pumps deliver on the first tick what the
-    save delivered, within 1e-6."""
+    on restore, its ratio about 0.0050 inside RAT H, and FIC-335405 onto FY-335405 (decision 339),
+    so the pumps deliver on the first tick what the save delivered, within 1e-6, and FT-335405 reads
+    it as formaldehyde, 0.6 of the UF85."""
     from ureasim.units.finishing.uf85_dosing import STATION_FACTOR
     saved = snapshot.decode_state(json.loads(path.read_text(encoding="utf-8"))["state"])
     pv_saved = saved.loops["335"][1].loop.pv
     assert saved.loops["335"][0].factor == 1.0 / 1000.0
+    assert saved.loops["335"][1].design_flow == u335.PFD_697_KGH / 1000.0
     schedule, ref = build_plant()
     back = snapshot.load(str(path), ref)
-    station = back.loops["335"][0]
+    station, slave = back.loops["335"]
     assert station.factor == STATION_FACTOR and 0.0049 < station.sp < u335.FFIC_335406_RAT_HI
+    assert slave.design_flow == u335.PFD_697_KGH / 1000.0 * u335.UF85_HCHO_FRACTION
     Scheduler(schedule, back).tick()
-    assert back.loops["335"][1].loop.pv == pytest.approx(pv_saved, rel=1e-6)
+    assert slave.loop.pv == pytest.approx(pv_saved * u335.UF85_HCHO_FRACTION, rel=1e-6)
 
 
 def test_a_save_made_on_v1s_soft_ay_carries_ffic_335406_onto_ac4s_ay():
@@ -606,6 +609,7 @@ def test_every_shipped_exercise_takes_decision_329s_controls(path):
     assert line.trip_21_2_prev is bool(back.units["SYN-TRIPS"].trip_21_2) and line.pic_bal_s == 0.0
     assert back.units["328C004"].lic_505_block_s == 0.0
 
+
 def test_a_save_made_before_at_322701s_dead_time_starts_its_sample_loop_empty():
     """Decision 337: a save made before AT-322701 ran on its sample loop's dead time lacks the
     indicators' ``at_322701_dead_time`` and holds V1's lagged value under "AT322701". On load the
@@ -625,3 +629,38 @@ def test_a_save_made_before_at_322701s_dead_time_starts_its_sample_loop_empty():
     carried = Scheduler(schedule, back).tick().results["322-DISPLAY"].at_322701
     run_on = Scheduler(schedule, plant).tick().results["322-DISPLAY"].at_322701
     assert carried == run_on != 3.1
+
+
+def test_a_save_on_fic_335405s_uf85_runs_on_fy_335405_as_it_was_saved():
+    """Decision 339: a save made between decisions 327 and 339 holds FIC-335405 on the UF85 (its
+    design flow 0.694 t/h, the gain V1's, its PIDCON ramps 0.1 / 0.6) and FFIC-335406's factor
+    1 / 600. On load the loop and the station's output are carried onto formaldehyde t/h, and the
+    plant then runs as the present one: the same loop to rounding, the same UF85 delivered."""
+    from ureasim.units.finishing.uf85_dosing import STATION_FACTOR
+    schedule, plant = build_plant()
+    Scheduler(schedule, plant).tick()
+    f = u335.UF85_HCHO_FRACTION
+    doc = json.loads(snapshot.dumps(plant))
+    objects = _objects(doc["state"], {})
+    (flow,) = [o for o in objects["ureasim.control.process_loop:FlowLoop"]
+               if o["a"]["loop"]["a"].get("tag") == "FIC-335405"]
+    flow["a"]["design_flow"] = u335.PFD_697_KGH / 1000.0
+    flow["a"]["_lag_state"]["$d"]["pv"] /= f
+    loop = flow["a"]["loop"]
+    for name in ("sp", "pv", "pv1", "pv2", "sp_lo", "sp_hi", "speed1", "speed2", "wsp"):
+        loop["a"][name] /= f
+    loop["a"]["Kc"] *= f
+    (station,) = [o for o in objects["ureasim.control.ratio:RatioStation"]
+                  if o["a"]["tag"] == "FFIC-335406"]
+    station["a"]["op"] /= f
+    station["a"]["factor"] = 1.0 / (1000.0 * f)
+    back = snapshot.loads(json.dumps(doc), build_plant()[1])
+    b_station, b_slave = back.loops["335"]
+    p_station, p_slave = plant.loops["335"]
+    assert b_station.factor == STATION_FACTOR
+    assert b_slave.design_flow == pytest.approx(p_slave.design_flow, rel=1e-15)
+    for name in ("sp", "pv", "Kc", "sp_hi", "speed1", "speed2", "wsp"):
+        assert getattr(b_slave.loop, name) == pytest.approx(getattr(p_slave.loop, name), rel=1e-14)
+    carried = Scheduler(schedule, back).tick().results["335"]
+    run_on = Scheduler(schedule, plant).tick().results["335"]
+    assert carried.delivered_kgh == pytest.approx(run_on.delivered_kgh, rel=1e-12)

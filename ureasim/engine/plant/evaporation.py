@@ -210,7 +210,8 @@ def adopt_ratio_basis(plant) -> None:
     over the melt's urea strength, AY-324701 on the saved stage 2, so the pumps deliver on the first
     tick what the save delivered.
 
-    Equation: RAT_new = RAT_old . 0.6 / (AY-324701 / 100), the factor 1 / (1000 . 0.6). The set point
+    Equation: RAT_new = RAT_old . 0.6 / (AY-324701 / 100); the loop and the factor are then carried
+    onto FY-335405 by `adopt_hcho_basis` (decision 339), which the restore always runs next. The set point
     is held inside the faceplate's RAT limits, which a weak or empty melt's scale would exceed (the
     soft sensor floors AY at 1e-7 %, so the division is always defined).
     """
@@ -220,6 +221,33 @@ def adopt_ratio_basis(plant) -> None:
     scale = uf.UF85_HCHO_FRACTION * 100.0 / min(max(ay, 1e-7), 100.0)
     station.sp = clamp(station.sp * scale, station.sp_lo, station.sp_hi)
     station.pv *= scale
+    station.factor = uf.STATION_FACTOR
+
+
+def adopt_hcho_basis(plant) -> None:
+    """Carry FIC-335405 from a save made on the UF85 onto AC4's FY-335405, formaldehyde t/h
+    (decision 339).
+
+    Process utility
+    ---------------
+    The loop's measurement, set point, limits, working set point and ramps were saved in t/h of
+    UF85; each is multiplied by the formaldehyde share, 0.6, and the gain divided by it, so the pumps
+    run on the first tick as the save ran them. FFIC-335406's output, the loop's set point, moves
+    with it and its factor becomes 1 / 1000; its ratio, already formaldehyde per urea, stands.
+    """
+    station, slave = plant.loops[DOSING]
+    f = uf.UF85_HCHO_FRACTION
+    loop = slave.loop
+    slave.design_flow *= f
+    for name in ("sp", "pv", "pv1", "pv2", "sp_lo", "sp_hi", "speed1", "speed2"):
+        setattr(loop, name, getattr(loop, name) * f)
+    if loop.wsp is not None:
+        loop.wsp *= f
+    loop.Kc /= f
+    lag = slave._lag_state
+    if slave._LAG_KEY in lag:
+        lag[slave._LAG_KEY] *= f
+    station.op *= f
     station.factor = uf.STATION_FACTOR
 
 
