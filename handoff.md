@@ -95,14 +95,14 @@ unit sweep of n x beta_phi (320), on the arms' snapshots and on Book2's bands, r
 at beta 0.10 the flash's own part is 0.022-0.028 and the saturation law's zero margin adds 0.049-0.065 (§CLXI.5).
 Stopped at Step 3; no Gate A reduced arm, Gate B, C or SD149 run. w = 1 on a shut-down plant unmeasured past 610 s.
 
-**Open options** (the engineer's): stop the Option 2 line here; beta_phi with a decision 297 saturation margin (whether
-the two meet the slope together is [I], unmeasured) and a trim at 322R001's own boundary; Gate A at a disclosed pair
-outside the rule; or wait on gap 1 (Körting) and gap 17 (row 30). Law B stays in its departure form (307).
+**Decided (decision 344): wait on gap 1 (Körting) and gap 17 (row 30).** Not taken: stopping the Option 2 line, beta_phi
+with a decision 297 saturation margin and a trim at 322R001's boundary, Gate A at a disclosed pair. Law B stays in its
+departure form (307).
 
 **Since decision 325** a rig that crosses trip 35.1 or 35.4, or LY-324501's L2 stop, leaves LIC-324501, PIC-335201 and
 FIC-335405 in MAN; the rig restores them as an operator would (§CLXIV.4).
 
-**Next step.** N100B is no longer the 100 % reference (decision 322 moves the seed within its wander, §CLXII.5). The engineer's choice on §CLXI.4-5; any Gate A pair then 92.3 % to 14 400 s and 69.3 % to 24 000 s,
+**Next step.** Gap 1's curve or gap 17's row 30 arrives; N100B is no longer the 100 % reference (§CLXII.5). Any Gate A pair then 92.3 % to 14 400 s and 69.3 % to 24 000 s,
 decision 277's feed rule and 253's header rule on every arm, and Gate C's SD149 before any build (318).
 
 **B-120 folded in (decisions 177, 181).** V1's stripper slip gain drives a loop mode (§XCVIII.3, §CIII.7, §CXIV.7,

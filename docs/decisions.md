@@ -1966,3 +1966,8 @@ decision on an item.
      built). The figure is the 1750 MTPD table's transposition of 1 578, and it stands in for 734's 1 534 of ammonia
      water as gas; a correction would need a re-anchored 323E003 closure. The constant's comment says so
      (As-Built §CLXIX.7).
+344. **B-118 waits on gaps 1 and 17** (2026-12-16, session 161; the process engineer's choice among §CLXI.4-5's
+     options). Nothing more is built on decision 315's base, which stays as built; the reduced-load line resumes on
+     the Körting curve (data gap 1) and the DCS readback's row 30 (data gap 17). Not taken: closing the labelled-trim
+     line (decision 310), beta_phi with a decision 297 saturation margin and a trim at 322R001's boundary, and Gate A
+     on a disclosed pair outside the rule.

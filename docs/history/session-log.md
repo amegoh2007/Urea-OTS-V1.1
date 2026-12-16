@@ -5581,4 +5581,4 @@ moves as before, the dose's cap moving from OUT H's 800 to SP H's 1 000 kg/h (33
 for the equivalence harnesses, and saves are carried. Part CLXXIV; commits 40d146b, c57cf96, e96ae5f, b4bf16a.
 Suite 264 of 267 files; six tests re-pinned, five moved by decision 338 and one by 339 (§CLXXIV.5). The
 cascade cap's move to 1 000 kg/h was put to the process engineer and kept (340); B-163 (1) to (3) kept as
-built (341 to 343), B-163 closed.
+built (341 to 343), B-163 closed; B-118 waits on gaps 1 and 17 (344).
