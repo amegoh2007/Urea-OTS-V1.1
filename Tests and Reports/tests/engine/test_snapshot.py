@@ -605,3 +605,23 @@ def test_every_shipped_exercise_takes_decision_329s_controls(path):
     line = back.units["320K002"]
     assert line.trip_21_2_prev is bool(back.units["SYN-TRIPS"].trip_21_2) and line.pic_bal_s == 0.0
     assert back.units["328C004"].lic_505_block_s == 0.0
+
+def test_a_save_made_before_at_322701s_dead_time_starts_its_sample_loop_empty():
+    """Decision 337: a save made before AT-322701 ran on its sample loop's dead time lacks the
+    indicators' ``at_322701_dead_time`` and holds V1's lagged value under "AT322701". On load the
+    switch is the present model's and the loop starts empty: the first tick reads the live N/C."""
+    from ureasim.units.synthesis.indicators import AT_322701_DT_KEY
+    schedule, plant = build_plant()
+    Scheduler(schedule, plant).tick()
+    doc = json.loads(snapshot.dumps(plant))
+    objects = _objects(doc["state"], {})
+    (unit,) = objects["ureasim.units.synthesis.indicators:SynthesisIndicators"]
+    del unit["a"]["at_322701_dead_time"]
+    back = snapshot.loads(json.dumps(doc), build_plant()[1])
+    ind = back.units["322-DISPLAY"]
+    assert ind.at_322701_dead_time is True
+    ind.lag_state.pop(AT_322701_DT_KEY)            # the save's store, made before the key existed
+    ind.lag_state["AT322701"] = 3.1
+    carried = Scheduler(schedule, back).tick().results["322-DISPLAY"].at_322701
+    run_on = Scheduler(schedule, plant).tick().results["322-DISPLAY"].at_322701
+    assert carried == run_on != 3.1
