@@ -74,10 +74,11 @@ FFIC_335406_RATIO_HI = 0.05
 
 #: FFIC-335406 on its faceplate in the plant DCS (photograph of 24 October 2026, `References/Gaps
 #: Closure/Gaps/20261024_034014.jpg`, "UF/US RATIO CTRL."): a ratio station with no PI of its own,
-#: OUT = RAT . MV + BIAS — the UF85 FIC-335405 is asked for [t/h] on the urea solution's flow [t/h]
+#: OUT = RAT . MV + BIAS — what FIC-335405 is asked for [t/h] on the urea solution's flow [t/h]
 #: — RAT 0.0000 to 0.0080, OUT 0.00 to 0.80 t/h, BIAS 0.0 (decided 2026-10-28, handoff B-116 (a),
 #: decision 26's class). The photograph's RAT, 0.0032 on 89.9 t/h, is that night's setting. The ratio
-#: is formaldehyde per urea (decided 2026-12-06, decision 327, B-159): see FFIC_335406_RAT_DES.
+#: is formaldehyde per urea (decided 2026-12-06, decision 327, B-159): see FFIC_335406_RAT_DES; OUT is
+#: then FY-335405's formaldehyde [t/h] (decision 339).
 FFIC_335406_RAT_LO = 0.0
 FFIC_335406_RAT_HI = 0.0080
 FFIC_335406_OUT_LO_TH = 0.0
@@ -152,8 +153,9 @@ AY_324701_SOFT_DES_PCT = 100.0 * E003_W_UREA_DES
 #: inside the faceplate's RAT 0 to 0.0080; 0.004990 on V1's soft sensor.
 FFIC_335406_RAT_DES = UF_RATIO_DES * UF85_HCHO_FRACTION / (AY_324701_DES_PCT / 100.0)
 
-#: FIC-335405, the slave: V1's tuning on its PV in t/h, set point 0 to 1 t/h, output 0 to 100 %
-#: (V1 ``State.FIC_335405``).
+#: FIC-335405, the slave: V1's tuning on its PV in t/h of UF85, set point 0 to 1 t/h, output 0 to 100 %
+#: (V1 ``State.FIC_335405``). On FY-335405 (decision 339) the loop carries both on formaldehyde,
+#: Kc / 0.6 and SP H x 0.6 (``uf85_dosing.fic_335405``).
 FIC_335405_KC = 100.0
 FIC_335405_TI_S = 15.0
 FIC_335405_SP_HI_TH = 1.0

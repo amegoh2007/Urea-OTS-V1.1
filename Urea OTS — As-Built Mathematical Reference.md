@@ -33270,6 +33270,12 @@ Kc by it and sets the factor; a save of the second generation then runs as the p
 tick (`test_a_save_on_fic_335405s_uf85_runs_on_fy_335405_as_it_was_saved`), and each shipped exercise, of the first,
 delivers its saved UF85 within 1e-6, FT-335405 reading 0.6 of it.
 
+Consumers swept (grep of 335405, 335406 and the set point across `ureasim`): nothing multiplies FIC-335405's PV, set
+point or FFIC-335406's output into kg/h outside `uf85_dosing`; the packet publishes them under V1's keys
+(`UF85_flow_setpoint_th`, now formaldehyde, its comment says so); the faceplate publishes no span, the engine clamping
+an operator's set point to the loop's SP H, now 0.60; no trend pen carries the loop. The FIC-335405A box's note and
+`unit_335`'s comments were reworded.
+
 ## CLXXIV.5 The full suite on the four commits
 
 Run on b4bf16a in its own worktree, eight files at a time: 264 of 267 files passed. The decided synthesis-loop

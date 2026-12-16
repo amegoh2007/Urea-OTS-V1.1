@@ -112,7 +112,7 @@ class Uf85Result:
     """One tick of the dosing, in the fields V1's cascade returns, and the selector it feeds."""
 
     #: The achieved ratio FFIC-335406 read [-], the ratio it commands [-] and FIC-335405's set
-    #: point [t/h].
+    #: point [t/h]: formaldehyde on FY-335405 (decision 339), UF85 on V1's loop (``hcho=False``).
     measured_ratio: float
     ratio_command: float
     flow_setpoint_th: float

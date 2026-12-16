@@ -488,7 +488,7 @@ OVERLAYS = {
         {'k': 'ffy335406', 't': 'ind', 'x': 896, 'y': 515, 'tag': 'FFY-335406'},
         {'k': 'ffic335406', 't': 'ind', 'x': 826, 'y': 555, 'tag': 'FFIC-335406', 'bind': 'EVAP_324.E003.FFIC_335406.pv', 'u': 'RATIO', 'dec': 4, 'mode': 'EVAP_324.E003.FFIC_335406.mode', 'note': 'UF85-to-product ratio; MV sets FIC-335405 SP'},
         {'k': 'hic335609', 't': 'ind', 'x': 700, 'y': 599, 'tag': 'HIC-335609'},
-        {'k': 'fic335405a', 't': 'ind', 'x': 781, 'y': 599, 'tag': 'FIC-335405A', 'bind': 'EVAP_324.E003.FIC_335405.pv', 'u': 'T/H', 'dec': 3, 'mode': 'EVAP_324.E003.FIC_335405.mode', 'cas': True, 'note': 'slave: CAS follows FFIC-335406; UF85 inject to product'},
+        {'k': 'fic335405a', 't': 'ind', 'x': 781, 'y': 599, 'tag': 'FIC-335405A', 'bind': 'EVAP_324.E003.FIC_335405.pv', 'u': 'T/H', 'dec': 3, 'mode': 'EVAP_324.E003.FIC_335405.mode', 'cas': True, 'note': 'slave: CAS follows FFIC-335406; PV FY-335405, formaldehyde in the UF85 to product (decision 339)'},
         {'k': 'ft335405', 't': 'ind', 'x': 354, 'y': 625, 'tag': 'FT-335405'},
         {'k': 'fy335405', 't': 'ind', 'x': 355, 'y': 648, 'tag': 'FY-335405'},
         {'k': 'fq335405', 't': 'ind', 'x': 356, 'y': 672, 'tag': 'FQ-335405'},
